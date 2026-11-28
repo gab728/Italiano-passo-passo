@@ -231,6 +231,52 @@ function dmSystem(cfg) {
     "\nRègles : réponds en " + LN() + ", en une à trois phrases courtes et naturelles, comme à l'oral. Raconte un détail de ta vie de temps en temps, et termine le plus souvent par une question pour le faire parler." + corr + "\n" + V_FORMAT;
 }
 
+/* Missions : l'objectif d'un jeu de rôle (ou d'un défi avec un personnage) découpé en deux ou trois étapes à cocher.
+   « Salue le barista, demande un café avec per favore, remercie et dis au revoir. » →
+   Salue le barista · Demande un café avec per favore · Remercie et dis au revoir. */
+function dmMissions(goal) {
+  const s = String(goal || "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").replace(/[.!…]+\s*$/, "").trim(); if (!s || /^Parler de\s*:/i.test(s)) return [];
+  const parts = s.split(/\s*[,;]\s*|\s+(?:puis|ensuite|et enfin|then|and then|luego|después)\s+/i).map((x) => x.trim().replace(/^(?:puis|ensuite|et|enfin|then|and|luego|y|después)\s+/i, "")).filter((x) => x.length > 1);
+  // Un « et » qui relie deux actions (« remercie et dis au revoir ») coupe aussi, tant qu'il reste moins de trois étapes.
+  let out = [];
+  parts.forEach((p) => { const k = p.split(/\s+(?:et|and|y)\s+/i); if (parts.length < 3 && k.length === 2 && k.every((x) => x.split(" ").length >= 2)) out.push(...k); else out.push(p); });
+  out = out.map((x) => x.charAt(0).toUpperCase() + x.slice(1));
+  if (out.length > 3) { const n = out.length, a = Math.ceil(n / 3), b = Math.ceil((n - a) / 2); const g = [out.slice(0, a), out.slice(a, a + b), out.slice(a + b)];
+    out = g.filter((x) => x.length).map((x) => x.length === 1 ? x[0] : x.slice(0, -1).join(", ") + ({ en: " and ", es: " y " }[window.I18N && I18N.ui] || " et ") + x[x.length - 1].charAt(0).toLowerCase() + x[x.length - 1].slice(1)); }
+  return out.length >= 2 ? out : [];
+}
+// Après chaque réponse de l'élève : Claude dit, en une ligne de JSON, quelles missions sont accomplies (rien n'est jamais décoché).
+async function dmCheckMissions(A) {
+  if (!A || !A.ms || A.ms.every((m) => m.done) || A.msBusy) return; A.msBusy = true;
+  const script = A.log.slice(-12).map((x) => (x.who === "me" ? "Élève : " : "Personnage : ") + x.lines.filter((l) => !NARR(l.lang)).map((l) => l.t).join(" ")).join("\n");
+  try {
+    const r = await AI("Jeu de rôle en " + LN() + ". Missions de l'élève :\n" + A.ms.map((m, i) => (i + 1) + ". " + m.t).join("\n") + "\n\nConversation :\n" + script +
+      "\n\nQuelles missions l'élève a-t-il accomplies lui-même, en " + LN() + ", même avec des fautes ? Une mission n'est accomplie que s'il l'a vraiment faite. Réponds uniquement par un objet JSON : {\"faites\": [numéros]}",
+      { modelTier: "quick", cache: false, maxTokens: 60 });
+    const j = JSON.parse(String(r.text).replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
+    if (DM !== A) return;
+    (Array.isArray(j.faites) ? j.faites : []).forEach((n) => { const m = A.ms[(+n) - 1]; if (m && !m.done) { m.done = true; dmMissionDone(A, m); } });
+  } catch (e) { /* une mission non cochée n'empêche rien */ } finally { A.msBusy = false; }
+}
+function dmMissionUI(A) {
+  const box = el("section", "dm-ms"); box.setAttribute("aria-label", "Missions");
+  const top = el("div", "dm-ms-h"), cnt = el("span", "dm-ms-n"), bars = el("span", "dm-ms-bars"); bars.setAttribute("aria-hidden", "true");
+  const list = el("ol", "dm-ms-l");
+  A.ms.forEach((m) => { const li = el("li"), dot = el("span", "dm-ms-dot"); dot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>'; const t = el("span"); t.textContent = m.t; li.append(dot, t); m.li = li; list.append(li); bars.append(m.bar = el("i")); });
+  top.append(cnt, bars); box.append(top, list);
+  A.msDraw = () => { const d = A.ms.filter((m) => m.done).length, nx = A.ms.find((m) => !m.done); cnt.textContent = "Missions · " + d + " / " + A.ms.length;
+    A.ms.forEach((m) => { m.li.classList.toggle("done", !!m.done); m.li.classList.toggle("now", m === nx); m.bar.classList.toggle("on", !!m.done); }); box.classList.toggle("all", d === A.ms.length); };
+  A.msDraw(); return box;
+}
+const txtSpan = (t) => { const s = el("span"); s.textContent = t; return s; };
+function dmMissionDone(A, m) {
+  A.msDraw(); const p = el("div", "dm-ok"); p.setAttribute("role", "status");
+  p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>';
+  p.append(txtSpan(A.ms.every((x) => x.done) ? "Toutes les missions accomplies !" : "Mission accomplie : " + m.t));
+  A.ui.log.append(p); dmScroll();
+  try { if (window.NATIVE && NATIVE.haptic) NATIVE.haptic("success"); if (window.FX && FX.ding) FX.ding(); } catch (e) { /* rien */ }
+}
+
 /* Ouvrir une conversation : avec un personnage, sur un thème avec Giulia, ou le jeu de rôle d'une leçon. */
 function openPersona(id, opts) { const p = PERSONAS[id]; dmOpen(Object.assign({ id, kind: p.tutor ? "tutor" : "persona", tutor: !!p.tutor, p, title: p.name, sub: p.sub, open: p.open || null, role: p.role, mission: p.mission }, opts || {})); }
 function openTopic(title, topic, opts) { const p = PERSONAS.giulia; dmOpen(Object.assign({ id: "giulia", kind: "tutor", tutor: true, p, title: p.name, sub: title, topic, mission: "Parler de : " + title }, opts || {})); }
@@ -244,14 +290,15 @@ function openRole(k, opts) {
 function dmOpen(cfg) {
   if (DM) dmStop();
   DM = Object.assign({ turns: [], log: [], n: 0, token: 0, hands: false, busy: false, listening: false }, cfg);
-  DM.system = dmSystem(DM);
+  { const ms = DM.kind === "role" || DM.kind === "persona" ? dmMissions(DM.mission) : []; DM.ms = ms.length ? ms.map((t) => ({ t, done: false })) : null; }
+  DM.system = dmSystem(DM) + (DM.ms ? "\nMissions de l'élève dans cette conversation : " + DM.ms.map((m) => m.t).join(" ; ") + ". Amène-le naturellement, sans les lui dire, à les accomplir l'une après l'autre." : "");
   DM.voice = DM.kind === "role" ? (/^(una|la)\s/i.test(String(DM.role || "").trim()) ? "woman" : "man") : (TTS.WHO[DM.id] ? DM.id : "giulia");
   cur = null; view = "dm"; root.innerHTML = ""; window.scrollTo(0, 0);
   const wrap = el("div", "dm");
   // En-tête
   const hd = el("header", "dm-hd");
   const back = el("button", "icon-btn dm-back"); back.type = "button"; back.innerHTML = DM_SVG.back; back.setAttribute("aria-label", "Retour"); back.onclick = dmLeave;
-  const who = el("div", "dm-who"), nm = el("b"), sb = el("span"); nm.textContent = DM.title === DM.p.name ? DM.p.name : DM.title; sb.textContent = DM.title === DM.p.name ? DM.sub : DM.p.name + " · " + (DM.sub || ""); who.append(nm, sb);
+  const who = el("div", "dm-who"), nm = el("b"), sb = el("span"); nm.textContent = DM.title === DM.p.name ? DM.p.name : DM.title; sb.textContent = DM.title === DM.p.name || DM.p.name === DM.sub ? DM.sub : DM.p.name + " · " + (DM.sub || ""); who.append(nm, sb);
   const car = el("button", "icon-btn dm-car"); car.type = "button"; car.innerHTML = DM_SVG.car; car.setAttribute("aria-label", "Mains libres"); car.setAttribute("aria-pressed", "false");
   car.onclick = () => dmHands(!DM.hands);
   const snd = el("button", "icon-btn dm-snd"); snd.type = "button";
@@ -260,7 +307,9 @@ function dmOpen(cfg) {
   sndSet();
   hd.append(back, personaAvatar(DM.p, 40), who, snd, car); wrap.append(hd);
   const hands = el("div", "dm-hands"); hands.hidden = true; hands.setAttribute("role", "status"); wrap.append(hands);
-  if (DM.mission) { const m = el("div", "dm-mission"), t = el("span", "chip-dark", "Mission"), s = el("span"); s.textContent = DM.mission; m.append(t, s); wrap.append(m); }
+  // Les missions restent en vue sous l'en-tête pendant toute la conversation.
+  if (DM.ms) hd.append(dmMissionUI(DM));
+  else if (DM.mission) { const m = el("div", "dm-mission"), t = el("span", "chip-dark", "Mission"), s = el("span"); s.textContent = DM.mission; m.append(t, s); wrap.append(m); }
   const log = el("div", "dm-log"); log.setAttribute("aria-live", "polite"); wrap.append(log);
   log.append(el("div", "dm-day", "Aujourd'hui"));
   // Suggestions et saisie
@@ -423,6 +472,8 @@ async function dmSend(text, voice) {
   A.ui.end.disabled = A.n < 2;
   const lines = await dmAsk(false, voice || A.hands || dmAuto());
   if (!lines || DM !== A) return;
+  // Missions : vérifiées après la réponse, sans la retarder.
+  if (A.ms) setTimeout(() => dmCheckMissions(A), 0);
   if (A.spoken) await A.spoken;
   if (DM === A && A.hands) dmListenOnce(true);
 }

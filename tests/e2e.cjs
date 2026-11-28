@@ -83,16 +83,19 @@ const MOCKS = `
   ok(await a.isVisible(".feed-hd"), "accueil affiché après connexion");
   await a.waitForFunction(() => /enregistrée dans ton compte/.test(document.querySelector(".sync").textContent), null, { timeout: 8000 });
   ok(true, "synchronisation active : " + await a.textContent(".sync"));
-  await a.waitForSelector(".tabbar .tab-talk", { timeout: 8000 });
+  await a.waitForSelector(".tabbar [data-tab=talk]", { timeout: 8000 });
   ok(await a.isVisible(".tabbar"), "barre d'onglets affichée");
-  ok((await a.$$eval(".stories .story", (d) => d.length)) === 4, "accueil : les quatre personnages");
-  const daily = await a.$$eval(".daily-row small", (l) => l.map((x) => x.textContent));
-  ok(daily.some((x) => /mot du jour/i.test(x)) && daily.some((x) => /Défi oral/.test(x)), "accueil : « Ta journée » réunit mot du jour et défi oral (" + daily.join(", ") + ")");
-  ok(await a.isVisible(".nwe .nwe-title") && await a.evaluate(() => document.querySelector(".nwe .nwe-title .flap").getAttribute("aria-label") === "Il tuo giornale" && !!document.querySelector(".daily .nwe")), "accueil : le journal du jour, à la suite de « Ta journée »");
-  ok((await a.$$eval(".carousel .theme", (d) => d.length)) >= 5, "thèmes de conversation en images");
+  ok(await a.evaluate(() => !document.querySelector(".daily, .stories, .carousel") && document.querySelectorAll(".feed-hd .streak").length === 1), "accueil : la carte et le prochain départ, la série seule en haut");
+  await a.evaluate(() => UI.go("talk"));
+  ok((await a.$$eval(".tk-person", (d) => d.length)) === 4 && !!(await a.$(".tk-hero .tk-go")), "Parler : la conversation à faire maintenant, puis les quatre personnages");
+  await a.evaluate(() => UI.go("words"));
+  ok(await a.isVisible(".nwe .nwe-title") && await a.evaluate(() => document.querySelector(".nwe .nwe-title .flap").getAttribute("aria-label") === "Il tuo giornale" && !!document.querySelector(".tr-hero")), "S'entraîner : la révision du jour, puis le journal");
+  await a.evaluate(() => UI.go("themes"));
+  ok((await a.$$eval(".tgrid .tcard", (d) => d.length)) >= 5, "tous les thèmes de conversation en images");
+  await a.evaluate(() => home());
   ok(await a.evaluate(() => { const t = document.querySelector(".trip"); return !!t && /LEÇON [1-9]/.test(t.querySelector(".tn-here").textContent) && t.querySelector(".trip-board .tb-body > b").textContent === current().l.t && !!t.querySelector(".trip-plane svg"); }), "accueil : la carte du voyage, la leçon du jour avec son numéro et l'avion de Lino");
-  ok(await a.evaluate(() => !!document.querySelector(".daily .lino")), "accueil : Lino accompagne « Ta journée »");
-  await a.click(".tabbar [data-tab=lessons]");
+  ok(await a.evaluate(() => [...document.querySelectorAll(".tabbar button")].map((b) => b.dataset.tab + ":" + b.textContent).join() === "feed:Voyage,words:S'entraîner,talk:Parler,profile:Progrès"), "barre du bas : Voyage, S'entraîner, Parler, Progrès");
+  await a.click(".vseg-b[data-k=list]");
   const nUnits = await a.$$eval(".vy-unit", (d) => d.length);
   ok(nUnits >= 5, "le voyage : toutes les unités en pastilles (" + nUnits + ")");
   const vy = await a.evaluate(() => ({ dots: document.querySelectorAll(".dep .el-line i:not(.c):not(.g)").length, rows: document.querySelectorAll(".dep-list .dep-row:not(.chest)").length, lessons: (() => { const cu = current(); return slots().filter((x) => x.li === cu.li && x.ui === cu.ui).length; })(), ticket: (document.querySelector(".dep-focus.cur .dep-title") || {}).textContent, cur: current().l.t, lino: !!document.querySelector(".dep-lino .lino") }));
@@ -142,8 +145,8 @@ const MOCKS = `
   await b.fill("#gate-code", code); await b.click("button:has-text('Continuer')");
   await b.fill("#gate-newpass", "lucapass99"); await b.click("text=Enregistrer et entrer");
   await b.waitForSelector(".feed-hd", { timeout: 10000 });
-  await b.evaluate(() => UI.go("profile")); ok(await b.isVisible("text=Inviter un ami") && !(await b.isVisible("text=Gérer les membres")), "l'ami peut inviter mais pas gérer les membres");
-  await b.click("[aria-label='Réglages du compte']"); await b.waitForSelector("text=Mot de passe", { timeout: 8000 }).catch(() => null);
+  await b.evaluate(() => UI.go("profile")); const noAdm = !(await b.isVisible("text=Gérer les membres")); await b.evaluate(() => UI.go("friends")); ok(await b.isVisible("text=Inviter un ami") && noAdm, "l'ami peut inviter (Progrès › Amis) mais pas gérer les membres");
+  await b.evaluate(() => UI.go("profile")); await b.click("[aria-label='Réglages du compte']"); await b.waitForSelector("text=Mot de passe", { timeout: 8000 }).catch(() => null);
   await b.waitForTimeout(600);
   ok(!(await b.isVisible("text=Membres : suivre et gérer")), "l'ami n'a pas la gestion des membres");
   await b.click(".tabbar [data-tab=feed]");
@@ -155,7 +158,7 @@ const MOCKS = `
   ok(notAdmin === "forbidden", "gestion refusée à l'ami par le serveur");
 
   console.log("5. Conversation façon messagerie, à la voix et au clavier");
-  await b.click(".tabbar .tab-talk");
+  await b.click(".tabbar [data-tab=talk]"); await b.click(".sec-h .link:has-text('Tous les thèmes')");
   await b.click(".tcard:has(b:text-is('Ma journée'))");
   await b.waitForSelector(".msg.ai .bub", { timeout: 10000 });
   await b.evaluate(() => { window.__said = ["Oggi ho andato al lavoro"]; window.__spoken = []; });
@@ -188,7 +191,7 @@ const MOCKS = `
   await b.evaluate(() => { const i = M.findIndex((m) => m.vocab && m.vocab.length > 2 && m.ex.some((x) => x[0] === "o")); window.__mi = i; const m = M[i];
     const said = ["", ""]; m.vocab.forEach((v) => said.push(v[0])); m.ex.forEach((x) => { if (x[0] === "o") said.push(String(x[2]).split("|")[0]); else if (x[0] === "f") said.push("sbagliato completamente"); });
     window.__said = said.slice(2); });
-  await b.click(".tabbar .tab-talk"); await b.click(".row:has-text('Mode voiture')");
+  await b.evaluate(() => UI.go("themes")); await b.click(".row:has-text('Mode voiture')");
   await b.waitForSelector("text=En voiture, mains libres");
   ok(await b.isVisible("button.opt:has-text('Parler librement avec Claude')"), "conversation libre proposée en voiture");
   await b.selectOption("#aud-pick", String(await b.evaluate(() => window.__mi)));
@@ -260,16 +263,16 @@ const MOCKS = `
 
   console.log("10b. Entre amis : activité, bravo, classement");
   await b.evaluate(async () => { await SOC.post("lesson", { t: "Les nombres", pct: 80 }); await SOC.post("lesson", { t: "Se présenter", pct: 92 }); });
-  await a.evaluate(() => UI.go("feed"));
+  await a.evaluate(() => UI.go("friends"));
   await a.waitForSelector(".fr-row:has-text('Luca')", { timeout: 8000 });
   const frw = await a.evaluate(() => ({ rows: document.querySelectorAll(".fr-row").length, txt: document.querySelector(".fr-row").textContent }));
   ok(frw.rows === 1 && /2 leçons cette semaine/.test(frw.txt) && /« Se présenter »/.test(frw.txt), "une seule ligne par ami : « 2 leçons cette semaine », la dernière leçon (" + frw.txt.slice(0, 80) + ")");
   await a.click(".fr-row .fr-cheer"); await a.waitForSelector(".fr-row .fr-cheer.on"); await (await a.$(".fr-card")).screenshot({ path: "tests/shot-friends.png" });
   ok((await st()).cheers.length === 1, "bravo enregistré");
-  await b.evaluate(() => UI.go("feed"));
+  await b.evaluate(() => UI.go("friends"));
   await b.waitForSelector(".fr-fans:has-text('dit bravo')", { timeout: 8000 });
   ok(true, "l'ami voit le bravo reçu, en une ligne");
-  await b.evaluate(() => UI.go("profile"));
+  await b.evaluate(() => UI.go("friends"));
   await b.waitForSelector(".lb", { timeout: 8000 });
   ok((await b.$$eval(".lb", (l) => l.length)) >= 2, "classement de la semaine entre amis");
   const anon = await post("/__seed", { email: "rien@example.com", password: "rien12345" });
@@ -325,8 +328,9 @@ const MOCKS = `
   await d.waitForFunction(() => /8 caractères/.test(document.querySelector(".g-msg").textContent)); ok(true, "mot de passe trop court refusé");
   await d.fill("#g-pass", "chiara2026"); await d.click("button:has-text('Créer mon compte')");
   await d.waitForSelector(".feed-hd", { timeout: 10000 }); ok(true, "compte créé, app ouverte");
-  await d.waitForFunction(() => /Chiara/.test(document.querySelector(".feed-hd").textContent), null, { timeout: 8000 }).catch(() => null);
-  ok(/Chiara/.test(await d.textContent(".feed-hd")), "prénom affiché sans autre étape");
+  await d.evaluate(() => UI.go("profile"));
+  await d.waitForFunction(() => /Chiara/.test((document.querySelector(".pg2-hd") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => null);
+  ok(/Chiara/.test(await d.textContent(".pg2-hd")), "prénom affiché sans autre étape (en tête de Progrès)");
   const obD = await d.evaluate(() => ({ ob: S.ob, goal: GOAL, li: current() && current().li, left: localStorage.getItem("ipp-onboarding") }));
   ok(obD.ob && obD.ob.lv === 1 && obD.goal === 12 && obD.ob.why.join() === "voyage,travail", "réponses de l'accueil appliquées : " + JSON.stringify(obD));
   ok(obD.li === 1, "programme repris au niveau choisi");
@@ -337,8 +341,8 @@ const MOCKS = `
   ok(s.profiles.find((p) => p.email === "chiara@example.com").invited === true, "nouveau compte devenu membre");
   const membersD = await a.evaluate(async () => (await WEBAUTH.admin("members")).members.map((m) => m.email));
   ok(membersD.includes("chiara@example.com"), "le propriétaire voit le nouveau membre");
-  await d.evaluate(() => UI.go("profile")); await d.click(".goal-c .chip:has-text('30 min')");
-  ok(await d.evaluate(() => GOAL === 30 && S.ob.goal === 30), "objectif du jour modifiable dans le profil");
+  await d.evaluate(() => UI.go("profile")); await d.click(".set-row:has-text('Objectif du jour')"); await d.click(".goal-c .chip:has-text('30 min')");
+  ok(await d.evaluate(() => GOAL === 30 && S.ob.goal === 30), "objectif du jour modifiable dans les réglages de Progrès");
 
   console.log("14. Voix naturelles");
   ok(await a.evaluate(() => WEBAUTH.me && WEBAUTH.me.tts === true), "le serveur annonce les voix naturelles");
@@ -583,11 +587,11 @@ const MOCKS = `
   await a.evaluate(() => home());
 
   console.log("21. Leçons d'actualité");
-  await a.evaluate(() => home()); await a.click(".feed-hd .who"); await a.waitForSelector(".prof-top");
-  ok(true, "le profil s'ouvre en touchant son avatar en haut du Fil");
-  await a.evaluate(() => { S.nth = []; S.nw = {}; save(); try { localStorage.removeItem("ipp-news-feed"); localStorage.removeItem("ipp-news-docs"); } catch (e) {} home(); });
+  await a.click(".tabbar [data-tab=profile]"); await a.waitForSelector(".pg2-hd");
+  ok(true, "Progrès s'ouvre depuis la barre du bas");
+  await a.evaluate(() => { S.nth = []; S.nw = {}; save(); try { localStorage.removeItem("ipp-news-feed"); localStorage.removeItem("ipp-news-docs"); } catch (e) {} UI.go("words"); });
   await a.waitForSelector(".nwe .nwe-pick");
-  ok(await a.evaluate(() => document.querySelector(".nwe .nwe-title .flap").getAttribute("aria-label") === "Il tuo giornale"), "l'accueil a son panneau « Il tuo giornale », qui propose de choisir ses sujets d'actu");
+  ok(await a.evaluate(() => document.querySelector(".nwe .nwe-title .flap").getAttribute("aria-label") === "Il tuo giornale"), "S'entraîner a son panneau « Il tuo giornale » ; sujets vidés à la main : il propose de les choisir");
   await a.click(".nwe .nwe-pick");
   await a.click(".nwt:has-text('Économie')"); await a.click(".nwt:has-text('Voyages')");
   ok(await a.evaluate(() => S.nth.join() === "economie,voyages"), "thèmes choisis dans l'app et enregistrés");
@@ -629,10 +633,8 @@ const MOCKS = `
   ok(kinds.some((k) => /Résume/.test(k)) && kinds.some((k) => /avis/.test(k)) && kinds.some((k) => /Dictée/.test(k)), "niveau difficile : dictée, résumé et avis rédigés (" + kinds.length + " exercices)");
   ok(await a.evaluate(() => { const v = Object.values(S.nw); return v.length === 1 && v[0].diff === "difficile" && v[0].sc > 0; }), "résultat enregistré");
   await a.evaluate(() => NEWS.hub()); await a.waitForSelector(".nw-row.done");
-  ok(/Lue/.test(await a.textContent(".nw-row.done")) && await a.isVisible(".tabbar [data-tab=news].on"), "la liste a son propre onglet « Actu » dans la barre du bas, la notizia faite y est marquée");
-  ok((await a.$$eval(".tabbar button", (l) => l.map((b) => b.dataset.tab).join())) === "feed,lessons,talk,news,words", "barre du bas : Fil, Leçons, Parler, Actu, Mots");
-  await a.click(".tabbar [data-tab=lessons]"); ok((await a.$$eval(".seg", (l) => l.map((x) => x.textContent).join())) === "Programme,Historique", "onglet Leçons : Programme et Historique");
-  await a.click(".seg:has-text('Historique')"); await a.waitForSelector(".hist-row");
+  ok(/Lue/.test(await a.textContent(".nw-row.done")) && await a.isVisible(".tabbar [data-tab=words].on"), "la liste de l'actu vit sous l'onglet S'entraîner, la notizia faite y est marquée");
+  await a.click(".tabbar [data-tab=profile]"); await a.click(".pg2-stat:first-child"); await a.waitForSelector(".hist-row");
   const hist = await a.$$eval(".hist-row", (l) => l.map((x) => x.className.replace("hist-row ", "") + "|" + x.textContent));
   ok(/^k-news\|.*Roma, un nuovo tram.*%/.test(hist[0]) && hist.some((h) => /^k-conv/.test(h)) && await a.isVisible(".hist-day"), "historique : l'actu avec son score en tête, les conversations aussi, rangés par jour");
   await a.click(".hist-row.k-news"); await a.waitForSelector(".nw-log");

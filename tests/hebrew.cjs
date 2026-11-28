@@ -45,7 +45,7 @@ const MOCKS = `
   ok(s1.cur === "he-u01-l1", "première leçon : l'alef-bet (" + s1.cur + ")");
   ok(s1.g === "f", "genre retenu pour s'adresser à l'élève");
   ok(s1.noa === "Noa" && /Hébreu/.test(s1.chip || ""), "personnages israéliens (Noa) et bouton de langue « Hébreu »");
-  ok(/טוֹב|טוֹבִים/.test(s1.hd), "salutation en hébreu dans l'en-tête");
+  ok(/\d/.test(s1.hd) && /[A-Za-zÀ-ÿ]{4}/.test(s1.hd), "en-tête du voyage : langue et série (« " + s1.hd.trim().slice(0, 40) + " »)");
   await p.screenshot({ path: "tests/shot-he-home.png" });
 
   console.log("2. La leçon : lettres, voyelles, droite à gauche");
@@ -170,7 +170,7 @@ const MOCKS = `
   ok(await p.evaluate(() => { const box = document.createElement("div"); HIST.renderInto(box); return /Shalom/.test(box.textContent); }), "historique de l'hébreu retrouvé");
   ok(await p.evaluate(() => current().l.id === "he-u01-l2" && !/Par où/.test((document.querySelector(".lsheet") || {}).textContent || "")), "retour à l'hébreu : on reprend à la leçon suivante, sans redemander le niveau");
   // Un membre qui n'a jamais fait d'hébreu : on lui demande par où commencer.
-  await p.evaluate(() => { delete S.from.he; S["L.he-u01-l1"] = null; delete S["L.he-u01-l1"]; setCourse("it"); UI.go("profile"); });
+  await p.evaluate(() => { delete S.from.he; S["L.he-u01-l1"] = null; delete S["L.he-u01-l1"]; setCourse("it"); UI.go("settings"); });
   await p.click(".goal-c .chip:has-text('Hébreu')"); await p.waitForSelector(".lsheet.in");
   ok(/Par où commencer/.test(await p.textContent(".lsheet")), "première fois en hébreu : par où commencer ?");
   await p.click(".lsheet .lmap-row:has-text('quelques mots')");
@@ -182,11 +182,11 @@ const MOCKS = `
   ok(/commencer ici/.test(await p.textContent(".lh-from")), "l'accueil dit qu'on a choisi de commencer plus loin");
   await p.click(".lh-from .link");
   ok(await p.evaluate(() => current().l.id === "he-u01-l1"), "« Commencer plutôt par le début » ramène à l'alef-bet");
-  await p.evaluate(() => UI.go("profile")); await p.click(".goal-c .chip:has-text('Je lis un peu')");
+  await p.evaluate(() => UI.go("settings")); await p.click(".goal-c .chip:has-text('Je lis un peu')");
   ok(await p.evaluate(() => current().l.id === "he-u03-l1"), "point de départ modifiable dans le profil");
   await p.screenshot({ path: "tests/shot-he-profile.png" });
 
-  await p.evaluate(() => { S.from.he = ""; save(); UI.go("lessons"); }); await p.waitForSelector(".dep, .tab-hd"); await new Promise((r) => setTimeout(r, 400));
+  await p.evaluate(() => { S.from.he = ""; save(); UI.go("lessons"); }); await p.waitForSelector(".dep, .feed-hd"); await new Promise((r) => setTimeout(r, 400));
   await p.screenshot({ path: "tests/shot-he-lessons.png" });
   ok(/L'alef-bet/.test(await p.textContent("#app")), "parcours : le niveau « L'alef-bet » en tête");
   await p.evaluate(() => UI.go("talk")); await new Promise((r) => setTimeout(r, 300));

@@ -54,7 +54,8 @@ const MOCKS = `
   await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pw-card");
   const pc = await p.textContent(".pw-card");
   ok(/Formule gratuite/.test(pc) && /Essayer gratuitement/.test(pc) && /Expert : 60 minutes/.test(pc), "profil : « Formule gratuite », Premium 20 min, Expert 60 min, bouton « Essayer gratuitement »");
-  ok(/Rappels/.test(await p.textContent(".rm-set")), "profil : réglage des rappels");
+  await p.evaluate(() => UI.go("settings")); await p.waitForSelector(".rm-set");
+  ok(/Rappels/.test(await p.textContent(".rm-set")), "réglages : rappels");
 
   console.log("2. Leçons : l'unité 1 est libre, puis une nouvelle leçon par jour");
   const ids = await p.evaluate(() => { const ss = slots().filter((x) => x.mi >= 0); return { u1: ss.filter((x) => x.un === 1).map((x) => x.mi), later: ss.filter((x) => x.un > 1).slice(0, 2).map((x) => x.mi) }; });
@@ -132,7 +133,7 @@ const MOCKS = `
   if (await q.$(".pw")) { await q.click(".pw-later"); await q.waitForTimeout(300); }
 
   console.log("5. Rappels sur le téléphone");
-  await q.evaluate(() => { S.d = Object.assign({}, S.d || {}, { [day()]: 5 }); save(); home(); }); await q.waitForSelector(".daily");
+  await q.evaluate(() => { S.d = Object.assign({}, S.d || {}, { [day()]: 5 }); save(); home(); }); await q.waitForSelector(".feed-hd");
   ok(await q.evaluate(() => !document.querySelector(".rm-card")), "l'accueil ne propose plus le rappel");
   await q.evaluate(() => { speak = () => {}; go(current().mi); cur.i = cur.q.length; show(); });
   await q.waitForSelector(".end .rm-card");
@@ -150,7 +151,7 @@ const MOCKS = `
   const rem = tb.reminders.find((r) => r.user_id === me), dev = tb.push_subs.filter((r) => r.user_id === me);
   ok(rem && rem.enabled && rem.hour === 21 && rem.streak >= 1 && rem.course === "it" && rem.name === "Pablo" && dev.length === 1, "serveur : téléphone abonné, 21 h, série, langue et prénom connus");
   ok(await q.evaluate(() => window.__appKey === 65), "clé VAPID du serveur transmise au téléphone");
-  await q.evaluate(() => UI.go("profile")); await q.waitForSelector(".rm-set");
+  await q.evaluate(() => UI.go("settings")); await q.waitForSelector(".rm-set");
   ok(/Chaque jour à 21 h/.test(await q.textContent(".rm-set")), "profil : « Chaque jour à 21 h, seulement si tu n'as pas encore pratiqué »");
   const before = (await get("/__pushes")).length;
   await q.click(".rm-set .pill-btn:has-text('M\\'envoyer un essai')");
@@ -171,7 +172,7 @@ const MOCKS = `
   await r.waitForSelector(".feed-hd", { timeout: 15000 }); await r.waitForTimeout(800);
   const off = await r.evaluate(() => { const ss = slots().filter((x) => x.mi >= 0 && x.un > 1).slice(0, 3); ss.forEach((x) => { home(); go(x.mi); }); return { prem: PREM.premium(), pw: !!document.querySelector(".pw"), billing: PREM.billing() }; });
   ok(off.prem && !off.pw && !off.billing, "sans clé Stripe : aucune limite, aucune offre");
-  await r.evaluate(() => UI.go("profile")); await r.waitForSelector(".prof-id");
+  await r.evaluate(() => UI.go("profile")); await r.waitForSelector(".pg2-hd");
   ok(!(await r.$(".pw-card")), "pas de carte d'abonnement dans le profil");
 
   ok(!errors.length, "aucune erreur JavaScript" + (errors.length ? " : " + errors.slice(0, 3).join(" | ") : ""));

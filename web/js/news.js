@@ -37,6 +37,16 @@ const NEWS = (() => {
   const nthGet = () => (C().id === "it" ? S.nth : (S.nthc || {})[C().id]);
   const nthSet = (v) => { if (C().id === "it") S.nth = v; else S.nthc = Object.assign({}, S.nthc || {}, { [C().id]: v }); };
   const themes = () => (Array.isArray(nthGet()) ? nthGet().filter((t) => NAME[t]) : []);
+  /* Sujets choisis d'avance, d'après les raisons données à l'inscription : pas de mur de cases à cocher avant de lire.
+     « Mes thèmes » permet toujours de les changer. N'agit qu'une fois par langue, tant qu'aucun sujet n'a été choisi. */
+  const BY_WHY = { voyage: ["voyages", "une"], culture: ["culture", "cinema", "gastronomie"], travail: ["economie", "tech"], proches: ["lifestyle", "societe", "une"], plaisir: ["une", "culture", "sciences"] };
+  function ensureThemes() {
+    if (themes().length || Array.isArray(nthGet())) return;
+    const why = (S.ob && Array.isArray(S.ob.why) ? S.ob.why : []), pick = [];
+    why.forEach((k) => (BY_WHY[k] || []).forEach((t) => { if (NAME[t] && !pick.includes(t)) pick.push(t); }));
+    ["une", "culture", "sport"].forEach((t) => { if (pick.length < 3 && NAME[t] && !pick.includes(t)) pick.push(t); });
+    if (pick.length) { nthSet(pick.slice(0, 5)); save(); }
+  }
   /* Ce que l'élève a appris : l'étape dépend des leçons de grammaire terminées (passé composé, imparfait, futur…).
      L'article et les exercices n'emploient que ces temps ; une notizia est partagée entre membres de la même étape. */
   const STAGES_IT = [
@@ -201,6 +211,7 @@ const NEWS = (() => {
   }
   async function listInto(host, editThemes, again) {
     if (stage().locked) return lockedInto(host);
+    if (!editThemes) ensureThemes();
     const th = themes();
     if (!th.length || editThemes) {
       const intro = el("div", "nw-intro"); if (window.LINO) intro.append(LINO("wave", 64));
@@ -510,6 +521,11 @@ const NEWS = (() => {
     if (!C().rtl && window.TRIP && TRIP.sign) { const sg = TRIP.sign(SR.mast, "", true); TRIP.fit(sg, Math.min(window.innerWidth || 390, 560) - 32 - 36); if (parseFloat(sg.style.getPropertyValue("--fw")) > 15) sg.style.setProperty("--fw", "15px"); t.append(sg); }
     else { t.textContent = SR.mast; if (C().rtl) t.dir = "rtl"; }
     h.append(t, txt("span", "nwe-date", new Date().toLocaleDateString(window.I18N ? I18N.locale() : "fr-FR", { weekday: "short", day: "numeric", month: "short" }))); c.append(h);
+    ensureThemes();
+    if (themes().length) {
+      const tl = el("div", "nwe-th"); tl.append(txt("span", null, themes().map((k) => NAME[k]).join(" · ")));
+      const ed = el("button", "nwe-edit"); ed.type = "button"; ed.textContent = "Modifier"; ed.onclick = () => hub(true); tl.append(ed); c.append(tl);
+    }
     if (!themes().length) {
       c.append(txt("p", "nwe-empty", "L'actualité " + LXC().adj + " réécrite à ton niveau, avec des exercices d'écriture. Choisis d'abord tes sujets."));
       const b = el("button", "nwe-pick tb-go"); b.type = "button"; b.textContent = "Choisir mes sujets"; b.onclick = () => hub(true); c.append(b); return c;

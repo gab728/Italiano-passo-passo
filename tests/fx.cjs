@@ -126,7 +126,7 @@ const ok = (c, m) => { if (c) { passes++; console.log("  ok  " + m); } else { fa
   await p.evaluate(() => { const m = document.querySelector("#app main.body") || document.getElementById("app"); const e = document.createElement("div"); e.className = "end-fx"; e.innerHTML = "<div class='end-stars'><svg class='star on'></svg><svg class='star on'></svg><svg class='star'></svg></div>"; m.append(e); });
   await p.waitForTimeout(1400);
   ok(await p.evaluate(() => FX.sounds.includes("fanfare") && FX.sounds.filter((x) => x === "star").length === 2), "fin de leçon : fanfare et une note par étoile gagnée");
-  await p.evaluate(() => UI.go("profile")); await p.waitForSelector("#fx-sound", { state: "attached" });
+  await p.evaluate(() => UI.go("settings")); await p.waitForSelector("#fx-sound", { state: "attached" });
   ok(await p.evaluate(() => document.getElementById("fx-sound").checked), "profil : « Sons des exercices » activé par défaut");
   await p.click("label.switch-row:has(#fx-sound)");
   ok(await p.evaluate(() => S.fx && S.fx.mute === true && FX.muted()), "sons coupés, réglage gardé");
@@ -163,7 +163,9 @@ const ok = (c, m) => { if (c) { passes++; console.log("  ok  " + m); } else { fa
   await p.click(".rowb .btn.primary"); await p.click(".rowb .btn:not(.primary)");
   ok(!!(await p.$(".vw .lino-think")), "« À revoir » : Lino réfléchit, le mot reviendra à la fin");
   await p.waitForFunction(() => /^Mot 3 \/ /.test(document.querySelector(".vw-n").textContent), null, { timeout: 2000 }).catch(() => {});
-  ok(await p.evaluate((mi) => document.querySelector(".vw-n").textContent === "Mot 3 / " + (M[mi].vocab.length + 1), vi), "le mot à revoir est remis au bout de la liste");
+  // Les mots arrivent par petits groupes : le total est celui du groupe affiché, plus le mot remis au bout.
+  const n0 = Number(c1.split("/ ")[1]);
+  ok(await p.evaluate((n) => document.querySelector(".vw-n").textContent === "Mot 3 / " + (n + 1), n0), "le mot à revoir est remis au bout de la liste");
   await p.evaluate(() => UI.go("feed"));
 
   console.log("5. Anglais et réduction des animations");

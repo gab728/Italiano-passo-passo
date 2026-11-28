@@ -867,7 +867,24 @@ function blankOf(q,u){const pun=/[.,;:!?¿¡«»"…]/g,cl=t=>String(t).toLowerC
   const re=new RegExp("^"+parts.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*(.+?)\\s*")+"$"),m=cl(u).match(re);
   return m?m.slice(1).map(x=>x.trim()).join(" / "):u}
 function filled(q,a){const parts=a.split(" / ");let k=0;return q.replace(/\s*\([^)]*\)/g,"").replace(/___/g,()=>parts[Math.min(k++,parts.length-1)])}
-function screens(m){const a=[];m.lessons.forEach(l=>a.push({t:"l",d:l}));a.push({t:"v"});m.ex.forEach(x=>a.push({t:x[0],d:x}));a.push({t:"d"});m.dq.forEach(x=>a.push({t:"m",d:x}));return a}
+/* Les mots arrivent par petits groupes (4 ou 5), chacun juste avant le premier exercice qui en emploie un : plus de longue liste
+   avant de commencer. Une leçon déjà entamée avec l'ancienne disposition (tous les mots d'un coup) la garde jusqu'à la fin,
+   pour que la place enregistrée tombe toujours sur le bon écran ; « lay: 2 » marque une leçon ouverte avec la nouvelle. */
+const VGRP=new WeakMap();
+function vocabGroups(m){if(VGRP.has(m))return VGRP.get(m);const voc=m.vocab||[],ex=m.ex||[],n=voc.length;let out=null;
+  if(n>6&&ex.length>=4){const nb=t=>" "+bare(String(t||"")).replace(/[.,;:!?…«»"()¿¡]/g," ").replace(/\s+/g," ")+" ";
+    const exT=ex.map(x=>nb(x[0]==="m"?x[1]+" "+(Array.isArray(x[2])?x[2].join(" "):""):x[0]==="f"?String(x[1]).replace("___",String(x[2]).split("|")[0]):x[0]==="o"?x[2]:x[0]==="p"?(x[1]||[]).map(q=>q[0]).join(" "):""));
+    const first=voc.map((w,ix)=>{const vs=String(w[0]).split(/\s*[\/,]\s*/).map(v=>bare(v).replace(/[.…?!¿¡]/g,"").replace(/^(il|lo|la|i|gli|le|un|uno|una|el|los|las|the|a|an|les|le|la|un|une|des)\s+|^(l'|un')/i,"").trim()).filter(v=>v.length>1);
+      let k=exT.findIndex(t=>vs.some(v=>v.includes(" ")?t.includes(" "+v+" "):(v.length>=5?t.includes(" "+v.slice(0,Math.max(4,v.length-2))):t.includes(" "+v+" "))));
+      if(k<0)k=Math.min(ex.length-1,Math.floor(ix*ex.length/n));return{ix,k}}).sort((a,b)=>a.k-b.k||a.ix-b.ix);
+    const G=Math.max(2,Math.round(n/4.5)),size=Math.ceil(n/G),gs=[];for(let i=0;i<first.length;i+=size)gs.push(first.slice(i,i+size));
+    if(gs.length>1&&gs[gs.length-1].length<3){const l=gs.pop();gs[gs.length-1]=gs[gs.length-1].concat(l)}
+    out=gs.map(g=>({at:Math.min(...g.map(x=>x.k)),g:g.map(x=>x.ix).sort((a,b)=>a-b)}));out[0].at=0;
+    for(let i=1;i<out.length;i++)if(out[i].at<=out[i-1].at)out[i].at=Math.min(ex.length-1,out[i-1].at+1)}
+  VGRP.set(m,out);return out}
+function screens(m){const a=[],st=(typeof S!=="undefined"&&m&&m.id&&S[m.id])||{},old=st.i>0&&!st.done&&st.lay!==2,gs=old?null:vocabGroups(m);
+  m.lessons.forEach(l=>a.push({t:"l",d:l}));if(!gs)a.push({t:"v"});
+  m.ex.forEach((x,j)=>{if(gs)gs.forEach((g,gi)=>{if(g.at===j)a.push({t:"v",g:g.g,gi,gn:gs.length})});a.push({t:x[0],d:x})});a.push({t:"d"});m.dq.forEach(x=>a.push({t:"m",d:x}));return a}
 const LABEL={l:"Leçon",v:"Vocabulaire",m:"Exercice",f:"Exercice",o:"Exercice",p:"Exercice",d:"Dialogue"};
 let cur=null, body=null;
 
@@ -938,7 +955,7 @@ function home(){cur=null;view="home";if(pendingBase){applyBase(pendingBase);pend
   root.append(n)}
 
 /* Cours */
-function go(mi){const q=screens(M[mi]),st=S[M[mi].id]||{};const i=(st.i&&st.i<q.length)?st.i:0;
+function go(mi){let st=S[M[mi].id]||{};if(!(st.i>0&&!st.done)&&st.lay!==2){st=Object.assign({},st,{lay:2});S[M[mi].id]=st}const q=screens(M[mi]);const i=(st.i&&st.i<q.length)?st.i:0;
   cur={mi,q,base:q.length,i,res:i?Object.assign({},st.res):{}};show()}
 const tally=()=>{const v=Object.values(cur.res);return{ok:v.filter(Boolean).length,n:v.length}};
 function persist(){const id=M[cur.mi].id,st=S[id]||{},res={};for(const k in cur.res)if(+k<cur.base)res[k]=cur.res[k];
@@ -1640,11 +1657,12 @@ function quizRun(cfg){const V=vstat(),toIt=cfg.dir==="fr-it";if(cfg.src==="due"&
 
 const R={
 l(s){const d=el("div","lesson",s.d);nbsp(d);body.append(d);d.querySelectorAll(".scroll").forEach(x=>{if(x.scrollWidth>x.clientWidth+4)x.after(el("div","swipe","Fais glisser le tableau pour voir la suite →"))});const b=btn("Continuer","primary");b.onclick=next;body.append(b)},
-v(){const m=M[cur.mi];let deck=m.vocab.map((v,ix)=>({v,ix,again:0})),k=0;const mark=(c,val)=>{S.v=S.v||{};const key=M[cur.mi].id+"-"+c.ix;if(val||!S.v[key]){setV(key,val||1);save()}};
+v(){const m=M[cur.mi],sg=(cur.q&&cur.q[cur.i]&&cur.q[cur.i].g)||null,sgi=sg?cur.q[cur.i]:null;let deck=m.vocab.map((v,ix)=>({v,ix,again:0})).filter(c=>!sg||sg.includes(c.ix)),k=0;const mark=(c,val)=>{S.v=S.v||{};const key=M[cur.mi].id+"-"+c.ix;if(val||!S.v[key]){setV(key,val||1);save()}};
   /* Lino dit le mot (il bouge la bouche pendant la lecture), le mot s'écrit en dessous ; on le touche pour réécouter. */
-  const intro=el("p","fr",canSpeak?"Écoute Lino et essaie de traduire chaque mot avant de voir la traduction.":"Essaie de traduire chaque mot avant de voir la traduction.");
+  const intro=el("p","fr",sgi?(sgi.gi?"De nouveaux mots pour les exercices qui suivent.":"Les premiers mots de la leçon : tu t'en sers tout de suite après.")+(canSpeak?" Écoute Lino, essaie de traduire, puis retourne la carte.":" Essaie de traduire, puis retourne la carte."):canSpeak?"Écoute Lino et essaie de traduire chaque mot avant de voir la traduction.":"Essaie de traduire chaque mot avant de voir la traduction.");
+
   const count=el("div","count vw-n"),scene=el("div","vw"),row=el("div","rowb");body.append(intro,count,scene,row);
-  const skip=el("button","linkbtn");skip.type="button";skip.textContent="Passer le vocabulaire";skip.onclick=next;body.append(skip);
+  const skip=el("button","linkbtn");skip.type="button";skip.textContent=sgi?"Passer ces mots":"Passer le vocabulaire";skip.onclick=next;body.append(skip);
   const lang=C().speech||"it-IT",hasTTS=()=>typeof TTS!=="undefined",talking=()=>{try{return!!((hasTTS()&&TTS.speaking())||(canSpeak&&speechSynthesis.speaking))}catch(e){return false}};
   let tk=0,who=null;
   const mood=mo=>{if(!who||!window.LINO)return;who.innerHTML="";who.append(LINO(mo,132))};

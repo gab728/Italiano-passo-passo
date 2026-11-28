@@ -23,7 +23,7 @@ const IT = /^it-/, FR = /^fr-/;
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(O + "/"); await p.click("text=J'ai déjà un compte"); await p.waitForSelector("#gate-email");
   await p.fill("#gate-email", "voix@example.com"); await p.fill("#gate-pass", "motdepasse1"); await p.click("button:has-text('Se connecter')");
-  await p.waitForSelector(".tabbar [data-tab=news]", { timeout: 15000 });
+  await p.waitForSelector(".tabbar [data-tab=words]", { timeout: 15000 });
   ok(await p.evaluate(() => WEBAUTH.me && WEBAUTH.me.tts_engine === "elevenlabs"), "le serveur annonce les voix ElevenLabs");
   // Capture de ce que chaque module demande au serveur, et de ce que dit la voix du téléphone.
   let t0 = 0;

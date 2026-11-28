@@ -58,7 +58,7 @@ const MOCKS = `
   ok(s1.ready >= 60, "leçons écrites disponibles : " + s1.ready);
   ok(/^fr-u07/.test(s1.cur || ""), "départ au niveau A2 (test) : " + s1.cur);
   ok(s1.giulia === "Camille" && s1.face === "karim" && /French/.test(s1.chip), "personnages français (Camille, Karim), bouton « French »");
-  ok(/Bonjour|Bonsoir|Bonne nuit|Bon après-midi/.test(s1.hd), "salutation en français dans l'en-tête, non traduite : " + s1.hd.slice(0, 40));
+  ok(/\d/.test(s1.hd) && /[A-Za-zÀ-ÿ]{4}/.test(s1.hd), "en-tête du voyage : langue et série (« " + s1.hd.trim().slice(0, 40) + " »)");
   await p.evaluate(() => { const x = slots().find((y) => y.mi >= 0); openSlot(x); });
   await p.waitForSelector(".lesson", { timeout: 8000 });
   const l1 = await p.evaluate(() => { const m = M[cur.mi]; const fr = m.vocab.map((v) => v[0]).concat(m.ex.filter((x) => x[0] === "m").flatMap((x) => x[2])); return { id: m.id, t: document.querySelector(".lesson").textContent.slice(0, 160), same: fr.filter((x) => T(x) !== x) }; });
@@ -77,8 +77,10 @@ const MOCKS = `
   ok(tts.length && /^en-/.test(tts[tts.length - 1].id), "l'explication est lue en anglais (" + (tts.length ? tts[tts.length - 1].id : "aucune") + ")");
   const sp = await p.evaluate(() => [I18N.sp("Bonjour !", C().speech), NARR(C().speech), NARR("fr-FR")]);
   ok(sp[0][1] === "fr-FR" && sp[0][0] === "Bonjour !" && sp[1] === false && sp[2] === true, "voix du téléphone : le français appris reste en français (fr-FR), l'explication passe en anglais");
-  await p.evaluate(() => UI.go("talk")); await p.waitForSelector(".pcard");
-  const tk = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".pcard .pc-n b")].map((e) => e.textContent), faces: [...document.querySelectorAll(".pcard .pc-top img")].map((i) => i.src.split("/").pop()), quote: [...document.querySelectorAll(".pcard")].map((c) => c.textContent).join(" ") }));
+  await p.evaluate(() => UI.go("talk")); await p.waitForSelector(".tk-person");
+  const tk = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".tk-person .tk-name b")].map((e) => e.textContent), faces: [...document.querySelectorAll(".tk-person .tk-face img")].map((i) => i.src.split("/").pop()) }));
+  await p.click(".tk-person .tk-name >> nth=0"); await p.waitForSelector(".pp-hd"); await p.waitForTimeout(600);
+  tk.quote = await p.evaluate(() => document.getElementById("app").textContent);
   ok(tk.cards.join() === "Camille,Karim,Léa,Mamie Jeanne", "onglet Talk : " + tk.cards.join(", "));
   ok(tk.faces.join() === "camille.svg,karim.svg,lea.svg,jeanne.svg", "portraits dessinés des personnages français");
   ok(/Teacher in Lyon|teacher in Lyon/.test(tk.quote) && /Se tromper, c'est normal/.test(tk.quote), "fiches traduites, citation laissée en français");

@@ -57,7 +57,7 @@ const MOCKS = `
   ok(s1.lvc && s1.lvc.es === 1 && s1.li >= 1 && /^es-u07/.test(s1.cur || ""), "départ au niveau A2 (test) : " + s1.cur);
   ok(s1.pt && s1.pt.lv === "A2", "résultat du test gardé pour l'espagnol");
   ok(s1.giulia === "Lucía" && s1.face === "pablo" && /Espagnol/.test(s1.chip), "personnages espagnols (Lucía, Pablo) et bouton « Espagnol »");
-  ok(/¡Hola!|Buenos días|Buenas tardes|Buenas noches/.test(s1.hd), "salutation en espagnol dans l'en-tête");
+  ok(/\d/.test(s1.hd) && /[A-Za-zÀ-ÿ]{4}/.test(s1.hd), "en-tête du voyage : langue et série (« " + s1.hd.trim().slice(0, 40) + " »)");
   ok(s1.speech === "es-ES", "voix du téléphone : es-ES");
 
   console.log("2. Les leçons");
@@ -70,8 +70,8 @@ const MOCKS = `
   await p.screenshot({ path: "tests/shot-es-lesson.png" });
 
   console.log("3. Parler, voix, actualités");
-  await p.evaluate(() => UI.go("talk")); await p.waitForSelector(".pcard");
-  const tk = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".pcard .pc-n b")].map((e) => e.textContent), faces: [...document.querySelectorAll(".pcard .pc-top img")].map((i) => i.src.split("/").pop()) }));
+  await p.evaluate(() => UI.go("talk")); await p.waitForSelector(".tk-person");
+  const tk = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".tk-person .tk-name b")].map((e) => e.textContent), faces: [...document.querySelectorAll(".tk-person .tk-face img")].map((i) => i.src.split("/").pop()) }));
   ok(tk.cards.join() === "Lucía,Pablo,Marta,Abuela Carmen", "onglet Parler : " + tk.cards.join(", "));
   ok(tk.faces.join() === "lucia.svg,pablo.svg,marta.svg,carmen.svg", "portraits dessinés des personnages espagnols");
   await p.screenshot({ path: "tests/shot-es-talk.png", fullPage: true });

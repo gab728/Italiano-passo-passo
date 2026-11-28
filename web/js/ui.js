@@ -27,19 +27,22 @@
   const node = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
   const txt = (tag, cls, s) => { const e = el(tag, cls); e.textContent = s; return e; };
 
-  /* ---------- Barre d'onglets ---------- */
+  /* ---------- Barre d'onglets : Voyage, S'entraîner, Parler, Progrès ----------
+     Les autres écrans vivent sous l'un des quatre : la liste des leçons sous Voyage, l'actu et la révision sous S'entraîner,
+     les thèmes sous Parler, les réglages et l'historique sous Progrès. */
   let TAB = "feed";
-  // Le profil s'ouvre en touchant ton avatar en haut du Fil ; sa place dans la barre va aux actualités.
-  const SCREENS = { feed: () => home(), lessons: () => lessonsTab(), talk: () => talkHub(), news: () => newsTab(), words: () => wordsTab(), profile: () => profileTab() };
-  const LABEL = { feed: "Voyage", lessons: "Leçons", talk: "Parler", news: "Actu", words: "Mots", profile: "Profil" };
-  const bar = el("nav", "tabbar"); bar.setAttribute("aria-label", "Navigation principale");
-  ["feed", "lessons", "talk", "news", "words"].forEach((id) => {
-    const b = el("button", id === "talk" ? "tab-talk" : ""); b.type = "button"; b.dataset.tab = id;
-    b.innerHTML = IC[id] + (id === "talk" ? "" : "<span></span>"); if (id !== "talk") b.querySelector("span").textContent = LABEL[id]; else b.setAttribute("aria-label", "Parler");
+  const SCREENS = { feed: () => home(), lessons: () => lessonsTab(), talk: () => talkHub(), themes: () => talkThemes(), news: () => newsTab(), words: () => wordsTab(), profile: () => profileTab(), settings: () => settingsTab(), history: () => historyTab(), friends: () => friendsTab(), trophies: () => trophiesTab() };
+  const LABEL = { feed: "Voyage", words: "S'entraîner", talk: "Parler", profile: "Progrès" };
+  const OWNER = { lessons: "feed", news: "words", rev: "words", custom: "words", themes: "talk", persona: "talk", settings: "profile", history: "profile", friends: "profile", trophies: "profile" };
+  IC.progress = svg('<path d="M5 20v-6M12 20V8M19 20V4"/>', 2.2);
+  const bar = el("nav", "tabbar four"); bar.setAttribute("aria-label", "Navigation principale");
+  ["feed", "words", "talk", "profile"].forEach((id) => {
+    const b = el("button"); b.type = "button"; b.dataset.tab = id;
+    b.innerHTML = IC[id === "profile" ? "progress" : id] + "<span></span>"; b.querySelector("span").textContent = LABEL[id];
     b.onclick = () => goTab(id); bar.append(b);
   });
   document.body.append(bar);
-  function setTab(id) { TAB = id; bar.querySelectorAll("button").forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
+  function setTab(id) { TAB = id; const t = OWNER[id] || id; bar.querySelectorAll("button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
   function goTab(id) { if (typeof stopSpeech === "function") stopSpeech(); if (typeof DM !== "undefined" && DM) { dmStop(); DM = null; } setTab(id); SCREENS[id](); }
   function screen(id, v) { cur = null; view = v || id; setTab(id); root.innerHTML = ""; window.scrollTo(0, 0); }
 
@@ -67,39 +70,6 @@
   const keyImg = (k) => photoOf(k) || "img/themes/" + k + ".svg";
   const TOPICS_ = () => [["Ma journée", "sa journée, ses habitudes, ce qu'il fait aujourd'hui", "casa"], ["Voyager " + LXC().inLand, "préparer un voyage " + LXC().inLand + " : villes, transports, hôtel, restaurants", "viaggio"],
     ["Le travail", "son travail, ses collègues, ses projets", "ufficio"], ["Culture", "cuisine, cinéma, musique, art et histoire (" + LXC().land + ")", "cultura"], ["Les amis et la famille", "ses proches, ce qu'ils font, les sorties entre amis", "amici"]];
-  function themeCarousel(limit) {
-    const row = el("div", "carousel"); row.setAttribute("role", "list");
-    const add = (img, title, sub, tag, fn) => {
-      const b = el("button", "theme"); b.type = "button"; b.setAttribute("role", "listitem");
-      const i = el("img"); i.src = img; i.alt = ""; i.loading = "lazy"; i.width = 300; i.height = 220; b.append(i);
-      const t = el("span", "theme-t"); t.append(txt("b", null, title), txt("small", null, sub)); b.append(t);
-      if (tag) b.append(txt("span", "theme-tag", tag)); b.onclick = fn; row.append(b);
-    };
-    const sc = mine().filter((i) => M[i].scenario), ss = slots();
-    const done = (i) => ss.some((x) => x.mi === i && isDone(x)) || (S[M[i].id] && S[M[i].id].done);
-    sc.sort((a, b) => (done(b) ? 1 : 0) - (done(a) ? 1 : 0));
-    sc.slice(0, limit || 99).forEach((i) => { const s = M[i].scenario; add(themeImg(s.title + " " + s.role), s.title, s.goal, done(i) ? "Jeu de rôle" : "Après « " + M[i].st + " »", () => openRole(i)); });
-    TOPICS_().forEach(([t, d, img]) => add(keyImg(img), t, "Avec " + PERSONAS.giulia.name + ", à ton niveau", "Libre", () => openTopic(t, d)));
-    return row;
-  }
-  function personaStories(wrap, noRip) {
-    const row = el("div", "stories"); const V = vstat();
-    const story = (label, inner, fresh, fn) => { const b = el("button", "story" + (fresh ? " fresh" : "")); b.type = "button"; const r = el("span", "story-ring"); r.append(inner); b.append(r, txt("span", "story-l", label)); b.onclick = fn; row.append(b); };
-    const rip = el("span", "av dark"); rip.innerHTML = "<b></b><small>mots</small>"; rip.querySelector("b").textContent = V.due.length || V.nb.length;
-    if (!noRip) story("Ripasso", rip, V.due.length > 0, () => V.due.length ? quizRun({ dir: (S.qz && S.qz.dir) || "fr-it", src: "due", n: 0 }) : goTab("words"));
-    Object.keys(PERSONAS).forEach((id) => { const p = PERSONAS[id]; story(p.name, personaAvatar(p), !((S.pc || {})[pcKey(id)] === day()), () => openPersona(id)); });
-    wrap.append(row);
-  }
-
-  /* ---------- Fil ---------- */
-  function wordOfDay() {
-    const all = words().filter((w) => w.it && w.it.split(/\s+/).length <= 3 && w.it.length <= 24); if (!all.length) return null;
-    const seen = new Set(vstat().seen.map((w) => w.key)), pool = all.filter((w) => seen.has(w.key)).length > 8 ? all.filter((w) => seen.has(w.key)) : all;
-    const w = pool[(day() * 7919) % pool.length];
-    const core = bare(w.it).replace(/^(il|lo|la|l|i|gli|le|un|una|uno)\s+/, "");
-    let ex = null; M.some((m) => (m.dlg || []).some((l) => { if (bare(l[1]).includes(core)) { ex = l; return true; } return false; }));
-    return { w, ex };
-  }
   // Nom court du niveau : « Bases A1 → A2 » en italien ; en hébreu, le nom du niveau (« L'alef-bet »).
   const lvName = (x) => C().id !== "he" ? (x.li === 0 ? "Bases" : "Niveau") + " " + x.lv.cecr : x.lv.t + " · " + x.lv.cecr;
   /* ---------- Langue : petit bouton en haut des écrans, qui ouvre le choix ----------
@@ -179,109 +149,54 @@
     [["m", "אַתָּה (ata)", "au masculin"], ["f", "אַתְּ (at)", "au féminin"]].forEach(([v, t, sub]) => sheetRow(list, t, sub, false, () => { S.ob = Object.assign({}, S.ob || {}, { g: v }); save(); then(); }));
   }
 
+  /* ---------- En-têtes ----------
+     Un seul compteur en haut de chaque onglet : la série. Les miles, le rang et l'objectif du jour sont dans Progrès. */
+  function streakChip() {
+    const sk = streak(), st = node('<span class="streak' + (sk ? " on" : "") + '">' + IC.flame + "<b></b></span>"); st.querySelector("b").textContent = sk;
+    st.setAttribute("aria-label", "Série : " + sk + (sk > 1 ? " jours" : " jour") + " d'affilée"); st.title = st.getAttribute("aria-label"); return st;
+  }
+  function tabHead(title, sub) {
+    const h = el("header", "tab-hd"), l = el("div", "tab-hd-l"); l.append(txt("h1", null, title)); if (sub) l.append(txt("span", "muted", sub));
+    h.append(l, streakChip()); root.append(h); return h;
+  }
+  // Voyage : la langue apprise à gauche, la série à droite, puis le choix entre la carte et la liste des leçons.
+  function voyHead(mode) {
+    const hd = el("header", "feed-hd");
+    if (Object.keys(COURSES).length > 1) hd.append(langChip()); else hd.append(txt("h1", "hd-t", "Voyage"));
+    hd.append(streakChip()); root.append(hd);
+    const sg = el("div", "vseg"); sg.setAttribute("role", "tablist"); sg.setAttribute("aria-label", "Affichage du voyage");
+    // « Carte » veut dire ici la carte du voyage (et non une carte à retourner) : traduite à la main.
+    const u = (window.I18N && I18N.ui) || "fr", MAP = { en: "Map", es: "Mapa" }[u] || "Carte";
+    [["map", MAP, () => home()], ["list", "Liste", () => lessonsTab()]].forEach(([k, n, fn]) => {
+      const b = el("button", "vseg-b"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.k = k; b.setAttribute("aria-selected", String(k === mode)); b.textContent = n; if (k === "map") b.setAttribute("data-no-i18n", ""); b.onclick = () => { if (k !== mode) fn(); }; sg.append(b);
+    });
+    root.append(sg);
+  }
+
   home = function () {
     screen("feed", "home"); if (pendingBase) { applyBase(pendingBase); pendingBase = null; }
-    const ss = slots(), cu = current(), sk = streak();
-    const hd = el("header", "feed-hd");
-    const who = el("button", "who"); who.type = "button"; who.setAttribute("aria-label", "Mon profil"); who.onclick = () => goTab("profile"); who.append(meAvatar(38)); const nm = el("div", "who-t"); nm.append(txt("span", null, hello()), txt("b", null, firstName() || LXC().hi)); who.append(nm);
-    const st = node('<span class="streak' + (sk ? " on" : "") + '">' + IC.flame + "<b></b></span>"); st.querySelector("b").textContent = sk; st.setAttribute("aria-label", "Série : " + sk + (sk > 1 ? " jours" : " jour") + " d'affilée"); st.title = st.getAttribute("aria-label");
-    const td = dayN(day()), gl = el("span", "goal-chip");
-    gl.innerHTML = ring(td, GOAL, 28, "Objectif du jour : " + Math.min(td, GOAL) + " réponses sur " + GOAL, td >= GOAL ? "var(--ok)" : "var(--ok-fill)");
-    const mi = node('<span class="miles">' + TI.mile + "<b></b></span>"), xp = milesNow(); mi.querySelector("b").textContent = xp.toLocaleString(window.I18N ? I18N.locale() : "fr-FR"); mi.setAttribute("aria-label", xp + " miles"); mi.title = mi.getAttribute("aria-label");
-    const sw = el("div", "hd-chips"); if (Object.keys(COURSES).length > 1) sw.append(langChip()); sw.append(st, mi, gl);
-    hd.append(who, sw); root.append(hd);
+    const ss = slots(), cu = current();
+    voyHead("map");
     const sy = syncEl(); sy.classList.add("home-sync"); root.append(sy);
     if (!firstName()) root.append(nameCard());
-    // La leçon d'abord : c'est par là que tout commence, surtout pour un débutant.
+    // La carte du voyage et le prochain départ : rien d'autre sur cet écran.
     const doneN = ss.filter(isDone).length;
     const trip = tripMap(ss, cu);
     if (trip) {
       root.append(trip);
       // Départ choisi plus loin que le début (hébreu) : on le dit, et on propose de reprendre au tout début tant que rien d'avant n'est fait.
-      const k0 = fromN(ss), foot = el("div", "trip-foot");
+      const k0 = fromN(ss);
       if (cu && k0 > 0 && !ss.slice(0, k0).some(isDone)) {
-        const n = el("p", "lh-from"); n.append(document.createTextNode("Tu as choisi de commencer ici (" + ss[k0].lv.t + "). "));
+        const foot = el("div", "trip-foot"), n = el("p", "lh-from"); n.append(document.createTextNode("Tu as choisi de commencer ici (" + ss[k0].lv.t + "). "));
         const b = el("button", "link"); b.type = "button"; b.textContent = "Commencer plutôt par le début"; b.onclick = () => { S.from = Object.assign({}, S.from || {}, { [C().id]: "" }); save(); home(); };
-        n.append(b); foot.append(n);
+        n.append(b); foot.append(n); root.append(foot);
       }
-      const all = el("button", "link lh-all"); all.type = "button"; all.textContent = "Voir tout le voyage (" + doneN + "/" + ss.length + ")"; all.onclick = () => goTab("lessons"); foot.append(all); root.append(foot);
     } else root.append(lessonHero(cu, ss, doneN));
-    // Ta journée : les petites choses du jour en tuiles, puis le journal (sauf en hébreu tant que l'alef-bet n'est pas fini).
-    root.append(dailyPlan());
-    // Offre Premium à un moment naturel (série de 7 jours). Le rappel quotidien, lui, se propose en fin de leçon et se règle dans le profil.
+    // Offre Premium à un moment naturel (série de 7 jours). Le rappel quotidien, lui, se propose en fin de leçon et se règle dans Progrès.
     if (window.PREM) PREM.homeCards(root);
-    // Parler : les personnages, puis les sujets et jeux de rôle.
-    if (AI) {
-      const h = el("div", "sec-h"); h.append(txt("h2", null, "Parler avec…")); const all = el("button", "link"); all.type = "button"; all.textContent = "Tout voir"; all.onclick = () => goTab("talk"); h.append(all); root.append(h);
-      personaStories(root, true); root.append(themeCarousel(8));
-    }
-    // Activité des amis
-    const fr = el("div", "friends-feed"); root.append(fr); SOC.renderFeed(fr);
     SOC.pushWeekly();
     sync();
   };
-  /* ---------- Ta journée : révision, mot du jour, défi oral, actu ---------- */
-  const ICD = {
-    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M17.7 6.3l-2.5 2.5M8.8 15.2l-2.5 2.5"/></svg>',
-    rev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>',
-    news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>',
-  };
-  function dailyPlan() {
-    const sec = el("section", "daily"), V = vstat();
-    const head = el("div", "daily-h"); const ht = el("div"); ht.append(txt("h2", "feed-sec", "Ta journée"), txt("small", "muted", new Date().toLocaleDateString(window.I18N ? I18N.locale() : "fr-FR", { weekday: "long", day: "numeric", month: "long" })));
-    const cnt = el("span", "daily-n"), lw = el("span", "daily-lino"); const right = el("div", "daily-r"); right.append(lw, cnt); head.append(ht, right); sec.append(head);
-    const box = el("div", "daily-box"); sec.append(box);
-    const items = [], pips = el("span", "daily-pips"); pips.setAttribute("aria-hidden", "true"); right.insertBefore(pips, cnt);
-    // Une tuile par chose à faire : pictogramme, intitulé, et une pastille qui se coche.
-    const row = (icon, tint, eyebrow, title, sub, done, fn) => {
-      const b = el("button", "daily-row" + (done ? " done" : "")); b.type = "button";
-      const top = el("span", "dq-top"), i = el("span", "row-ic tint-" + tint); i.innerHTML = icon;
-      const st = el("span", "daily-st"); st.innerHTML = IC.check; top.append(i, st);
-      const t = el("span", "daily-t"); t.append(txt("small", null, eyebrow), txt("b", null, title)); if (sub) t.append(txt("span", "daily-sub", sub));
-      b.append(top, t); b.onclick = fn; box.append(b); items.push(b); return b;
-    };
-    let mood = "";
-    const count = () => {
-      const d = items.filter((b) => b.classList.contains("done")).length, all = items.length && d === items.length;
-      cnt.textContent = d + "/" + items.length; cnt.classList.toggle("all", !!all);
-      pips.innerHTML = ""; items.forEach((b) => pips.append(el("i", b.classList.contains("done") ? "on" : "")));
-      items.forEach((b, k) => b.classList.toggle("wide", items.length % 2 === 1 && k === items.length - 1));
-      const m = all ? "joy" : "wave"; if (m !== mood) { mood = m; lw.innerHTML = ""; lw.append(lino(m, 44)); }
-    };
-    // 1. Révision espacée
-    if (V.nb.length) row(ICD.rev, 0, "Révision", V.due.length ? V.due.length + (V.due.length > 1 ? " mots à revoir" : " mot à revoir") : "Carnet à jour", V.due.length ? "2 minutes, au bon moment pour les retenir" : "Rien à revoir aujourd'hui", !V.due.length,
-      () => V.due.length ? quizRun({ dir: (S.qz && S.qz.dir) || "fr-it", src: "due", n: 0 }) : goTab("words"));
-    // 1 bis. Révision sur mesure (fautes, grammaire, mots), préparée par Claude à la demande.
-    if (AI && typeof RV !== "undefined" && slots().some(isDone)) { const rs = RV.status();
-      row(ICD.spark, 1, "Sur mesure", rs.done ? "Série du jour terminée" : rs.today ? "Reprendre ma série" : "Ta série du jour", rs.faults ? rs.faults + (rs.faults > 1 ? " fautes à retravailler, avec Claude" : " faute à retravailler, avec Claude") : "Grammaire et mots, préparés par Claude", rs.done, () => rs.done ? UI.go("words") : RV.open(false)); }
-    // 2. Le mot du jour : un toucher le dit et déplie l'exemple.
-    const wd = wordOfDay();
-    if (wd) {
-      const inNb = () => (S.nb || {})[wd.w.key] != null;
-      const r = row(ICD.sun, 3, "Le mot du jour", wd.w.it, wd.w.fr, inNb(), () => {
-        if (canSpeak) speak(wd.w.it);
-        if (more.hidden) { more.hidden = false; r.setAttribute("aria-expanded", "true"); } else { more.hidden = true; r.setAttribute("aria-expanded", "false"); }
-      });
-      r.querySelector(".daily-t b").classList.add("it"); r.setAttribute("aria-expanded", "false");
-      const more = el("div", "daily-more"); more.hidden = true;
-      if (wd.ex) { const q = el("div", "quote"); q.append(txt("p", "it", "« " + wd.ex[1] + " »"), txt("p", "muted small", wd.ex[2])); more.append(q); }
-      const acts = el("div", "acts");
-      if (canSpeak && wd.ex) acts.append(pillBtn("Écouter l'exemple", "soft", () => speak(wd.ex[1]), IC.listen));
-      const sv = pillBtn(inNb() ? "Dans ton carnet" : "Au carnet", "soft", () => { setV(wd.w.key, 2); save(); sv.disabled = true; sv.querySelector("span").textContent = "Dans ton carnet"; r.classList.add("done"); count(); }, IC.save); sv.disabled = inNb();
-      acts.append(sv); more.append(acts); r.after(more);
-    }
-    // 3. Le défi oral avec un personnage
-    if (AI) {
-      const ids = ["marco", "sofia", "rosa"], id = ids[day() % ids.length], p = PERSONAS[id], tints = { marco: 0, sofia: 4, rosa: 2 };
-      const r = row("", tints[id], "Défi oral · 2 min", p.name, p.mission, (S.pc || {})[pcKey(id)] === day(), () => openPersona(id)); r.classList.add("dq-talk");
-      const ic = r.querySelector(".row-ic"); ic.innerHTML = ""; ic.classList.add("daily-av"); ic.append(personaAvatar(p, 42));
-    }
-    count();
-    // Le journal du jour, à la suite : la une, en panneau.
-    if (typeof NEWS !== "undefined" && AI && !NEWS.locked()) sec.append(NEWS.homeCard());
-    return sec;
-  }
   /* Carte de la leçon du jour, en tête de l'accueil : où j'en suis dans l'unité, l'objectif du jour, un grand bouton. */
   function lessonHero(cu, ss, doneN) {
     // Le billet de la leçon du jour, comme dans l'onglet Leçons.
@@ -351,16 +266,8 @@
   }
 
   /* ---------- Leçons ---------- */
-  let LV = null, LSEG = "prog", LEDIT = false;
+  let LV = null, LEDIT = false;
   // Onglet Leçons : le programme, les leçons d'actualité, et l'historique de tout ce que tu as fait.
-  function segs() {
-    const sg = el("div", "segs"); sg.setAttribute("role", "tablist");
-    [["prog", "Programme"], ["hist", "Historique"]].forEach(([k, n]) => {
-      const b = el("button", "seg"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = n; b.setAttribute("aria-selected", String(LSEG === k));
-      b.onclick = () => { LSEG = k; LEDIT = false; lessonsTab(); }; sg.append(b);
-    });
-    root.append(sg);
-  }
   /* ---------- Lino, le petit citron de l'app ----------
      Humeurs : wave (coucou), joy (fête), hang (suspendu à la guirlande), think (encourage), sad (raté), talk (dit un mot ; la bouche bouge sous .talking). Animé en CSS, immobile si l'appareil réduit les animations. */
   function lino(mood, size) {
@@ -696,16 +603,13 @@
     NEWS.listInto(host, NEDIT, (edit) => news(edit)); NEDIT = false; sync();
   }
   function news(edit) { NEDIT = !!edit; goTab("news"); }
-  function lessons(seg, edit) { LSEG = seg || "prog"; LEDIT = !!edit; goTab("lessons"); }
+  function lessons(seg, edit) { LEDIT = !!edit; goTab(seg === "hist" ? "history" : "lessons"); }
+  // Voyage, vue liste : le tableau des départs, étape par étape.
   function lessonsTab() {
     screen("lessons");
-    const ss = slots(), cu = current(), doneN = ss.filter(isDone).length;
-    const h = el("header", "tab-hd"), sub = txt("span", "muted", LSEG === "prog" ? doneN + " sur " + ss.length + " terminée" + (doneN > 1 ? "s" : "") : "Tout ce que tu as fait");
-    if (Object.keys(COURSES).length > 1) { const lt = el("div", "tab-hd-l"); lt.append(txt("h1", null, "Leçons"), sub); h.append(lt, langChip()); } else h.append(txt("h1", null, "Leçons"), sub);
-    root.append(h);
-    segs();
-    if (LSEG === "hist" && typeof HIST !== "undefined") { const host = el("div", "seg-body hist"); root.append(host); HIST.renderInto(host); sync(); return; }
-    if (voyage(ss, cu)) { root.append(customCard()); sync(); return; }
+    const ss = slots(), cu = current();
+    voyHead("list");
+    if (voyage(ss, cu)) { sync(); return; }
     const levels = (C().plan && C().plan.levels) || [];
     if (LV == null) LV = cu ? cu.li : 0;
     const chips = el("div", "chips");
@@ -728,20 +632,19 @@
       });
       root.append(det);
     });
-    root.append(customCard());
     sync();
   }
   function customCard() {
-    const c = card("dark custom"); c.append(txt("b", null, "Une leçon sur mesure"), txt("p", "small", AI ? "Décris un sujet, Claude l'écrit à ton niveau." : "Décris un sujet : la leçon se préparera quand le réseau reviendra."));
+    const c = card("dark custom"); c.append(txt("b", null, "Une leçon sur mesure"), txt("p", "small", AI ? "Décris un sujet, Lino l'écrit à ton niveau." : "Décris un sujet : la leçon se préparera quand le réseau reviendra."));
     const ss = slots(), extra = mine().filter((i) => !ss.some((x) => x.mi === i));
     extra.forEach((i) => { const m = M[i], stt = S[m.id] || {}, b = el("button", "lrow inv " + (stt.done ? "done" : "ready")); b.type = "button"; const dot = el("span", "ldot"); dot.innerHTML = stt.done ? IC.check : ""; const t = el("span", "lrow-t"); t.append(txt("b", null, m.st), txt("small", null, stt.done ? stt.best + " % de réussite" : m.topic || "Prête")); b.append(dot, t); b.onclick = () => window.go(i); c.append(b); });
     const pend = (S.req || []).filter((r) => r && r.id && (r.c || "it") === C().id && !M.some((m) => m.req === r.id));
     pend.forEach((r) => { const row = el("div", "req-row"); row.append(txt("span", null, r.text)); const drop = () => { S.req = (S.req || []).filter((y) => y.id !== r.id); save(); };
       if (AI) { const g = el("button", "link inv"); g.type = "button"; g.textContent = "Créer"; g.onclick = () => { drop(); creer({ text: r.text }); }; row.append(g); }
-      const x = el("button", "link inv"); x.type = "button"; x.textContent = "Retirer"; x.onclick = () => { drop(); lessonsTab(); }; row.append(x); c.append(row); });
+      const x = el("button", "link inv"); x.type = "button"; x.textContent = "Retirer"; x.onclick = () => { drop(); customTab(); }; row.append(x); c.append(row); });
     const f = el("form", "inline-form"); const l = txt("label", "sr", "Sujet de la leçon"); const i = el("input"); i.id = "req-text"; l.htmlFor = i.id; i.placeholder = "Louer un appart à Rome"; i.maxLength = 300;
     const b = el("button", "round-go"); b.type = "submit"; b.innerHTML = IC.arrow; b.setAttribute("aria-label", AI ? "Créer la leçon" : "Garder la demande");
-    f.onsubmit = (e) => { e.preventDefault(); const text = i.value.trim(); if (!text) return i.focus(); if (AI) return creer({ text }); S.req = (S.req || []).concat([{ id: "r" + Date.now().toString(36), t: day(), c: C().id, text }]).slice(-10); save(); lessonsTab(); };
+    f.onsubmit = (e) => { e.preventDefault(); const text = i.value.trim(); if (!text) return i.focus(); if (AI) return creer({ text }); S.req = (S.req || []).concat([{ id: "r" + Date.now().toString(36), t: day(), c: C().id, text }]).slice(-10); save(); customTab(); };
     f.append(l, i, b); c.append(f); return c;
   }
 
@@ -756,26 +659,10 @@
     const ss = slots(), done = (i) => ss.some((x) => x.mi === i && isDone(x)) || (S[M[i].id] && S[M[i].id].done);
     const sc = mine().filter((i) => M[i].scenario), ok = sc.filter(done).reverse(), later = sc.filter((i) => !done(i));
     const out = [];
-    ok.forEach((i, n) => { const s = M[i].scenario; out.push({ title: s.title, sub: s.goal, img: themeImg(s.title + " " + s.role), cat: catOf(s.title + " " + s.role), tag: n === 0 ? "À faire maintenant" : "Jeu de rôle", now: n === 0, go: () => openRole(i) }); });
+    ok.forEach((i, n) => { const s = M[i].scenario; out.push({ k: i, title: s.title, sub: s.goal, img: themeImg(s.title + " " + s.role), cat: catOf(s.title + " " + s.role), tag: n === 0 ? "À faire maintenant" : "Jeu de rôle", now: n === 0, go: () => openRole(i) }); });
     TOPICS_().forEach(([t, d, img]) => out.push({ title: t, sub: "Avec " + PERSONAS.giulia.name + ", à ton niveau", img: keyImg(img), cat: { casa: "Quotidien", viaggio: "Voyage", ufficio: "Travail", cultura: "Culture", amici: "Rencontres" }[img] || "Quotidien", tag: "Libre", go: () => openTopic(t, d) }));
-    later.forEach((i) => { const s = M[i].scenario; out.push({ title: s.title, sub: s.goal, img: themeImg(s.title + " " + s.role), cat: catOf(s.title + " " + s.role), tag: "Après « " + M[i].st + " »", later: true, go: () => openRole(i) }); });
+    later.forEach((i) => { const s = M[i].scenario; out.push({ k: i, title: s.title, sub: s.goal, img: themeImg(s.title + " " + s.role), cat: catOf(s.title + " " + s.role), tag: "Après « " + M[i].st + " »", later: true, go: () => openRole(i) }); });
     return out;
-  }
-  function personaCard(id) {
-    const p = PERSONAS[id], c = el("article", "pcard");
-    const top = el("button", "pc-top"); top.type = "button"; top.setAttribute("aria-label", "Fiche de " + p.name); top.onclick = () => personaProfile(id);
-    if (p.face) { const im = el("img"); im.src = "img/personas/" + p.face + ".svg"; im.alt = ""; im.width = 240; im.height = 200; top.append(im); }
-    if (p.tutor) top.append(txt("span", "pc-badge", "Ta prof"));
-    c.append(top);
-    const b = el("div", "pc-b");
-    const nm = el("div", "pc-n"); nm.append(txt("b", null, p.name), txt("small", null, p.who || p.sub)); b.append(nm);
-    if (p.status) b.append(txt("span", "pc-st", p.status));
-    if (p.quote) { const q = el("span", "pc-q"); const qt = txt("span", "pc-qt", "« " + p.quote + " »"); qt.dir = "auto"; q.append(qt); if (p.tl && !(S.vx && S.vx.notl)) q.append(txt("small", "pc-tl", p.tl)); b.append(q); }
-    if (p.tags) { const tg = el("span", "pc-tags"); p.tags.forEach((t) => tg.append(txt("span", null, t))); b.append(tg); }
-    const act = el("span", "pc-act");
-    const go = el("button", "pc-go"); go.type = "button"; go.innerHTML = IC.talk + "<span>Parler</span>"; go.onclick = () => openPersona(id);
-    const pf = el("button", "pc-pf"); pf.type = "button"; pf.textContent = "Profil"; pf.setAttribute("aria-label", "Profil de " + p.name); pf.onclick = () => personaProfile(id);
-    act.append(go, pf); b.append(act); c.append(b); return c;
   }
   function photoCredits() {
     const list = sheetBox("Crédits photos"), P = window.PHOTOS || {}, seen = new Set();
@@ -783,14 +670,85 @@
       sheetRow(list, x.title.replace(/^File:/, "").replace(/\.\w+$/, ""), (x.author || "Wikimedia Commons") + " · " + (x.license || ""), false, () => window.open(x.page, "_blank", "noopener")); });
     if (!seen.size) list.append(txt("p", "muted", "Pas encore de photos pour cette langue."));
   }
+  /* Parler : la conversation à faire maintenant (avec ses missions), les personnages, les situations des leçons. */
+  // Un pictogramme par situation, d'après le même mot-clé que les photos des thèmes.
+  const SIT = {
+    cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M12 3v3"/>',
+    ristorante: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 0-3 2.5-3 6h3v12"/>',
+    mercatino: '<path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    strada: '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    negozio: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/>',
+    ufficio: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    ricordi: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+    festa: '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
+    casa: '<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+    treno: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/>',
+    cucina: '<path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',
+    viaggio: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M9 11v5M15 11v5"/>',
+    cultura: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    amici: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19a6 6 0 0 1 12 0M14 19a4 4 0 0 1 7 0"/>',
+    generico: '<path d="M4 5h16v11H9l-5 4z"/>',
+  };
+  const sitIcon = (k) => svg(SIT[k] || SIT.generico, 2);
+  const CHECK_SM = svg('<path d="m5 12 4 4 10-10"/>', 3.6);
+  // La conversation conseillée : le jeu de rôle de la dernière leçon faite, sinon le défi du jour avec un personnage.
+  function talkPick() {
+    const items = themeItems(), now = items.find((x) => x.now && x.k != null);
+    if (now) { const sc = M[now.k].scenario, who = (sc.role.split(/[,;(:]/)[0] || "").trim().replace(/^(un|una|uno|il|la|lo|l')\s+/i, "");
+      return { title: sc.title, sub: cap(who || ""), goal: sc.goal, img: now.img, key: themeKey(sc.title + " " + sc.role), go: now.go }; }
+    const ids = ["marco", "sofia", "rosa"].filter((id) => PERSONAS[id]), id = ids[day() % ids.length], p = id && PERSONAS[id];
+    if (!p) return null;
+    return { title: p.mission ? p.mission.replace(/[.!]+$/, "") : p.name, sub: "Avec " + p.name + (p.who ? ", " + p.who : ""), goal: p.mission, p, key: "cafe", go: () => openPersona(id) };
+  }
   function talkHub() {
     screen("talk"); talkAll = false;
-    const h = el("header", "tab-hd"); h.append(txt("h1", null, "Parler"), langChip()); root.append(h);
-    if (!AI) { root.append(txt("p", "muted", "Les conversations passent par Claude, indisponible pour l'instant. Vérifie le réseau.")); return sync(); }
-    root.append(txt("p", "muted talk-sub", "Choisis quelqu'un à qui parler, ou un thème."));
+    tabHead("Parler");
+    if (!AI) { root.append(txt("p", "muted", "Les conversations ont besoin du réseau, indisponible pour l'instant.")); return sync(); }
     if (window.PREM) PREM.talkBanner(root);
-    const sec2 = el("div", "sec-h"); sec2.append(txt("h2", null, "Tes personnages")); root.append(sec2);
-    const row = el("div", "pcards"); Object.keys(PERSONAS).forEach((id) => row.append(personaCard(id))); root.append(row);
+    const pk = talkPick();
+    if (pk) {
+      const c = el("section", "tk-hero"), top = el("div", "tk-top");
+      const av = el("span", "tk-av"); if (pk.p) av.append(personaAvatar(pk.p, 56)); else av.innerHTML = sitIcon(pk.key);
+      const tt = el("div", "tk-tt"); tt.append(txt("span", "tk-eye", "À FAIRE MAINTENANT · 3 MIN"), txt("b", null, pk.title)); if (pk.sub) tt.append(txt("span", "tk-sub", pk.sub));
+      top.append(av, tt); c.append(top);
+      const ms = typeof dmMissions === "function" ? dmMissions(pk.goal) : [];
+      if (ms.length) { const box = el("div", "tk-ms"); box.append(txt("span", "tk-ms-h", "Tes " + ms.length + " missions")); const ol = el("ol"); ms.forEach((m) => ol.append(txt("li", null, m))); box.append(ol); c.append(box); }
+      else if (pk.goal) c.append(txt("p", "tk-goal", pk.goal));
+      const go = el("button", "tk-go tb-go"); go.type = "button"; go.innerHTML = IC.talk + "<span>Commencer à parler</span>"; go.onclick = pk.go; c.append(go);
+      root.append(c);
+    }
+    // Les personnages : un toucher ouvre la conversation, un appui sur le nom ouvre sa fiche.
+    const sh = el("div", "sec-h"); sh.append(txt("h2", null, "Parler librement avec")); root.append(sh);
+    const row = el("div", "tk-people");
+    Object.keys(PERSONAS).forEach((id) => {
+      const p = PERSONAS[id], b = el("div", "tk-person");
+      const go = el("button", "tk-face"); go.type = "button"; go.setAttribute("aria-label", "Parler avec " + p.name);
+      if (p.face) { const im = el("img"); im.src = "img/personas/" + p.face + ".svg"; im.alt = ""; im.width = 64; im.height = 64; go.append(im); } else go.append(personaAvatar(p, 64));
+      if (p.tutor) go.classList.add("tutor"); go.onclick = () => openPersona(id);
+      const nm = el("button", "tk-name"); nm.type = "button"; nm.setAttribute("aria-label", "Fiche de " + p.name); nm.append(txt("b", null, p.name), txt("small", null, p.tutor ? "ta prof" : (p.who || p.sub || "").split(/[,·]/)[0])); nm.onclick = () => personaProfile(id);
+      b.append(go, nm); row.append(b);
+    });
+    root.append(row);
+    // Les situations des leçons : faites d'abord (cochées), puis la prochaine ; les thèmes libres sont dans « Tous les thèmes ».
+    const items = themeItems(), sits = items.filter((x) => x.k != null && !x.later).slice(0, 5).concat(items.filter((x) => x.later).slice(0, 1));
+    const sh2 = el("div", "sec-h"); sh2.append(txt("h2", null, "Tes situations"));
+    const all = el("button", "link"); all.type = "button"; all.textContent = "Tous les thèmes"; all.onclick = () => goTab("themes"); sh2.append(all); root.append(sh2);
+    if (sits.length) {
+      const g = el("div", "tcx-grid three");
+      sits.forEach((x) => {
+        const b = el("button", "tcx" + (x.later ? " next" : "")); b.type = "button"; b.onclick = x.go;
+        const ic = el("span", "tcx-ic"); ic.innerHTML = sitIcon(themeKey(x.title + " " + (x.sub || ""))); if (!x.later) { const d = el("span", "tcx-done"); d.innerHTML = CHECK_SM; d.setAttribute("aria-label", "Déjà jouée"); ic.append(d); }
+        b.append(ic, txt("b", "tcx-t", x.title)); if (x.later) b.append(txt("small", "tcx-s", "Après la prochaine leçon")); g.append(b);
+      });
+      root.append(g);
+    } else root.append(txt("p", "muted", "Les jeux de rôle s'ouvrent au fil des leçons. En attendant, parle librement avec un personnage."));
+    sync();
+  }
+  // Tous les thèmes : filtres, cartes illustrées, mode voiture, crédits photos.
+  function talkThemes() {
+    screen("themes"); talkAll = false;
+    const h = el("header", "sub-hd"); const back = el("button", "icon-btn"); back.type = "button"; back.setAttribute("aria-label", "Retour"); back.innerHTML = IC.prev; back.onclick = () => goTab("talk");
+    h.append(back, txt("h1", null, "Tous les thèmes")); root.append(h);
 
     const items = themeItems(), cats = ["Tous"].concat(["Quotidien", "Sortir", "Voyage", "Rencontres", "Travail", "Culture"].filter((c) => items.some((x) => x.cat === c)));
     if (!cats.includes(talkCat)) talkCat = "Tous";
@@ -844,27 +802,87 @@
     sync();
   }
 
-  /* ---------- Mots ---------- */
+  /* ---------- S'entraîner ----------
+     En tête, une seule chose à faire : la révision du jour. Puis tes mots (carnet, fautes, verbes), l'actu, et le reste. */
+  const TI2 = {
+    book: '<path d="M6 3h12v18l-6-4-6 4z"/>', fault: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/>', verbs: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+    spark: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
+    car: '<path d="M5 16v-4l2-5h10l2 5v4"/><path d="M4 16h16v3H4z"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/>',
+    ear: '<path d="M4 13a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-1v-6h3M4 13v5a2 2 0 0 0 2 2h1v-6H4"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    cards: '<rect x="4" y="7" width="12" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v11"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  };
+  const tIc = (k) => svg(TI2[k], 2.1);
+  // Une carte : pictogramme, intitulé, une ligne ; une pastille orange pour ce qui attend.
+  function tcCard(icon, title, sub, fn, opts) {
+    opts = opts || {};
+    const b = el("button", "tcx" + (opts.cls ? " " + opts.cls : "")); b.type = "button"; b.onclick = fn;
+    const ic = el("span", "tcx-ic" + (opts.gold ? " gold" : "")); ic.innerHTML = tIc(icon);
+    if (opts.badge) { const n = txt("span", "tcx-n", String(opts.badge)); n.setAttribute("aria-hidden", "true"); ic.append(n); }
+    b.append(ic, txt("b", "tcx-t", title)); if (sub) b.append(txt("small", "tcx-s", sub));
+    if (opts.badge) b.setAttribute("aria-label", title + " : " + sub);
+    return b;
+  }
+  // Les mots de la révision du jour : ceux qui reviennent aujourd'hui, sinon ceux du carnet, sinon les mots vus.
+  function revSet() { const V = vstat(); return V.due.length ? { src: "due", n: 0, words: V.due, due: true } : V.nb.length ? { src: "nb", n: 12, words: V.nb, due: false } : { src: "seen", n: 12, words: V.seen.length ? V.seen : V.all, due: false }; }
   function wordsTab() {
     screen("words");
-    const V = vstat();
-    const h = el("header", "tab-hd"); h.append(txt("h1", null, "Mots"), txt("span", "muted", V.nb.length + (V.nb.length > 1 ? " mots" : " mot") + " dans ton carnet")); root.append(h);
+    tabHead("S'entraîner");
     if (typeof WT !== "undefined") root.append(WT.tool(() => wordsTab()));
-    if (typeof RV !== "undefined") root.append(RV.card());
-    const r = el("button", "today-c"); r.type = "button"; const t = el("span", "today-t");
-    t.append(txt("small", null, "Révision espacée"), txt("b", null, V.due.length ? V.due.length + (V.due.length > 1 ? " mots à revoir aujourd'hui" : " mot à revoir aujourd'hui") : "Rien à revoir aujourd'hui"));
-    t.append(txt("small", "today-note", V.due.length ? "Chaque mot revient au bon moment." : "Lance un quiz pour t'entraîner quand même."));
-    const p = el("span", "today-go"); p.innerHTML = IC.play; const lr = el("span", "today-lino"); lr.append(lino(V.due.length ? "wave" : "joy", 70)); r.append(lr, t, p);
-    r.onclick = () => V.due.length ? quizRun({ dir: (S.qz && S.qz.dir) || "fr-it", src: "due", n: 0 }) : quizSetup(); root.append(r);
-    const list = card("list");
-    let rk = 0;
-    const row = (icon, title, sub, fn) => { const b = el("button", "row"); b.type = "button"; const i = el("span", "row-ic tint-" + (rk++ % 5)); i.innerHTML = icon; const tt = el("span", "row-t"); tt.append(txt("b", null, title), txt("small", null, sub)); b.append(i, tt); b.insertAdjacentHTML("beforeend", IC.chev); b.onclick = fn; list.append(b); };
-    row(IC.book, "Mon carnet", "Tes mots, à relire et à compléter", () => carnet());
-    row(IC.quiz, "Quiz de vocabulaire", "Du français vers l'" + LN() + ", ou l'inverse", () => quizSetup());
-    if (canSpeak) row(IC.dictee, "Dictée", "Écoute une phrase, écris-la", () => dictee());
-    if (C().id === "it") row(IC.table, "Conjugaisons", "Tous les verbes, à tous les temps", () => cjOpen());
-    if (canSpeak) row(IC.car, "Mots à l'oral", "Révise ton carnet en parlant, mains libres", () => audioSetup());
+    // Révision du jour
+    const rs = revSet(), n = rs.due ? rs.words.length : Math.min(rs.n, rs.words.length), hero = el("section", "tr-hero");
+    hero.append(txt("span", "tr-eye", "RÉVISION DU JOUR"));
+    hero.append(txt("b", "tr-h", rs.due ? n + (n > 1 ? " mots à revoir" : " mot à revoir") : n ? "Rien d'urgent à revoir" : "Tes premiers mots arrivent"));
+    hero.append(txt("p", "tr-p", rs.due ? "Ils reviennent aujourd'hui, au bon moment pour que tu les retiennes. Environ " + Math.max(2, Math.round(n / 3)) + " minutes."
+      : n ? "Entretiens quand même " + n + (rs.src === "nb" ? " mots de ton carnet" : " mots de tes leçons") + ", à ta manière." : "Fais ta première leçon : ses mots viendront se ranger ici."));
+    if (n) { const chips = el("div", "tr-chips"); rs.words.slice(0, 4).forEach((w) => { const c = txt("span", "tr-chip", w.it); c.setAttribute("data-no-i18n", ""); chips.append(c); }); if (rs.words.length > 4) chips.append(txt("span", "tr-chip more", "+" + (rs.words.length - 4))); hero.append(chips); }
+    const go = el("button", "tr-go tb-go"); go.type = "button"; go.textContent = n ? (rs.due ? "Réviser maintenant" : "M'entraîner quand même") : "Commencer une leçon";
+    go.onclick = () => (n ? revPick() : (current() ? openSlot(current()) : goTab("feed"))); hero.append(go); root.append(hero);
+    // Tes mots
+    const V = vstat(), faults = typeof RV !== "undefined" ? RV.status().faults : 0;
+    root.append(txt("h2", "tr-sec", "Tes mots"));
+    const g = el("div", "tcx-grid" + (C().id === "it" ? " three" : ""));
+    g.append(tcCard("book", "Carnet", V.nb.length + (V.nb.length > 1 ? " mots gardés" : " mot gardé"), () => carnet()));
+    if (typeof RV !== "undefined") g.append(tcCard("fault", "Fautes", faults ? (faults > 1 ? faults + " à retravailler" : "1 à retravailler") : "Aucune en attente", () => RV.faults(), { badge: faults || 0 }));
+    if (C().id === "it") g.append(tcCard("verbs", "Verbes", "Les tableaux", () => cjOpen()));
+    root.append(g);
+    // L'actu, avec des sujets choisis d'après tes réponses à l'inscription.
+    if (typeof NEWS !== "undefined" && AI && !NEWS.locked()) { root.append(txt("h2", "tr-sec", "Lire l'actu")); root.append(NEWS.homeCard()); }
+    // Autres façons
+    root.append(txt("h2", "tr-sec", "Autres façons de s'entraîner"));
+    const g2 = el("div", "tcx-grid");
+    if (AI && typeof RV !== "undefined") { const st = RV.status(); g2.append(tcCard("spark", "Série sur mesure", st.done ? "Faite aujourd'hui" : "12 exercices préparés pour toi", () => RV.open(false), { gold: true })); }
+    g2.append(tcCard("pen", "Leçon sur mesure", "Décris un sujet, Lino l'écrit à ton niveau", () => customTab(), { gold: true }));
+    if (canSpeak) g2.append(tcCard("car", "En voiture", "Écoute et répète, sans écran", () => audioSetup(), { gold: true }));
+    if (canSpeak) g2.append(tcCard("ear", "Dictée", "Écoute une phrase, écris-la", () => dictee(), { gold: true }));
+    root.append(g2);
+    sync();
+  }
+  // Révision du jour : la même série, de la manière qu'on préfère aujourd'hui.
+  function revPick() {
+    screen("words", "rev");
+    const rs = revSet(), n = rs.due ? rs.words.length : Math.min(rs.n, rs.words.length);
+    const h = el("header", "sub-hd"); const back = el("button", "icon-btn"); back.type = "button"; back.setAttribute("aria-label", "Retour"); back.innerHTML = IC.prev; back.onclick = () => goTab("words"); h.append(back); root.append(h);
+    const top = el("div", "rv-pick-h"); top.append(txt("span", "tr-eye dark", "RÉVISION DU JOUR · " + n + (n > 1 ? " MOTS" : " MOT")), txt("h1", null, "Comment veux-tu réviser ?"), txt("p", "muted", "Les mêmes mots, à ta manière. Tu peux changer demain."));
+    root.append(top);
+    const last = (S.qz && S.qz.mode) || (canSpeak ? "ear" : "cards"), list = el("div", "rv-pick");
+    [["ear", "Écouter", "Tu entends le mot, tu choisis son sens", canSpeak], ["say", "Parler", "Tu dis le mot à voix haute", typeof VO !== "undefined" && VO.available && VO.available()], ["cards", "Cartes", "Tu retournes la carte, tu dis si tu savais", true], ["write", "Écrire", "Tu écris le mot en " + LN(), true]].forEach(([k, t, sub, on]) => {
+      if (!on) return;
+      const b = el("button", "rv-opt" + (k === last ? " sel" : "")); b.type = "button"; b.dataset.mode = k;
+      const ic = el("span", "tcx-ic"); ic.innerHTML = tIc(k === "write" ? "pen" : k === "say" ? "mic" : k); const tt = el("span", "rv-opt-t"); tt.append(txt("b", null, t), txt("small", null, sub));
+      b.append(ic, tt); if (k === last) b.append(txt("span", "rv-last", "LA DERNIÈRE FOIS"));
+      b.onclick = () => { S.qz = Object.assign({}, S.qz || {}, { mode: k }); save(); quizRun({ dir: "fr-it", src: rs.src, n: rs.n, mode: k }); };
+      list.append(b);
+    });
     root.append(list);
+    const note = el("p", "rv-note"); note.innerHTML = tIc("clock"); note.append(txt("span", null, "Environ " + Math.max(2, Math.round(n / 3)) + " minutes. Chaque bonne réponse fait avancer ta série.")); root.append(note);
+    sync();
+  }
+  // Leçon sur mesure : tes leçons déjà créées et le champ pour en demander une.
+  function customTab() {
+    screen("words", "custom");
+    const h = el("header", "sub-hd"); const back = el("button", "icon-btn"); back.type = "button"; back.setAttribute("aria-label", "Retour"); back.innerHTML = IC.prev; back.onclick = () => goTab("words"); h.append(back, txt("h1", null, "Leçon sur mesure")); root.append(h);
+    root.append(customCard());
     sync();
   }
 
@@ -884,65 +902,138 @@
     requestAnimationFrame(() => { const t = row.children[Math.max(0, reach - 1)]; if (t) row.scrollLeft = Math.max(0, t.offsetLeft - 16); });
     return c;
   }
+  /* ---------- Progrès ----------
+     Ton niveau et tes miles, trois chiffres, ta semaine, le passeport, puis trophées, amis, test de niveau et réglages. */
+  const PI = {
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>',
+    friends: '<circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M18 8v6M15 11h6"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  };
+  TI2.trophy = PI.trophy; TI2.friends = PI.friends; TI2.target = PI.target;
+  const subHead = (title, back) => { const h = el("header", "sub-hd"), b = el("button", "icon-btn"); b.type = "button"; b.setAttribute("aria-label", "Retour"); b.innerHTML = IC.prev; b.onclick = back || (() => goTab("profile")); h.append(b, txt("h1", null, title)); root.append(h); return h; };
+  const loc = () => (window.I18N ? I18N.locale() : "fr-FR");
   function profileTab() {
     screen("profile");
-    const top = el("div", "prof-top"); const gear = el("button", "icon-btn round"); gear.type = "button"; gear.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>'; gear.setAttribute("aria-label", "Réglages du compte"); gear.onclick = () => { setTab("profile"); WEB.account(); };
-    // Soleil / lune : passer du clair au sombre (et retour), sans toucher aux réglages du téléphone.
+    // En-tête : toi, ta langue et ton niveau ; le soleil / la lune pour passer du clair au sombre ; la série.
+    const top = el("header", "pg2-hd"), who = el("div", "pg2-who"); const ringW = el("span", "story-ring"); ringW.append(meAvatar(52)); who.append(ringW);
+    const lv = vLevel(), wt = el("div", "pg2-wt"); wt.append(txt("h1", null, firstName() || "Toi"), txt("span", "muted", cap(T(C().name)) + " · " + lv.cecr + (W.me && W.me.owner ? " · créateur de l'app" : ""))); who.append(wt);
+    const rt = el("div", "pg2-r");
     if (window.THEME) {
       const th = el("button", "icon-btn round theme-btn"); th.type = "button";
       const SUN = SV('<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.550 1.550M17.150 17.150l1.550 1.550M18.700 5.300l-1.550 1.550M6.850 17.150L5.300 18.700"/>'), MOON = SV('<path d="M20 14.200A8.200 8.200 0 0 1 9.800 4a8.200 8.200 0 1 0 10.200 10.200z"/>');
       const set = () => { const d = THEME.dark(); th.innerHTML = d ? SUN : MOON; th.setAttribute("aria-label", d ? "Passer en mode clair" : "Passer en mode sombre"); th.setAttribute("aria-pressed", String(d)); };
-      th.onclick = () => { THEME.toggle(); set(); }; set(); top.append(th);
+      th.onclick = () => { THEME.toggle(); set(); }; set(); rt.append(th);
     }
-    top.append(gear); root.append(top);
-    const id = el("div", "prof-id"); const ringW = el("span", "story-ring big"); ringW.append(meAvatar(88)); id.append(ringW);
-    id.append(txt("h1", null, firstName() || "Toi"));
-    const lv = vLevel(); id.append(txt("span", "muted", "Niveau " + lv.cecr + (W.me && W.me.owner ? " · créateur de l'app" : ""))); root.append(id);
+    rt.append(streakChip()); top.append(who, rt); root.append(top);
     if (!firstName()) root.append(nameCard());
+    // Niveau et miles : une seule carte.
+    if (typeof RV !== "undefined") {
+      const st = RV.stats(), rk = RV.rank(st.xp), hero = el("section", "pg2-hero");
+      const row = el("div", "pg2-row"), a = el("div"), b = el("div", "pg2-xp");
+      a.append(txt("span", "pg2-eye", "TON RANG"), txt("b", "pg2-rank", rk.name)); b.append(txt("b", null, st.xp.toLocaleString(loc())), txt("span", "pg2-eye", "MILES")); row.append(a, b); hero.append(row);
+      const barE = el("div", "pg2-bar"); barE.setAttribute("aria-hidden", "true"); const f = el("i"); f.style.width = rk.pct + "%"; barE.append(f); hero.append(barE);
+      hero.append(txt("small", "pg2-next", rk.next ? "Encore " + (rk.to - st.xp).toLocaleString(loc()) + " miles pour devenir « " + rk.next + " ». Une leçon en rapporte environ " + LESSON_MILES + "." : "Rang maximum : bravo !"));
+      root.append(hero);
+      // Trois chiffres
+      const t = day(); let wk = 0; for (let k = t - 6; k <= t; k++) wk += dayN(k);
+      const sts = el("div", "pg2-stats");
+      const stat = (n, l, fn) => { const d = el(fn ? "button" : "div", "pg2-stat"); if (fn) { d.type = "button"; d.onclick = fn; } d.append(txt("b", null, String(n)), txt("small", null, l)); sts.append(d); };
+      const pl = (n) => (window.I18N && I18N.ui !== "fr" ? n !== 1 : n > 1); // « 0 leçon finie » en français, « 0 lessons » ailleurs
+      stat(st.lessons, pl(st.lessons) ? "leçons finies" : "leçon finie", typeof HIST !== "undefined" ? () => goTab("history") : null); stat(st.words, "mots vus"); stat(wk, pl(wk) ? "réponses en 7 jours" : "réponse en 7 jours");
+      root.append(sts);
+      // Cette semaine, du lundi au dimanche
+      const cal = el("section", "pg2-week"), ch = el("div", "pg2-h"); ch.append(txt("b", null, "Cette semaine"), txt("small", "muted", "objectif : " + ({ 8: "5", 12: "10", 20: "20", 30: "30" }[GOAL] || "20") + " min par jour")); cal.append(ch);
+      const mon = t - ((new Date().getDay() + 6) % 7), g = el("div", "pg2-days"); for (let k = 0; k < 7; k++) { const dl = txt("span", "pg2-dl", new Date(2026, 10, 2 + k).toLocaleDateString(loc(), { weekday: "narrow" }).toLocaleUpperCase()); dl.setAttribute("data-no-i18n", ""); g.append(dl); }
+      let hit = 0; for (let k = mon; k < mon + 7; k++) { const v = k > t ? -1 : dayN(k); if (v >= GOAL) hit++; g.append(el("span", "pg2-d" + (k === t ? " now" : "") + (v < 0 ? " fut" : v >= GOAL ? " goal" : v > 0 ? " some" : ""))); }
+      g.setAttribute("role", "img"); g.setAttribute("aria-label", "Objectif du jour atteint " + hit + " fois cette semaine"); cal.append(g); root.append(cal);
+    }
     if (window.PREM) PREM.profileTop(root);
-    const sk = streak();
-    if (typeof RV !== "undefined") RV.progress(root);
-    const pp = passport(), ps = root.querySelector(".pg-stats"); if (pp) { if (ps) ps.after(pp); else root.append(pp); }
-    const lb = card("lboard"); lb.append(txt("div", "board-h", "")); lb.firstChild.append(txt("b", null, "Cette semaine entre amis"), txt("small", null, "réponses")); root.append(lb); SOC.renderBoard(lb);
-    const acts = el("div", "acts two");
+    const pp = passport(); if (pp) root.append(pp);
+    // Aussi : trois cartes
+    root.append(txt("h2", "tr-sec", "Aussi"));
+    const g3 = el("div", "tcx-grid three");
+    if (typeof RV !== "undefined") { const bs = RV.badges(); g3.append(tcCard("trophy", "Trophées", bs.filter((b) => b.got).length + " sur " + bs.length, () => trophiesTab())); }
+    g3.append(tcCard("friends", "Amis", "Inviter, classement", () => friendsTab()));
+    if (window.PLACE) { const pt = (S.ptest || {})[C().id]; g3.append(tcCard("target", "Test de niveau", pt ? "Dernier : " + pt.lv : "3 minutes", () => placeTest())); }
+    root.append(g3);
+    // Réglages : une ligne par réglage, avec sa valeur ; le détail s'ouvre sur sa propre page.
+    root.append(txt("h2", "tr-sec", "Réglages"));
+    const list = el("div", "set-list");
+    const row = (label, val, key, aria) => { const b = el("button", "set-row"); b.type = "button"; b.append(txt("span", "set-l", label)); const v = txt("span", "set-v", val); b.append(v); b.insertAdjacentHTML("beforeend", IC.chev); if (aria) b.setAttribute("aria-label", aria); b.onclick = () => (typeof key === "function" ? key() : settingsTab(key)); list.append(b); return b; };
+    if (window.I18N) { const vu = row("Langue de l'app", I18N.NAME[I18N.ui] || "", "ui"); vu.querySelector(".set-v").setAttribute("data-no-i18n", ""); }
+    if (Object.keys(COURSES).length > 1) row("Langue apprise", cap(T(C().name)), "course");
+    row("Objectif du jour", ({ 8: "5 min", 12: "10 min", 20: "20 min", 30: "30 min" }[GOAL] || ""), "goal");
+    if (window.PREM) row("Rappels et sons", "", "rem");
+    if (START[C().id] && Object.keys(COURSES).length > 1) row("Point de départ", "", "from");
+    if (C().rtl || C().id === "he") row("Hébreu", "", "he");
+    row("Compte", (W.user && W.user.email) || "", () => { setTab("profile"); WEB.account(); }, "Réglages du compte");
+    if (W.me && W.me.owner) row("Gérer les membres", "", () => { setTab("profile"); WEB.friends(); });
+    root.append(list);
+    sync();
+  }
+  function placeTest() {
+    PLACE.run(C().id, (r) => {
+      if (C().id === "he") S.from = Object.assign({}, S.from || {}, { [C().id]: r.start });
+      else { S.ob = Object.assign({}, S.ob || {}); S.ob.lvc = Object.assign({}, S.ob.lvc || {}, { [C().id]: r.start }); if (C().id === "it") S.ob.lv = r.start; }
+      S.ptest = Object.assign({}, S.ptest || {}, { [C().id]: { lv: r.label, t: day() } }); save(); profileTab();
+    });
+  }
+  // Trophées : tous, obtenus d'abord.
+  function trophiesTab() {
+    screen("profile", "trophies"); subHead("Trophées");
+    const all = RV.badges(), nw = new Set(RV.fresh(false).map((b) => b.id)), g = el("div", "bdg-grid pg2-bdg");
+    all.filter((b) => b.got).concat(all.filter((b) => !b.got).sort((a, b) => b.n / b.t - a.n / a.t)).forEach((b) => g.append(RV.badgeEl(b, nw.has(b.id))));
+    root.append(g); if (nw.size) RV.fresh(true); sync();
+  }
+  // Amis : inviter, partager sa série, le classement de la semaine et l'activité.
+  function friendsTab() {
+    screen("profile", "friends"); subHead("Amis");
+    const sk = streak(), acts = el("div", "acts two");
     acts.append(pillBtn("Inviter un ami", "dark", () => {
       const text = T("Viens apprendre l'" + LN() + " avec moi sur NOE : des leçons courtes et des conversations à voix haute. Crée ton compte ici : " + appLink());
       if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => speakNote("Lien d'invitation copié. Colle-le dans un message.")); else speakNote(text);
     }));
     acts.append(pillBtn("Partager ma série", "", () => { const text = T((sk ? sk + (sk > 1 ? " jours" : " jour") + " d'" + LN() + " d'affilée" : "J'apprends l'" + LN()) + " sur NOE. ") + appLink(); if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard && navigator.clipboard.writeText(text).then(() => speakNote("Copié.")); }));
     root.append(acts);
-    if (window.PLACE) {
-      const pt = (S.ptest || {})[C().id], tc = card("goal-c pt-c"); tc.append(txt("b", null, "Test de niveau"), txt("small", "muted", pt ? "Dernier résultat : " + pt.lv + ". Le refaire ajuste ton point de départ." : "12 questions pour savoir où commencer en " + LN() + "."));
-      const tb = pillBtn(pt ? "Refaire le test" : "Faire le test", "soft", () => PLACE.run(C().id, (r) => {
-        if (C().id === "he") S.from = Object.assign({}, S.from || {}, { [C().id]: r.start });
-        else { S.ob = Object.assign({}, S.ob || {}); S.ob.lvc = Object.assign({}, S.ob.lvc || {}, { [C().id]: r.start }); if (C().id === "it") S.ob.lv = r.start; }
-        S.ptest = Object.assign({}, S.ptest || {}, { [C().id]: { lv: r.label, t: day() } }); save(); profileTab();
-      })); tc.append(tb); root.append(tc);
-    }
-    const goalC = card("goal-c"); goalC.append(txt("b", null, "Objectif du jour"), txt("small", "muted", "Nombre de réponses par jour"));
+    const lb = card("lboard"); lb.append(txt("div", "board-h", "")); lb.firstChild.append(txt("b", null, "Cette semaine entre amis"), txt("small", null, "réponses")); root.append(lb); SOC.renderBoard(lb);
+    const fr = el("div", "friends-feed"); root.append(fr); SOC.renderFeed(fr);
+    sync();
+  }
+  // Historique : tout ce que tu as fait (leçons, conversations, actu).
+  function historyTab() {
+    screen("history"); subHead("Ce que tu as fait");
+    if (typeof HIST !== "undefined") { const host = el("div", "seg-body hist"); root.append(host); HIST.renderInto(host); }
+    sync();
+  }
+  // Réglages : chaque réglage sur sa page ; « focus » fait défiler jusqu'au réglage touché.
+  function settingsTab(focus) {
+    screen("settings"); subHead("Réglages");
+    const mark = (c, k) => { if (c) c.dataset.set = k; return c; };
+    const n0 = root.children.length;
+    const goalC = card("goal-c"); goalC.append(txt("b", null, "Objectif du jour"), txt("small", "muted", "Le temps que tu veux y passer chaque jour"));
     const gl = el("div", "chips"); [[8, "5 min"], [12, "10 min"], [20, "20 min"], [30, "30 min"]].forEach(([g, l]) => {
       const c = el("button", "chip" + (GOAL === g ? " sel" : "")); c.type = "button"; c.textContent = l; c.setAttribute("aria-pressed", String(GOAL === g));
-      c.onclick = () => { S.ob = Object.assign({}, S.ob || {}, { goal: g }); GOAL = g; save(); profileTab(); }; gl.append(c);
+      c.onclick = () => { S.ob = Object.assign({}, S.ob || {}, { goal: g }); GOAL = g; save(); settingsTab("goal"); }; gl.append(c);
     }); goalC.append(gl); root.append(goalC);
-    if (window.PREM) PREM.profileSettings(root);
+    { const a0 = root.children.length; if (window.PREM) PREM.profileSettings(root); for (let q = a0; q < root.children.length; q++) root.children[q].dataset.set = "rem"; }
     if (Object.keys(COURSES).length > 1) {
       const lc = card("goal-c"); lc.append(txt("b", null, "Langue apprise"), txt("small", "muted", "Chaque langue garde sa progression"));
-      const cl = el("div", "chips"); Object.values(COURSES).forEach((c) => { const x = el("button", "chip" + (c.id === C().id ? " sel" : "")); x.type = "button"; x.innerHTML = '<i class="flag flag-' + c.id + '" aria-hidden="true"></i>'; x.append(document.createTextNode(cap(T(c.name)))); x.setAttribute("aria-pressed", String(c.id === C().id)); x.onclick = () => pickCourse(c.id, () => profileTab()); cl.append(x); });
+      const cl = el("div", "chips"); Object.values(COURSES).forEach((c) => { const x = el("button", "chip" + (c.id === C().id ? " sel" : "")); x.type = "button"; x.innerHTML = '<i class="flag flag-' + c.id + '" aria-hidden="true"></i>'; x.append(document.createTextNode(cap(T(c.name)))); x.setAttribute("aria-pressed", String(c.id === C().id)); x.onclick = () => pickCourse(c.id, () => settingsTab("course")); cl.append(x); });
       lc.append(cl); root.append(lc);
       if (START[C().id]) {
         const fc = card("goal-c"), curFrom = (S.from || {})[C().id] || "";
         fc.append(txt("b", null, "Point de départ"), txt("small", "muted", "Où commence ton parcours. Les leçons d'avant restent ouvertes."));
-        const fl = el("div", "chips"); START[C().id].forEach(([v, l]) => { const x = el("button", "chip" + (curFrom === v ? " sel" : "")); x.type = "button"; x.textContent = l; x.setAttribute("aria-pressed", String(curFrom === v)); x.onclick = () => { S.from = Object.assign({}, S.from || {}, { [C().id]: v }); save(); profileTab(); }; fl.append(x); });
+        const fl = el("div", "chips"); START[C().id].forEach(([v, l]) => { const x = el("button", "chip" + (curFrom === v ? " sel" : "")); x.type = "button"; x.textContent = l; x.setAttribute("aria-pressed", String(curFrom === v)); x.onclick = () => { S.from = Object.assign({}, S.from || {}, { [C().id]: v }); save(); settingsTab("from"); }; fl.append(x); });
         fc.append(fl); root.append(fc);
       }
       if (C().rtl) {
         const tc = card("goal-c"), tlOn = !(S.vx && S.vx.notl); tc.append(txt("b", null, "Prononciation"), txt("small", "muted", "En lettres latines, sous chaque mot et chaque phrase en hébreu"));
-        const tg = el("div", "chips"); [[true, "Affichée"], [false, "Masquée"]].forEach(([v, l]) => { const x = el("button", "chip" + (tlOn === v ? " sel" : "")); x.type = "button"; x.textContent = l; x.setAttribute("aria-pressed", String(tlOn === v)); x.onclick = () => { S.vx = Object.assign({}, S.vx || {}, { notl: !v }); save(); profileTab(); }; tg.append(x); });
+        const tg = el("div", "chips"); [[true, "Affichée"], [false, "Masquée"]].forEach(([v, l]) => { const x = el("button", "chip" + (tlOn === v ? " sel" : "")); x.type = "button"; x.textContent = l; x.setAttribute("aria-pressed", String(tlOn === v)); x.onclick = () => { S.vx = Object.assign({}, S.vx || {}, { notl: !v }); save(); settingsTab("he"); }; tg.append(x); });
         tc.append(tg); root.append(tc);
       }
       if (C().id === "he") {
         const gc = card("goal-c"); gc.append(txt("b", null, "En hébreu, on te dit"), txt("small", "muted", "Les personnages s'adressent à toi au masculin ou au féminin"));
-        const gg = el("div", "chips"); [["m", "אַתָּה · masculin"], ["f", "אַתְּ · féminin"]].forEach(([v, l]) => { const x = el("button", "chip" + ((S.ob || {}).g === v ? " sel" : "")); x.type = "button"; x.textContent = l; x.setAttribute("aria-pressed", String((S.ob || {}).g === v)); x.onclick = () => { S.ob = Object.assign({}, S.ob || {}, { g: v }); save(); profileTab(); }; gg.append(x); });
+        const gg = el("div", "chips"); [["m", "אַתָּה · masculin"], ["f", "אַתְּ · féminin"]].forEach(([v, l]) => { const x = el("button", "chip" + ((S.ob || {}).g === v ? " sel" : "")); x.type = "button"; x.textContent = l; x.setAttribute("aria-pressed", String((S.ob || {}).g === v)); x.onclick = () => { S.ob = Object.assign({}, S.ob || {}, { g: v }); save(); settingsTab("he"); }; gg.append(x); });
         gc.append(gg); root.append(gc);
       }
     }
@@ -959,8 +1050,10 @@
         }; ul.append(x); });
       uc.append(ul); root.append(uc);
     }
-    if (W.me && W.me.owner) { const adm = el("div", "acts"); adm.append(pillBtn("Gérer les membres", "", () => { setTab("profile"); WEB.friends(); })); root.append(adm); }
-    sync();
+    mark(root.querySelector(".goal-c"), "goal");
+    [...root.querySelectorAll(".goal-c")].forEach((c) => { const t = (c.querySelector("b") || {}).textContent || ""; const k = /Langue apprise|Learning|Idioma que/.test(t) ? "course" : /Langue de l|App language|Idioma de la app/.test(t) ? "ui" : /Point de départ|Starting|Punto de partida/.test(t) ? "from" : /Prononciation|hébreu|Hebrew|hebreo|Pronunciation|Pronunciación/i.test(t) ? "he" : c.dataset.set; if (k) c.dataset.set = k; });
+    if (focus) requestAnimationFrame(() => { const t = root.querySelector('[data-set="' + focus + '"]'); if (t) { t.scrollIntoView({ block: "start" }); window.scrollBy(0, -12); t.classList.add("set-focus"); } });
+    void n0; sync();
   }
   const appLink = () => location.origin + location.pathname.replace(/index\.html$/, "");
 

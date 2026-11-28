@@ -53,11 +53,11 @@ const st = async () => (await fetch(O + "/__state")).json();
 
   console.log("2. Révision sur mesure");
   await p.evaluate(() => { const ss = slots(); ss.slice(0, 3).forEach((x) => { S[x.key] = { done: true, i: 0 }; }); logErr("x", "Ieri ___ (rimanere, noi) a casa. Bonne réponse : siamo rimasti", "abbiamo rimasto"); save(); UI.go("words"); });
-  await p.waitForSelector(".rv-card");
-  ok(/Préparer ma révision/.test(await p.textContent(".rv-go")), "carte « Révision sur mesure » dans l'onglet Mots");
-  const nf = Number(await p.textContent(".rv-faults b"));
+  await p.waitForSelector(".tr-hero");
+  ok(/12 exercices préparés/.test(await p.textContent(".tcx:has-text('Série sur mesure')")), "carte « Série sur mesure » dans l'onglet S'entraîner");
+  const nf = Number(await p.textContent(".tcx:has-text('Fautes') .tcx-n"));
   ok(nf >= 2, "compteur de fautes : " + nf);
-  await p.click(".rv-go");
+  await p.click(".tcx:has-text('Série sur mesure')");
   await p.waitForSelector(".tr-inp", { timeout: 10000 });
   const asked = (await st()).rvAsked || "";
   ok(/rimanere/.test(asked) && /Grammaire de ses leçons terminées/.test(asked), "Claude reçoit les fautes et la grammaire des leçons faites");
@@ -81,24 +81,23 @@ const st = async () => (await fetch(O + "/__state")).json();
   const fl = await p.evaluate(() => ({ n: document.querySelectorAll(".fitem").length, txt: document.querySelector(".flist").textContent }));
   ok(fl.n === nf - 1 && !/sbagliata/.test(fl.txt), "« Mes fautes » : " + fl.n + " restante(s), celle corrigée a disparu");
   await p.click(".fitem .fi-x"); ok((await p.$$(".fitem")).length === fl.n - 1, "on peut retirer une faute à la main");
-  await p.evaluate(() => UI.go("words")); await p.waitForSelector(".rv-card");
-  ok(/Série du jour terminée/.test(await p.textContent(".rv-card")) && /Une autre série/.test(await p.textContent(".rv-go")), "la carte indique la série faite et propose une autre série");
-  await p.evaluate(() => UI.go("feed")); await p.waitForSelector(".daily-row");
-  ok(await p.isVisible(".daily-row:has-text('Sur mesure'):has-text('série du jour')"), "« Ta journée » propose la révision sur mesure");
+  await p.evaluate(() => UI.go("words")); await p.waitForSelector(".tr-hero");
+  ok(/Faite aujourd'hui/.test(await p.textContent(".tcx:has-text('Série sur mesure')")), "la carte indique la série faite aujourd'hui");
 
   console.log("3. Progression dans le profil");
-  await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pg-hero");
-  const pg = await p.evaluate(() => ({ rank: document.querySelector(".pg-rank b").textContent, xp: document.querySelector(".pg-xp b").textContent, lv: (document.querySelector(".pg-ring b") || {}).textContent,
-    bdg: document.querySelectorAll(".bdg").length, got: document.querySelectorAll(".bdg.got").length, days: document.querySelectorAll(".pg-d").length, can: document.querySelectorAll(".pg-can li").length,
-    stats: [...document.querySelectorAll(".pg-stats .stat small")].map((x) => x.textContent), pages: document.querySelectorAll(".prof-top").length, test: !!document.querySelector(".pt-c") }));
-  ok(!!pg.rank && /\d/.test(pg.xp), "rang et points : " + pg.rank + " · " + pg.xp);
-  ok(!!pg.lv, "jauge du niveau européen : " + pg.lv);
-  ok(pg.bdg === 8 && pg.got >= 2, "trophées : " + pg.got + " obtenus sur la grille de 8");
-  ok(pg.days === 35, "calendrier de 5 semaines");
-  ok(pg.can >= 1, "« Tu sais déjà » : situations des leçons faites");
-  ok(pg.stats.some((s) => /fautes? corrigées?/.test(s)), "chiffres : fautes corrigées");
-  ok(pg.test, "carte « Test de niveau » dans le profil (même page)");
-  await p.click(".pg-more"); ok((await p.$$(".bdg")).length === 16, "« Voir tous les trophées » déplie la liste sur place");
+  await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pg2-hero");
+  const pg = await p.evaluate(() => ({ rank: document.querySelector(".pg2-rank").textContent, xp: document.querySelector(".pg2-xp b").textContent,
+    days: document.querySelectorAll(".pg2-d").length, stats: [...document.querySelectorAll(".pg2-stat small")].map((x) => x.textContent),
+    test: !!document.querySelector(".tcx:has(.tcx-t)") && [...document.querySelectorAll(".tcx-t")].some((t) => /Test de niveau/.test(t.textContent)),
+    tro: ([...document.querySelectorAll(".tcx")].find((c) => /Trophées/.test(c.textContent)) || {}).textContent || "" }));
+  ok(!!pg.rank && /\d/.test(pg.xp), "rang et miles : " + pg.rank + " · " + pg.xp);
+  ok(pg.days === 7, "la semaine, du lundi au dimanche");
+  ok(pg.stats.length === 3 && pg.stats.some((s) => /mots vus/.test(s)), "trois chiffres : " + pg.stats.join(", "));
+  ok(pg.test, "carte « Test de niveau » dans Progrès");
+  const tg = /(\d+) sur (\d+)/.exec(pg.tro) || [];
+  ok(Number(tg[1]) >= 2 && Number(tg[2]) === 16, "carte Trophées : " + pg.tro);
+  await p.click(".tcx:has-text('Trophées')"); await p.waitForSelector(".pg2-bdg");
+  ok((await p.$$(".bdg")).length === 16 && (await p.$$(".bdg.got")).length >= 2, "page Trophées : les 16, obtenus d'abord");
   await p.screenshot({ path: "tests/shot-progress.png", fullPage: true });
 
   console.log("4. Test de niveau à l'inscription");

@@ -83,7 +83,7 @@ async function onboard(p, ui, courseIdx) {
   ok(/verb|present|irregular/i.test(a1.m0l) && !/Les verbes/.test(a1.m0l), "leçon embarquée traduite : " + a1.m0l.replace(/<[^>]+>/g, " ").slice(0, 70));
   ok(!/Ta journée|Leçons|Profil/.test(a1.nav), "barre d'onglets traduite : " + a1.nav);
   await crawl(p, "en", "accueil app");
-  for (const tab of ["lessons", "talk", "words", "news", "profile"]) { await p.evaluate((t) => UI.go(t), tab); await p.waitForTimeout(700); await crawl(p, "en", tab); }
+  for (const tab of ["lessons", "talk", "themes", "words", "news", "profile", "settings", "trophies", "friends", "history"]) { await p.evaluate((t) => UI.go(t), tab); await p.waitForTimeout(700); await crawl(p, "en", tab); }
   await p.screenshot({ path: "tests/shot-en-profile.png", fullPage: true });
   // Une leçon du catalogue, traduite.
   await p.evaluate(() => UI.go("lessons")); await p.waitForTimeout(300);
@@ -124,6 +124,8 @@ async function onboard(p, ui, courseIdx) {
 
   console.log("3. Changer la langue de l'app dans le profil");
   await p.evaluate(() => UI.go("profile")); await p.waitForTimeout(400);
+  ok(/App language/.test(await p.textContent(".set-list")) && /English/.test(await p.textContent(".set-list")), "Progress : ligne « App language · English »");
+  await p.click(".set-row:has-text('App language')"); await p.waitForSelector(".chips[data-no-i18n] .chip");
   const chips = await p.evaluate(() => [...document.querySelectorAll(".chips[data-no-i18n] .chip")].map((c) => c.textContent));
   ok(chips.join() === "Français,English,Español", "réglage « App language » : " + chips.join(", "));
   await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => null), p.click(".chips[data-no-i18n] .chip:has-text('Français')")]);
@@ -156,7 +158,7 @@ async function onboard(p, ui, courseIdx) {
   ok(s1.plan === "El alef-bet", "programme d'hébreu en espagnol : « " + s1.plan + " »");
   ok(s1.lesson && !/\b(les|leçon|avec|une)\b/i.test(s1.lesson), "leçon d'hébreu expliquée en espagnol : " + s1.lesson.slice(0, 80));
   await crawl(q, "es", "accueil app");
-  for (const tab of ["lessons", "talk", "words", "news", "profile"]) { await q.evaluate((t) => UI.go(t), tab); await q.waitForTimeout(700); await crawl(q, "es", tab); }
+  for (const tab of ["lessons", "talk", "themes", "words", "news", "profile", "settings", "trophies", "friends", "history"]) { await q.evaluate((t) => UI.go(t), tab); await q.waitForTimeout(700); await crawl(q, "es", tab); }
   await q.screenshot({ path: "tests/shot-es-ui.png", fullPage: true });
   const b2 = (await st()).claude.length;
   await q.evaluate(() => AI("Explique ce mot", { modelTier: "quick" }).catch(() => null)); await q.waitForTimeout(400);

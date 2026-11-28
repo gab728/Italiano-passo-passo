@@ -60,7 +60,7 @@ const MOCKS = `
   ok(s1.ready >= 60, "leçons écrites disponibles : " + s1.ready);
   ok(/^en-u07/.test(s1.cur || ""), "départ au niveau A2 (test) : " + s1.cur);
   ok(s1.giulia === "Olivia" && s1.face === "danny" && /Anglais|English/.test(s1.chip), "personnages américains (Olivia, Danny), bouton de langue : " + s1.chip.trim());
-  ok(/Good (night|morning|afternoon|evening)/.test(s1.hd), "salutation en anglais dans l'en-tête : " + s1.hd.slice(0, 40));
+  ok(/\d/.test(s1.hd) && /[A-Za-zÀ-ÿ]{4}/.test(s1.hd), "en-tête du voyage : langue et série (« " + s1.hd.trim().slice(0, 40) + " »)");
   await p.evaluate(() => { const x = slots().find((y) => y.mi >= 0); openSlot(x); });
   await p.waitForSelector(".lesson", { timeout: 8000 });
   const l1 = await p.evaluate(() => { const m = M[cur.mi]; return { id: m.id, t: document.querySelector(".lesson").textContent.slice(0, 200), voc: m.vocab.length, ex: m.ex.length }; });
@@ -76,8 +76,10 @@ const MOCKS = `
   ok(tts.length && /^fr-/.test(tts[tts.length - 1].id), "l'explication est lue en français (" + (tts.length ? tts[tts.length - 1].id : "aucune") + ")");
   const vc = await p.evaluate(() => [VO.command("again"), VO.command("next"), VO.command("I don't know"), VO.command("slow down"), VO.command("fine"), VO.command("come"), VO.command("je ne sais pas")]);
   ok(vc.join() === "repeat,skip,dunno,slower,,,dunno", "commandes vocales en anglais ; « fine » et « come » restent des réponses : " + vc.join(","));
-  await p.evaluate(() => UI.go("talk")); await p.waitForSelector(".pcard");
-  const tk = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".pcard .pc-n b")].map((e) => e.textContent), faces: [...document.querySelectorAll(".pcard .pc-top img")].map((i) => i.src.split("/").pop()), txt: [...document.querySelectorAll(".pcard")].map((c) => c.textContent).join(" ") }));
+  await p.evaluate(() => UI.go("talk")); await p.waitForSelector(".tk-person");
+  const tk = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".tk-person .tk-name b")].map((e) => e.textContent), faces: [...document.querySelectorAll(".tk-person .tk-face img")].map((i) => i.src.split("/").pop()) }));
+  await p.click(".tk-person .tk-name >> nth=0"); await p.waitForSelector(".pp-hd"); await p.waitForTimeout(600);
+  tk.txt = await p.evaluate(() => document.getElementById("app").textContent);
   ok(tk.cards.join() === "Olivia,Danny,Zoe,Grandma Ruth", "onglet Parler : " + tk.cards.join(", "));
   ok(tk.faces.join() === "olivia.svg,danny.svg,zoe.svg,ruth.svg", "portraits dessinés des personnages américains");
   ok(/prof à Boston/i.test(tk.txt), "fiches des personnages en français");

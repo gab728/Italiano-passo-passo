@@ -117,7 +117,7 @@ const CAP = (platform) => `
   const up = await a.evaluate(async () => { const k = new Date(); const y = new Date(k.getFullYear(), k.getMonth(), k.getDate() - 1); const last = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
     return (await (await WEBAUTH.call("push", { action: "upcoming", hour: 19, last, streak: 4, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ui: "fr", course: "it", name: "Andrea" })).json()); });
   ok(up.items && up.items[0] && up.items[0].d === 0 && up.items[0].kind === "streak" && up.items.some((x) => x.kind === "saver" && x.hour === 21) && up.items.some((x) => x.d === 1 && x.kind === "miss") && /Giulia/.test(JSON.stringify(up)), "le serveur rédige les rappels des prochains jours (série, dernier appel à 21 h, puis « tu nous manques »)");
-  await a.evaluate(() => { S.d = S.d || {}; const k = day(); S.d[k - 1] = 3; delete S.d[k]; save(); UI.go("profile"); });
+  await a.evaluate(() => { S.d = S.d || {}; const k = day(); S.d[k - 1] = 3; delete S.d[k]; save(); UI.go("settings"); });
   await a.waitForSelector(".rm-set");
   ok(/Activer les rappels/.test(await a.textContent(".rm-set")), "profil : « Activer les rappels » proposé dans l'application");
   await a.click(".rm-set .acts button:first-child");
@@ -137,7 +137,7 @@ const CAP = (platform) => `
   await a.evaluate(() => __fire("LocalNotifications.localNotificationActionPerformed", { notification: { extra: { go: "lesson" } } }));
   await a.waitForSelector(".lesson-bar", { timeout: 3000 }).catch(() => {});
   ok(!!(await a.$(".lesson-bar")), "rappel touché : la leçon du jour s'ouvre");
-  await a.evaluate(() => UI.go("profile")); await a.waitForSelector(".rm-set");
+  await a.evaluate(() => UI.go("settings")); await a.waitForSelector(".rm-set");
   await a.click(".rm-set .acts button:first-child"); await a.waitForTimeout(400);
   ok(await a.evaluate(() => !__cap.pending.some((n) => n.id >= 2000 && n.id < 2100) && S.rm.on === false), "rappels désactivés : plus rien de programmé");
 

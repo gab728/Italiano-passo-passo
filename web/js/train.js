@@ -119,7 +119,7 @@
   }
   function fixCount() { return ((S.fix || {})[cid()]) || 0; }
   function faultsScreen() {
-    cur = null; qbar(null, null, "Mes fautes", "← Mots", () => UI.go("words"));
+    cur = null; qbar(null, null, "Mes fautes", "← S'entraîner", () => UI.go("words"));
     const list = errs().slice().reverse();
     body.append(el("div", "kind", "À retravailler"), el("h2", null, "Mes fautes"));
     body.append(el("p", "fr", list.length ? list.length + (list.length > 1 ? " fautes récentes" : " faute récente") + ". La révision sur mesure les reprend avec d'autres phrases ; une faute réussie en révision sort de la liste." : "Aucune faute en attente. Celles des leçons, des quiz et des conversations viendront s'y ranger."));
@@ -188,7 +188,7 @@
     const r = rvGet();
     if (r && !r.done && r.day === day() && !faultsOnly) return rvRun(r);
     if (window.PREM && PREM.gateReview(faultsOnly ? "faults" : "rv")) return; // formule gratuite : un essai
-    cur = null; qbar(null, null, "Révision sur mesure", "← Mots", () => UI.go("words"));
+    cur = null; qbar(null, null, "Révision sur mesure", "← S'entraîner", () => UI.go("words"));
     body.append(el("div", "kind", "Révision sur mesure"), el("h2", null, faultsOnly ? "Tes fautes, avec d'autres phrases" : "Ta série du jour"));
     const st = el("div", "rv-prep ai-wait"); if (!window.FX) st.append(lino("think", 72)); const sp = el("p", "fr"); sp.textContent = "Claude prépare 12 exercices à partir de tes fautes, de la grammaire de tes leçons et de tes mots à revoir…"; st.append(sp); body.append(st);
     try {
@@ -392,5 +392,5 @@
     }
   }
 
-  window.RV = { open: rvOpen, faults: faultsScreen, card, status, progress, badges: () => badges(stats()), stats, judge: judgeTr };
+  window.RV = { open: rvOpen, faults: faultsScreen, card, status, progress, badges: () => badges(stats()), stats, judge: judgeTr, rank, badgeEl, fresh };
 })();

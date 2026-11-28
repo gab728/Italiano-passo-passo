@@ -140,8 +140,84 @@
   };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  /* Révision du jour : la même série de mots, de quatre manières (écouter, parler, cartes, écrire).
+     « Écouter » : on entend le mot, on choisit son sens parmi quatre. « Cartes » : on retourne la carte et on dit si on savait.
+     « Parler » et « Écrire » passent par le quiz habituel (du français vers la langue apprise), le micro s'ouvrant tout seul pour « Parler ». */
+  const MODE_T = { ear: "Écouter", say: "Parler", cards: "Cartes", write: "Écrire" };
+  function quizAlt(cfg) {
+    const V = vstat(), ear = cfg.mode === "ear" && canSpeak;
+    let pool = shuffle(V[cfg.src] && V[cfg.src].length ? V[cfg.src] : V.all); if (cfg.n) pool = pool.slice(0, cfg.n);
+    let i = 0, ok = 0; const miss = [];
+    const score = (w, good, help) => {
+      if (good) ok++;
+      if (good && !help) { if ((S.v || {})[w.key] === 2) setV(w.key, 1); } else { setV(w.key, 2); if (!good) miss.push(w); }
+      if (inNb(w.key)) srs(w.key, good && !help);
+      bump(); save();
+    };
+    const after = (w, good) => {
+      const f = el("div", "fb " + (good ? "ok" : "ko")); f.setAttribute("role", "status");
+      f.append(el("strong", null, good ? cheer() : "À revoir bientôt."));
+      const p = el("p"); p.textContent = w.it + " = " + frOnly(w.fr); f.append(p);
+      if (canSpeak) f.append(sayBtn(w.it, "Écouter le mot"));
+      const nx = btn("Continuer", "primary"); nx.onclick = () => { i++; ask(); }; f.append(nx);
+      body.append(f); nx.focus({ preventScroll: true }); f.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    function ask() {
+      if (i >= pool.length) return fin();
+      const w = pool[i];
+      qbar(Math.round(100 * i / pool.length), (i + 1) + " / " + pool.length, "Révision du jour", "← S'entraîner", () => (window.UI ? UI.go("words") : home()));
+      body.append(el("div", "kind", "Révision · " + MODE_T[cfg.mode]));
+      if (cfg.mode === "cards") {
+        const card = el("div", "rv-flash"), q = el("p", "word"); q.textContent = w.it; card.append(q);
+        const back = el("p", "rv-back"); back.hidden = true; back.textContent = frOnly(w.fr); card.append(back); body.append(card);
+        if (canSpeak) { body.append(sayBtn(w.it)); speak(w.it); }
+        body.append(el("p", "fr qz-ask", "Pense à la traduction, puis retourne la carte."));
+        // Les deux réponses prennent la place du bouton « Retourner » (dans la barre du bas), une fois la carte retournée.
+        const flip = btn("Retourner la carte", "primary"), row = el("div", "rowb rv-judge");
+        const yes = btn("Je savais", "primary"), no = btn("À revoir");
+        flip.onclick = () => { back.hidden = false; card.classList.add("flipped"); if (canSpeak) speak(w.it); flip.replaceWith(row); yes.focus({ preventScroll: true }); };
+        yes.onclick = () => { row.remove(); score(w, true, false); i++; ask(); };
+        no.onclick = () => { row.remove(); score(w, false, false); after(w, false); };
+        row.append(no, yes); body.append(flip); flip.focus({ preventScroll: true });
+        return;
+      }
+      // Écouter : le mot n'est pas écrit (il s'affiche après la réponse), on choisit son sens.
+      const q = el("p", "word" + (ear ? " rv-hidden" : "")); q.textContent = w.it; body.append(q);
+      if (ear) { const again = sayBtn(w.it, "Réécouter"); again.classList.add("rv-ear"); body.append(again); setTimeout(() => speak(w.it), 250); }
+      body.append(el("p", "fr qz-ask", ear ? "Écoute le mot et choisis son sens." : "Choisis sa traduction."));
+      const A = (o) => frOnly(o.fr), others = V.all.filter((o) => A(o) !== A(w) && o.it !== w.it), ds = [];
+      const add = (o) => { if (ds.length < 3 && !ds.some((x) => A(x) === A(o))) ds.push(o); };
+      shuffle(others.filter((o) => o.mi === w.mi)).slice(0, 2).forEach(add); shuffle(others).forEach(add);
+      const g = el("div", "opts");
+      shuffle([w].concat(ds)).forEach((o) => {
+        const b = el("button", "opt"); b.type = "button"; b.textContent = A(o); if (o === w) b.dataset.k = "0";
+        b.onclick = () => {
+          [...g.children].forEach((c) => { c.disabled = true; if (c.dataset.k === "0") c.classList.add("ok"); });
+          if (o !== w) b.classList.add("ko");
+          q.textContent = w.it; q.classList.remove("rv-hidden");
+          score(w, o === w, false); after(w, o === w);
+        };
+        g.append(b);
+      });
+      body.append(g);
+    }
+    function fin() {
+      qbar(100); const pct = pool.length ? Math.round(100 * ok / pool.length) : 100, e = el("div", "end");
+      e.append(el("div", "kind", "Révision terminée"), el("div", "score", pct + " %"));
+      e.append(el("p", null, ok + " sur " + pool.length + "." + (miss.length ? " Les mots à revoir restent dans ton carnet." : " Rien à revoir.")));
+      if (miss.length) { const ul = el("ul", "miss"); miss.forEach((w) => { const li = el("li"), b = el("b"), sp = el("span"); b.textContent = w.it; sp.textContent = w.fr; li.append(b, sp); ul.append(li); }); e.append(ul); }
+      const r = el("div", "rowb"), h = btn("Retour à l'entraînement", "primary");
+      h.onclick = () => (window.UI ? UI.go("words") : home());
+      if (cfg.src === "due" && vstat().due.length) { const a = btn("Continuer la révision"); a.onclick = () => quizRun(cfg); r.append(a); }
+      r.append(h); e.append(r); body.append(e);
+    }
+    ask();
+  }
+  window.QZ.modes = MODE_T;
+
   /* Quiz de vocabulaire */
   quizRun = function (cfg) {
+    if (cfg.mode === "ear" || cfg.mode === "cards") return quizAlt(cfg);
     const V = vstat(), toIt = cfg.dir === "fr-it";
     if (cfg.src === "due" && !V.due.length) return home();
     let pool = shuffle(V[cfg.src] && V[cfg.src].length ? V[cfg.src] : V.all); if (cfg.n) pool = pool.slice(0, cfg.n);
@@ -151,11 +227,14 @@
     function ask() {
       if (i >= pool.length) return fin();
       const w = pool[i];
-      qbar(Math.round(100 * i / pool.length), (i + 1) + " / " + pool.length);
-      body.append(el("div", "kind", (cfg.src === "due" ? "Révision · " : "") + (toIt ? "Français → " + LN() : cap(T(LN())) + " → français")));
+      if (cfg.mode) qbar(Math.round(100 * i / pool.length), (i + 1) + " / " + pool.length, "Révision du jour", "← S'entraîner", () => (window.UI ? UI.go("words") : home()));
+      else qbar(Math.round(100 * i / pool.length), (i + 1) + " / " + pool.length);
+      body.append(el("div", "kind", cfg.mode ? "Révision · " + MODE_T[cfg.mode] : (cfg.src === "due" ? "Révision · " : "") + (toIt ? "Français → " + LN() : cap(T(LN())) + " → français")));
       const q = el("p", "word"); q.textContent = Q(w); body.append(q);
       if (!toIt && canSpeak) body.append(sayBtn(w.it));
-      body.append(el("p", "fr qz-ask", toIt ? "Écris-le en " + LN() + ", ou dis-le avec le micro." : "Écris sa traduction en français."));
+      body.append(el("p", "fr qz-ask", cfg.mode === "say" ? "Dis-le à voix haute en " + LN() + " (ou écris-le)." : toIt ? "Écris-le en " + LN() + ", ou dis-le avec le micro." : "Écris sa traduction en français."));
+      // « Parler » : le micro s'ouvre tout seul, juste après l'affichage du mot.
+      if (cfg.mode === "say" && typeof VO !== "undefined" && VO.available && VO.available()) setTimeout(() => { const m = body.querySelector(".qz .mic, .field .mic"); if (m && !m.classList.contains("on") && document.body.contains(m)) m.click(); }, 450);
       const others = V.all.filter((o) => A(o) !== A(w) && Q(o) !== Q(w)), ds = [];
       const add = (o) => { if (ds.length < 3 && !ds.some((x) => A(x) === A(o))) ds.push(o); };
       shuffle(others.filter((o) => o.mi === w.mi)).slice(0, 2).forEach(add); shuffle(others).forEach(add);
@@ -183,9 +262,9 @@
       e.append(el("div", "kind", "Quiz terminé"), el("div", "score", pct + " %"));
       e.append(el("p", null, ok + " bonnes réponses sur " + pool.length + "." + (miss.length ? " Les mots ratés sont rangés dans ton carnet." : " Aucun mot raté.")));
       if (miss.length) { const ul = el("ul", "miss"); miss.forEach((w) => { const li = el("li"), b = el("b"), sp = el("span"); b.textContent = w.it; sp.textContent = w.fr; li.append(b, sp); ul.append(li); }); e.append(ul); }
-      const r = el("div", "rowb"), a = btn("Rejouer", "primary"), c = btn("Changer les réglages"), h = btn("Retour à l'accueil");
-      a.onclick = () => quizRun(cfg); c.onclick = quizSetup; h.onclick = home;
-      if (cfg.src === "due") { if (vstat().due.length) { a.textContent = "Continuer la révision"; r.append(a); } r.append(h); } else r.append(a, c, h);
+      const r = el("div", "rowb"), a = btn("Rejouer", "primary"), c = btn("Changer les réglages"), h = btn(cfg.mode ? "Retour à l'entraînement" : "Retour à l'accueil");
+      a.onclick = () => quizRun(cfg); c.onclick = quizSetup; h.onclick = cfg.mode && window.UI ? () => UI.go("words") : home;
+      if (cfg.src === "due" || cfg.mode) { if (vstat().due.length && cfg.src === "due") { a.textContent = "Continuer la révision"; r.append(a); } r.append(h); } else r.append(a, c, h);
       e.append(r); body.append(e);
     }
     ask();
