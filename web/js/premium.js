@@ -44,7 +44,7 @@
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const REASONS = {
     lesson: ["Ta leçon gratuite du jour est faite", "Reviens demain pour la suivante, ou continue tout de suite avec Premium.", "star"],
-    talk: ["Tes {0} minutes de conversation du jour sont écoulées", "Passe à une formule supérieure pour parler plus longtemps avec {1} et tous les personnages.", "chat"],
+    talk: ["Continue la conversation avec {1}", "Tes {0} minutes de conversation du jour sont écoulées.", "chat"],
     more: ["Parle plus longtemps", "Jusqu'à {0} minutes par jour avec Premium, et {1} avec Expert : de quoi vraiment progresser à l'oral.", "mic"],
     expert: ["Passe à Expert", "Jusqu'à {0} minutes de conversation par jour, avec les voix naturelles des personnages pendant {1} minutes.", "plane"],
     first: ["Bravo pour ta première conversation !", "Avec Premium, parle jusqu'à {0} minutes par jour avec les personnages et débloque toutes les leçons.", "star"],
@@ -55,59 +55,77 @@
     streak: ["7 jours d'affilée, chapeau !", "Pour fêter ça, essaie Premium : tout est débloqué pendant l'essai.", "flame"],
     profile: ["Choisis ta formule", "Toutes les leçons et des conversations à voix haute, dans toutes les langues."],
   };
-  const FEATURES = {
-    premium: ["Toutes les leçons, sans limite", "{0} minutes de conversation par jour", "Voix naturelles des personnages ({1} min par jour)", "Le mode voiture, mains libres",
-      "L'actualité à ton niveau, chaque jour", "Révisions sur mesure et traductions corrigées", "Toutes les langues incluses"],
-    expert: ["Tout Premium, et en plus :", "{0} minutes de conversation par jour", "Voix naturelles des personnages ({1} min par jour)", "Pour parler chaque jour, longtemps"],
-  };
   let open = null;
   function close() { if (!open) return; const o = open; open = null; o.classList.remove("in"); setTimeout(() => o.remove(), 200); document.body.classList.remove("pw-open"); }
-  // L'écran de l'offre : Premium et Expert côte à côte pour la formule gratuite, Expert seul pour un abonné Premium.
-  // Rend true s'il s'est affiché.
   // Application mobile sans paiement branché (clés RevenueCat absentes) : offre visible, sans bouton de paiement.
   const storeApp = () => NAT() && !iapOn();
+  // Petits éléments du billet (même langage que l'inscription : tuiles du panneau des départs, perforation, trajet).
+  const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const CITY = { it: "ROMA", es: "MADRID", en: "LONDON", fr: "PARIS", he: "TEL AVIV" };
+  function tiles(s) { const f = txt("span", "pw-fl"); f.setAttribute("data-no-i18n", ""); f.setAttribute("aria-hidden", "true"); [...String(s).toLocaleUpperCase().slice(0, 12)].forEach((ch) => f.append(txt("i", ch === " " ? "sp" : null, ch === " " ? "" : ch))); return f; }
+  const perf = () => txt("div", "pw-perf");
+  const firstName = () => String((typeof S !== "undefined" && S.name) || (W.user && W.user.user_metadata && W.user.user_metadata.name) || "").trim().split(/\s+/)[0];
+  const courseId = () => { try { return C().id; } catch (e) { return "it"; } };
+  // L'offre. Feuille sombre en cours d'utilisation ; écran « Choisis ton billet » à la fin de l'inscription (opts.onb).
+  // Formule gratuite : Premium et Expert (et la formule actuelle) ; abonné Premium : passage à Expert. Rend true s'il s'est affiché.
   function paywall(reason, opts) {
     opts = opts || {};
     const t0 = tier();
     // Pas d'offre : paiement fermé, déjà Expert, ou Premium qu'on ne peut pas changer ici (offert, ou pris ailleurs).
     if (!billing() || open || t0 === "expert" || (t0 === "premium" && (PLAN.founder || !canChange()))) return false;
+    const onb = !!opts.onb && t0 === "free";
     const upgrade = t0 === "premium"; // abonné Premium : passage à Expert, sans nouveau paiement à saisir
     const P = PLAN.prices || { monthly: 999, yearly: 8999, trial_days: 7, expert: { monthly: 1999, yearly: 14999 } };
     const priceOf = (tr, pl) => tr === "expert" ? (pl === "monthly" ? P.expert.monthly : P.expert.yearly) : (pl === "monthly" ? P.monthly : P.yearly);
     const trial = !upgrade && !PLAN.trial_used && P.trial_days > 0;
     const tm = talkMin(), em = elMin(), who = (window.PERSONAS && PERSONAS.giulia && PERSONAS.giulia.name) || "Giulia";
     const key = upgrade && (reason === "talk" || reason === "more" || reason === "profile") ? "expert" : reason;
-    const fill = (x) => key === "talk" ? x.replace("{0}", String(t0 === "premium" ? tm.premium : tm.free)).replace("{1}", who)
+    const fill = (x) => key === "talk" ? x.replace("{0}", String(t0 === "premium" ? tm.premium : tm.free)).replace("{1}", opts.who || who)
       : key === "more" ? x.replace("{0}", String(tm.premium)).replace("{1}", String(tm.expert))
       : key === "expert" ? x.replace("{0}", String(tm.expert)).replace("{1}", String(em.expert)) : x.replace("{0}", String(tm.premium));
-    const [h, sub, pic] = (REASONS[key] || REASONS.profile).map(fill);
+    const [h, sub] = (REASONS[key] || REASONS.profile).map(fill);
     let sel = upgrade ? "expert" : opts.tier === "expert" ? "expert" : "premium", plan = (PLAN.plan === "monthly" && upgrade) ? "monthly" : "yearly";
-    const o = txt("div", "pw"); o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Premium");
+    const o = txt("div", "pw" + (onb ? " pw-onb" : "")); o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Premium");
     const box = txt("div", "pw-box"); o.append(box);
-    const x = txt("button", "icon-btn pw-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const later = () => { close(); if (opts.onLater) opts.onLater(); };
-    x.onclick = later; box.append(x);
-    const badge = txt("span", "pw-badge", upgrade ? "Expert" : "Premium");
-    const top = txt("div", "pw-top"); if (pic && window.PICTO) top.append(PICTO(pic)); top.append(badge); box.append(top, txt("h2", "pw-h", h), txt("p", "pw-sub", sub));
-    // Choix de la formule (formule gratuite seulement).
-    const tiers = txt("div", "pw-tiers"); tiers.setAttribute("role", "tablist");
-    if (!upgrade) ["premium", "expert"].forEach((tr) => { const b = txt("button", "pw-tier"); b.type = "button"; b.dataset.tier = tr; b.setAttribute("role", "tab");
-      b.append(txt("b", null, TIER_NAME[tr]), txt("small", null, "{0} min par jour".replace("{0}", String(tr === "expert" ? tm.expert : tm.premium))));
-      b.onclick = () => { sel = tr; draw(); }; tiers.append(b); });
-    if (!upgrade) box.append(tiers);
-    const ul = txt("ul", "pw-feat"); box.append(ul);
-    const plans = txt("div", "pw-plans"); plans.setAttribute("role", "radiogroup");
-    const opt = (id) => { const b = txt("button", "pw-plan"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.plan = id; b.onclick = () => { plan = id; draw(); }; plans.append(b); return b; };
-    const yB = opt("yearly"), mB = opt("monthly");
-    if (!upgrade) box.append(plans);
-    const then = txt("p", "pw-then"); box.append(then);
-    const go = txt("button", "pw-cta"); go.type = "button"; box.append(go);
-    const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : "Continuer gratuitement"; no.onclick = later; box.append(no);
+    if (!onb) { const x = txt("button", "icon-btn pw-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = later; box.append(x); }
+    const hEl = txt("h2", "pw-h", onb ? "Choisis ton billet, {0}".replace("{0}", firstName() || "") .replace(/, $/, "") : h), subEl = txt("p", "pw-sub", onb ? "" : sub);
+    if (onb) { const tg = txt("div", "pw-tagrow"); tg.append(txt("span", "pw-tag", "EMBARQUEMENT")); box.append(tg); }
+    box.append(hEl, subEl);
+    // Les formules en cases : nom, prix par mois, minutes de conversation par jour.
+    const tiers = txt("div", "pw-tiers" + (onb ? " two" : "")); tiers.setAttribute("role", "radiogroup"); tiers.setAttribute("aria-label", "Formules");
+    const list = onb ? ["premium", "expert"] : upgrade ? ["premium", "expert"] : ["free", "premium", "expert"];
+    const tierBtns = list.map((tr) => {
+      const cur = tr === t0, b = txt(cur ? "div" : "button", "pw-tier" + (cur ? " cur" : "")); b.dataset.tier = tr;
+      if (!cur) { b.type = "button"; b.setAttribute("role", "radio"); b.onclick = () => { sel = tr; draw(); }; }
+      const n = txt("span", "pw-tier-n", tr === "free" ? "Gratuit" : TIER_NAME[tr]); if (cur) n.append(txt("span", null, " · actuel"));
+      const pr = txt("span", "pw-tier-p"), mn = txt("span", "pw-tier-m"); mn.innerHTML = MIC;
+      mn.append(txt("span", null, (onb ? "{0} min de conversation / jour" : "{0} min / jour").replace("{0}", String(tm[tr]))));
+      b.append(n, pr, mn); tiers.append(b); return b;
+    });
+    box.append(tiers, txt("p", "pw-tnote", onb ? "Leçons illimitées dans les deux. Ce qui change : le temps pour parler à voix haute avec les personnages." : "Conversation à voix haute avec les personnages, par jour."));
+    // Le billet (inscription) ou la liste des avantages (feuille).
+    const ul = txt("ul", "pw-feat");
+    let tk = null, tkName = null, tkPill = null, route = null;
+    if (onb) {
+      tk = txt("div", "pw-tk"); const a = txt("div", "pw-tk-a"), hd = txt("div", "pw-tk-hd"); tkName = txt("span", "pw-lbl"); tkPill = txt("span", "pw-pill"); hd.append(tkName, tkPill);
+      const two = txt("div", "pw-tk-two"), c1 = txt("div", "pw-tk-col"), c2 = txt("div", "pw-tk-col");
+      c1.append(txt("span", "pw-lbl", "Passager"), tiles(firstName() || "NOE")); c2.append(txt("span", "pw-lbl", "Destination"), tiles(CITY[courseId()] || "ROMA")); two.append(c1, c2); a.append(hd, two);
+      const b1 = txt("div", "pw-tk-b"); b1.append(ul); route = txt("div", "pw-tk-b pw-route-w");
+      tk.append(a, perf(), b1, route); box.append(tk);
+    } else box.append(ul);
+    const go = txt("button", "pw-cta"); go.type = "button";
+    const thenRow = txt("p", "pw-then-row"), then = txt("span", "pw-then"), other = txt("button", "pw-plan linkbtn"); other.type = "button";
+    other.onclick = () => { plan = plan === "yearly" ? "monthly" : "yearly"; draw(); };
+    thenRow.append(then, txt("span", "pw-sep", " · "), other);
+    const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : onb ? "Continuer gratuitement" : "Plus tard"; no.onclick = later;
+    box.append(go, thenRow);
     const iap = iapOn(); let offers = null, offerErr = false;
-    box.append(txt("p", "pw-legal", iap ? (NATIVE.platform === "ios"
+    const legal = txt("p", "pw-legal", iap ? (NATIVE.platform === "ios"
       ? "Abonnement à renouvellement automatique, payé avec ton compte Apple à la confirmation. Il se renouvelle sauf si tu le résilies au moins 24 h avant la fin de la période, dans les réglages de ton compte Apple."
       : "Abonnement à renouvellement automatique, payé avec Google Play à la confirmation. Résiliable à tout moment dans Google Play, rubrique Paiements et abonnements.")
-      : upgrade ? "La différence est calculée au prorata et prélevée aujourd'hui. Tu peux revenir à Premium depuis ton profil." : "Renouvellement automatique, résiliable à tout moment depuis ton profil. Paiement sécurisé par Stripe."));
+      : upgrade ? "La différence est calculée au prorata et prélevée aujourd'hui. Tu peux revenir à Premium depuis ton profil." : "Renouvellement automatique, résiliable à tout moment depuis ton profil. Paiement sécurisé par Stripe.");
+    box.append(legal, no);
     if (iap) {
       // Exigé par Apple : restaurer ses achats, conditions d'utilisation et confidentialité, à portée de main.
       const links = txt("p", "pw-links"), site = "https://noelang.app/";
@@ -116,34 +134,34 @@
       const a1 = txt("a", null, "Conditions d'utilisation"); a1.href = NATIVE.platform === "ios" ? "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" : site + "aide.html"; a1.target = "_blank";
       const a2 = txt("a", null, "Confidentialité"); a2.href = site + "confidentialite.html"; a2.target = "_blank";
       links.append(restore, " · ", a1, " · ", a2); box.append(links);
-      NATIVE.iapOffers().then((o) => { offers = o; offerErr = !Object.keys(o).length; draw(); }).catch(() => { offerErr = true; draw(); });
+      NATIVE.iapOffers().then((x) => { offers = x; offerErr = !Object.keys(x).length; draw(); }).catch(() => { offerErr = true; draw(); });
     }
     // Prix affichés : ceux du store dans l'app (monnaie du téléphone), sinon ceux du serveur.
     const storeOf = (tr, id) => offers && offers[tr + "_" + id];
-    const shown = (tr, id) => { if (!iap) return money(priceOf(tr, id)); const o = storeOf(tr, id); return o ? o.price : "…"; };
-    const perMonth = (tr) => { if (!iap) return money(Math.floor(priceOf(tr, "yearly") / 12)); const o = storeOf(tr, "yearly"); if (!o || !o.amount) return "…"; try { return new Intl.NumberFormat(loc(), { style: "currency", currency: o.currency }).format(Math.floor(o.amount / 12 * 100) / 100); } catch (e) { return ""; } };
+    const shown = (tr, id) => { if (!iap) return money(priceOf(tr, id)); const x = storeOf(tr, id); return x ? x.price : "…"; };
+    const perMonth = (tr) => { if (!iap) return money(Math.floor(priceOf(tr, "yearly") / 12)); const x = storeOf(tr, "yearly"); if (!x || !x.amount) return "…"; try { return new Intl.NumberFormat(loc(), { style: "currency", currency: x.currency }).format(Math.floor(x.amount / 12 * 100) / 100); } catch (e) { return ""; } };
     const saving = (tr) => { if (!iap) return Math.round(100 * (1 - priceOf(tr, "yearly") / (priceOf(tr, "monthly") * 12))); const y = storeOf(tr, "yearly"), m = storeOf(tr, "monthly"); return y && m && m.amount ? Math.round(100 * (1 - y.amount / (m.amount * 12))) : 0; };
-    const trialDays = () => { if (!iap) return trial ? P.trial_days : 0; const o = storeOf(sel, plan); if (!o || !o.trial || upgrade || PLAN.trial_used) return 0; const t = o.trial; return /WEEK/i.test(t.unit) ? 7 * (t.n || 1) : /MONTH/i.test(t.unit) ? 30 * (t.n || 1) : t.n || 0; };
-    function planBtn(b, id) {
-      const off = id === "yearly" ? saving(sel) : 0;
-      b.replaceChildren();
-      const t = txt("span", "pw-plan-t"); t.append(txt("b", null, id === "yearly" ? "Annuel" : "Mensuel"), txt("span", null, (id === "yearly" ? "{0} par an" : "{0} par mois").replace("{0}", shown(sel, id)))); b.append(t);
-      if (id === "yearly") b.append(txt("small", "pw-plan-n", "soit {0} par mois".replace("{0}", perMonth(sel))));
-      if (off > 0) b.append(txt("span", "pw-plan-b", "−{0} %".replace("{0}", String(off))));
-    }
+    const trialOf = (tr, pl) => { if (upgrade || PLAN.trial_used) return 0; if (!iap) return trial ? P.trial_days : 0; const x = storeOf(tr, pl); if (!x || !x.trial) return 0; const t = x.trial; return /WEEK/i.test(t.unit) ? 7 * (t.n || 1) : /MONTH/i.test(t.unit) ? 30 * (t.n || 1) : t.n || 0; };
+    const FEAT = { premium: ["Toutes les leçons, sans attendre", "Le mode voiture et l'actu chaque jour"], expert: ["Voix naturelles des personnages pendant {1} min par jour", "Tout ce qu'offre Premium"] };
     function draw() {
-      tiers.querySelectorAll(".pw-tier").forEach((b) => { const on = b.dataset.tier === sel; b.classList.toggle("sel", on); b.setAttribute("aria-selected", String(on)); });
-      badge.textContent = TIER_NAME[sel];
-      ul.replaceChildren(); FEATURES[sel].forEach((f, k) => { const li = txt("li", sel === "expert" && k === 0 ? "pw-feat-h" : null); if (!(sel === "expert" && k === 0)) li.innerHTML = CHECK;
-        li.append(txt("span", null, f.replace("{0}", String(sel === "expert" ? tm.expert : tm.premium)).replace("{1}", String(sel === "expert" ? em.expert : em.premium)))); ul.append(li); });
-      planBtn(yB, "yearly"); planBtn(mB, "monthly");
-      plans.querySelectorAll(".pw-plan").forEach((b) => { const on = b.dataset.plan === plan; b.classList.toggle("sel", on); b.setAttribute("aria-checked", String(on)); });
-      const pr = shown(sel, plan), price = (plan === "yearly" ? "puis {0} par an" : "puis {0} par mois").replace("{0}", pr), td = trialDays();
+      const td = trialOf(sel, plan), pr = shown(sel, plan);
+      tierBtns.forEach((b) => { const tr = b.dataset.tier, on = tr === sel; b.classList.toggle("sel", on); if (b.tagName === "BUTTON") b.setAttribute("aria-checked", String(on));
+        b.querySelector(".pw-tier-p").replaceChildren(...(tr === "free" ? [money(0).replace(/[.,]00(?=\D|$)/, "")] : [plan === "yearly" ? perMonth(tr) : shown(tr, "monthly"), txt("small", null, " / mois")])); });
+      ul.replaceChildren(); FEAT[sel].forEach((f) => { const li = txt("li"); li.innerHTML = CHECK; li.append(txt("span", null, f.replace("{1}", String(em[sel])))); ul.append(li); });
+      if (onb) {
+        subEl.textContent = td ? "{0} jours offerts pour essayer. Annulable à tout moment.".replace("{0}", String(td)) : sel === "expert" ? "Pour parler une heure par jour. Annulable à tout moment." : "Annulable à tout moment.";
+        tkName.textContent = sel === "expert" ? "Billet Expert" : "Billet Premium"; tkPill.textContent = td ? "{0} jours offerts".replace("{0}", String(td)) : ""; tkPill.hidden = !td;
+        route.replaceChildren(); route.hidden = !td; tk.classList.toggle("no-route", !td);
+        if (td) { const r = txt("div", "pw-route"); [["Aujourd'hui", "Tout est ouvert"], ["Jour {0}".replace("{0}", String(Math.max(1, td - 2))), "Rappel"], ["Jour {0}".replace("{0}", String(td)), (plan === "yearly" ? "{0} / an" : "{0} / mois").replace("{0}", pr)]].forEach(([b, s]) => { const st = txt("div", "pw-stop"); st.append(txt("i"), txt("b", null, b), txt("span", null, s)); r.append(st); }); route.append(perf(), r); }
+      }
       if (iap) go.disabled = offerErr || !storeOf(sel, plan);
-      if (iap && offerErr) { then.textContent = "L'App Store ou Google Play ne répond pas pour l'instant. Réessaie dans un moment."; go.textContent = sel === "expert" ? "Choisir Expert" : "Choisir Premium"; return; }
-      if (upgrade) { then.textContent = (plan === "yearly" ? "{0} par an" : "{0} par mois").replace("{0}", pr); go.textContent = "Passer à Expert"; return; }
-      then.textContent = td ? "{0} jours gratuits".replace("{0}", String(td)) + " · " + price : (plan === "yearly" ? "{0} par an" : "{0} par mois").replace("{0}", pr);
-      go.textContent = td ? "Essayer gratuitement {0} jours".replace("{0}", String(td)) : (sel === "expert" ? "Choisir Expert" : "Choisir Premium");
+      other.textContent = plan === "yearly" ? "Mensuel : {0}".replace("{0}", shown(sel, "monthly")) : "Annuel : {0} (−{1} %)".replace("{0}", shown(sel, "yearly")).replace("{1}", String(saving(sel)));
+      other.dataset.plan = plan === "yearly" ? "monthly" : "yearly";
+      if (iap && offerErr) { then.textContent = "L'App Store ou Google Play ne répond pas pour l'instant. Réessaie dans un moment."; other.hidden = true; thenRow.classList.add("err"); go.textContent = sel === "expert" ? "Choisir Expert" : "Choisir Premium"; return; }
+      other.hidden = upgrade;
+      const per = (plan === "yearly" ? "{0} par an" : "{0} par mois").replace("{0}", pr);
+      then.textContent = td ? (plan === "yearly" ? "Puis {0} par an" : "Puis {0} par mois").replace("{0}", pr) : per;
+      go.textContent = upgrade ? "Passer à Expert" : td ? (onb ? "Commencer l'essai gratuit" : "Essayer {0} jours gratuitement".replace("{0}", String(td))) : sel === "expert" ? (t0 === "free" ? "Choisir Expert" : "Passer à Expert") : "Choisir Premium";
     }
     go.onclick = async () => {
       go.disabled = true; const was = go.textContent; go.textContent = upgrade ? "Un instant…" : "Ouverture du paiement…";
@@ -167,12 +185,12 @@
     };
     draw();
     // Application mobile sans paiement branché : pas de paiement par carte ici. Site sans paiement par carte : l'abonnement se prend dans l'app.
-    if (storeApp()) { go.hidden = true; const lg = box.querySelector(".pw-legal"); if (lg) lg.hidden = true; go.after(txt("p", "pw-native", "Bientôt : l'abonnement directement dans l'app.")); }
-    else if (!NAT() && PLAN.web_pay === false) { go.hidden = true; const lg = box.querySelector(".pw-legal"); if (lg) lg.hidden = true; go.after(txt("p", "pw-native", "L'abonnement se prend dans l'application NOE, sur iPhone ou Android.")); }
+    if (storeApp()) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "Bientôt : l'abonnement directement dans l'app.")); }
+    else if (!NAT() && PLAN.web_pay === false) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "L'abonnement se prend dans l'application NOE, sur iPhone ou Android.")); }
     document.body.append(o); document.body.classList.add("pw-open"); open = o; requestAnimationFrame(() => o.classList.add("in"));
     o.addEventListener("keydown", (e) => { if (e.key === "Escape") later(); });
     setTimeout(() => go.focus(), 50);
-    S.pw = Object.assign({}, S.pw || {}, { [reason]: day() }); save();
+    S.pw = Object.assign({}, S.pw || {}, { [onb ? "onb" : reason]: day() }); save();
     return true;
   }
   async function portal() {
@@ -193,9 +211,18 @@
   }
   function celebrate() {
     const o = txt("div", "pw pw-yay"); const box = txt("div", "pw-box"); o.append(box);
-    const yay = txt("div", "pw-confetti"); if (window.LINO) yay.append(LINO("joy", 96)); box.append(yay, txt("h2", "pw-h", tier() === "expert" ? "Bienvenue dans Expert !" : "Bienvenue dans Premium !"));
-    box.append(txt("p", "pw-sub", PLAN.status === "trialing" && PLAN.trial_end ? "Ton essai gratuit court jusqu'au {0}. On te prévient la veille de la fin.".replace("{0}", date(PLAN.trial_end)) : (tier() === "expert" ? "Tu peux parler jusqu'à {0} minutes par jour avec les personnages." : "Tout est débloqué : leçons, conversations, mode voiture et actualité.").replace("{0}", String(talkMin().expert))));
-    const go = txt("button", "pw-cta"); go.type = "button"; go.textContent = "C'est parti !"; go.onclick = () => { o.classList.remove("in"); setTimeout(() => o.remove(), 200); document.body.classList.remove("pw-open"); };
+    const tr = tier(), trialing = PLAN.status === "trialing" && PLAN.trial_end, tm = talkMin();
+    const yay = txt("div", "pw-confetti"); if (window.LINO) yay.append(LINO("joy", 108)); box.append(yay, txt("h2", "pw-h", tr === "expert" ? "Bienvenue en Expert !" : "Bienvenue en Premium !"));
+    box.append(txt("p", "pw-sub", trialing ? "Ton essai est ouvert jusqu'au {0}. On te prévient la veille, promis.".replace("{0}", date(PLAN.trial_end)) : "Tout est débloqué : leçons, conversations, mode voiture et actualité."));
+    // Le billet composté.
+    const tk = txt("div", "pw-tk"), a = txt("div", "pw-tk-a"), hd = txt("div", "pw-tk-hd"); hd.append(txt("span", "pw-lbl", tr === "expert" ? "Billet Expert" : "Billet Premium"));
+    const two = txt("div", "pw-tk-two"), c1 = txt("div", "pw-tk-col"), c2 = txt("div", "pw-tk-col");
+    c1.append(txt("span", "pw-lbl", "Passager"), tiles(firstName() || "NOE")); c2.append(txt("span", "pw-lbl", "Conversation"), tiles(String(tm[tr] || tm.premium) + " MIN")); two.append(c1, c2); a.append(hd, two);
+    const st = txt("div", "pw-stamp"); st.append(txt("b", null, "COMPOSTÉ")); if (trialing) st.append(txt("small", null, "ESSAI · {0}".replace("{0}", (() => { try { return new Date(PLAN.trial_end).toLocaleDateString(loc(), { day: "numeric", month: "short" }).toLocaleUpperCase(); } catch (e) { return ""; } })()))); a.append(st);
+    const b1 = txt("div", "pw-tk-b"), ul = txt("ul", "pw-feat");
+    (tr === "expert" ? ["{0} min de conversation par jour".replace("{0}", String(tm.expert)), "Voix naturelles des personnages"] : ["Toutes les leçons sont ouvertes", "{0} min de conversation par jour".replace("{0}", String(tm.premium))]).forEach((f) => { const li = txt("li"); li.innerHTML = CHECK; li.append(txt("span", null, f)); ul.append(li); });
+    b1.append(ul); tk.append(a, perf(), b1); box.append(tk);
+    const go = txt("button", "pw-cta"); go.type = "button"; go.textContent = "Continuer mon voyage"; go.onclick = () => { o.classList.remove("in"); setTimeout(() => o.remove(), 200); document.body.classList.remove("pw-open"); };
     box.append(go); document.body.append(o); document.body.classList.add("pw-open"); requestAnimationFrame(() => o.classList.add("in"));
     try { if (window.NATIVE && NATIVE.haptic) NATIVE.haptic("success"); else if (navigator.vibrate) navigator.vibrate([20, 40, 20]); } catch (e) { /* rien */ }
   }
@@ -231,7 +258,7 @@
     if (DM && DM.hands) dmHands(false);
     const t = tier();
     if (t === "expert") { speakNote("Tu as parlé {0} minutes aujourd'hui, bravo ! La conversation reprend demain.".replace("{0}", String(talkMin().expert))); return; }
-    if (!paywall("talk")) speakNote("Tes minutes de conversation du jour sont écoulées. Elles reviennent demain.");
+    if (!paywall("talk", { who: DM && DM.p && DM.p.name && DM.p.name.length < 24 ? DM.p.name : "" })) speakNote("Tes minutes de conversation du jour sont écoulées. Elles reviennent demain.");
   }
   const send0 = dmSend;
   dmSend = function (text, voice) {
@@ -422,38 +449,53 @@
     c.append(window.PICTO ? PICTO("mic", "talk-up-ic") : txt("span", "talk-up-ic"), tt, bar, btn("Parler plus longtemps", "dark", () => paywall("more")));
     return c;
   }
-  // Carte du profil : l'abonnement.
+  // Carte du profil : l'abonnement, en billet (formule, phrase claire, minutes du jour, boutons).
   function planCard() {
     if (!billing()) return null;
-    const c = txt("section", "card goal-c pw-card" + (premium() ? " on" : ""));
-    const s0 = PLAN, t = txt("div", "pw-card-t"); c.append(t);
-    const tm = talkMin(), tr = tier(), name = TIER_NAME[tr] || "Premium";
-    if (s0.owner) { t.append(txt("b", null, "Expert"), txt("small", "muted", "Créateur de l'app : tout est inclus.")); return c; }
-    if (s0.founder) { t.append(txt("b", null, name + " · membre fondateur"), txt("small", "muted", "Tout est offert, pour te remercier d'être là depuis le début.")); return c; }
+    const c = txt("section", "card pw-card" + (premium() ? " on" : ""));
+    const s0 = PLAN, tm = talkMin(), tr = tier(), name = TIER_NAME[tr] || "Premium";
+    const a0 = txt("div", "pw-tk-a"), hd = txt("div", "pw-tk-hd"), t = txt("div", "pw-card-t"); a0.append(hd, t); c.append(a0);
+    const head = (label, pill) => { hd.append(txt("span", "pw-lbl", label)); if (pill) hd.append(txt("span", "pw-pill", pill)); };
+    const usage = (max) => { if (!limited()) return; const used = Math.min(max, max - minsLeft()), m = txt("div", "pw-use"), bar = txt("div", "pw-use-bar"), f = txt("i"); f.style.width = Math.round(100 * used / Math.max(1, max)) + "%"; bar.append(f); m.append(bar, txt("small", null, "Aujourd'hui : {0} min sur {1}".replace("{0}", String(used)).replace("{1}", String(max)))); a0.append(m); };
+    const acts = (a) => { if (a.childNodes.length) c.append(txt("div", "pw-perf"), a); };
+    if (s0.owner) { head("Billet Expert", "Créateur"); t.append(txt("p", null, "Créateur de l'app : tout est inclus.")); return c; }
+    if (s0.founder) { head("Billet " + name, "Fondateur"); t.append(txt("p", null, "Tout est offert, pour te remercier d'être là depuis le début.")); return c; }
     if (premium()) {
-      t.append(txt("b", null, s0.status === "trialing" ? name + " · essai gratuit" : s0.status === "past_due" ? name + " · paiement à mettre à jour" : name + (s0.plan === "monthly" ? " · mensuel" : " · annuel")));
-      t.append(txt("small", "muted", "{0} minutes de conversation par jour.".replace("{0}", String(tr === "expert" ? tm.expert : tm.premium)) + " " + (s0.status === "trialing" && s0.trial_end ? (s0.cancel_at_period_end ? "Jusqu'au {0}, sans renouvellement." : "Jusqu'au {0}, puis abonnement automatique.").replace("{0}", date(s0.trial_end))
-        : s0.period_end ? (s0.cancel_at_period_end ? "Se termine le {0}." : "Renouvelé le {0}.").replace("{0}", date(s0.period_end)) : "")));
+      head("Billet " + name, s0.status === "trialing" ? "Essai" : s0.status === "past_due" ? "Paiement à mettre à jour" : s0.plan === "monthly" ? "Mensuel" : "Annuel");
+      const when = s0.status === "trialing" && s0.trial_end ? (s0.cancel_at_period_end ? "Gratuit jusqu'au {0}, sans renouvellement." : "Gratuit jusqu'au {0}, puis abonnement automatique.").replace("{0}", date(s0.trial_end))
+        : s0.period_end ? (s0.cancel_at_period_end ? "Se termine le {0}." : "Renouvelé le {0}.").replace("{0}", date(s0.period_end)) : "";
+      const pp = txt("p"); pp.append(txt("span", null, "{0} minutes de conversation par jour.".replace("{0}", String(tr === "expert" ? tm.expert : tm.premium)))); if (when) pp.append(" ", txt("span", null, when)); t.append(pp);
+      usage(tr === "expert" ? tm.expert : tm.premium);
       const a = txt("div", "acts"), st = s0.store && s0.store !== "stripe" ? s0.store : null;
       // Abonnement pris dans un store : il se gère là-bas (depuis l'app sur le même téléphone, sinon dans les réglages du store).
-      if (st && !(iapOn() && st === NATIVE.store)) c.append(txt("small", "muted pw-store", "Abonnement pris dans {0} : il se gère dans les réglages de {0}.".split("{0}").join(STORE_NAME[st] || st)));
-      if (tr === "premium" && canChange()) a.append(btn("Passer à Expert · {0} min par jour".replace("{0}", String(tm.expert)), "dark", () => paywall("expert")));
+      if (st && !(iapOn() && st === NATIVE.store)) t.append(txt("small", "pw-store", "Abonnement pris dans {0} : il se gère dans les réglages de {0}.".split("{0}").join(STORE_NAME[st] || st)));
+      if (tr === "premium" && canChange()) a.append(btn("Passer à Expert", "dark", () => paywall("expert")));
       if (st && iapOn() && st === NATIVE.store) a.append(btn("Gérer mon abonnement", "soft", () => NATIVE.iapManage()));
       if (tr === "expert" && s0.manage && !NAT()) a.append(btn("Revenir à Premium", "", async (ev) => { const b = ev.currentTarget; b.disabled = true; try { PLAN = await (await W.call("billing", { action: "change", tier: "premium" })).json(); ls.set("ipp-plan", PLAN); speakNote("C'est fait : tu repasses en Premium ({0} minutes par jour).".replace("{0}", String(tm.premium))); if (window.UI) UI.go("profile"); } catch (e) { b.disabled = false; speakNote("Le changement n'a pas pu se faire. Réessaie dans un moment."); } }));
       if (s0.manage && !NAT()) a.append(btn("Gérer mon abonnement", "soft", portal));
-      if (a.childNodes.length) c.append(a);
+      acts(a);
       return c;
     }
-    t.append(txt("b", null, "Formule gratuite"), txt("small", "muted", "Une nouvelle leçon et {0} minutes de conversation par jour. Premium : toutes les leçons et {1} minutes par jour. Expert : {2} minutes par jour.".replace("{0}", String(tm.free)).replace("{1}", String(tm.premium)).replace("{2}", String(tm.expert))));
-    const a = txt("div", "acts"); a.append(btn(s0.trial_used ? "Voir les formules" : "Essayer gratuitement", "dark", () => paywall("profile")));
+    head("Formule gratuite", "");
+    t.append(txt("p", null, "Une nouvelle leçon et {0} minutes de conversation par jour.".replace("{0}", String(tm.free))));
+    usage(tm.free);
+    const a = txt("div", "acts"); a.append(btn(s0.trial_used ? "Voir les formules" : "Essayer Premium gratuitement", "dark", () => paywall("profile")));
     if (s0.manage && !NAT()) a.append(btn("Mes factures", "", portal));
     if (iapOn()) a.append(btn("Restaurer mes achats", "", async (ev) => { const b = ev.currentTarget; b.disabled = true; try { await NATIVE.iapRestore(); PLAN = await (await W.call("billing", { action: "store_sync" })).json(); ls.set("ipp-plan", PLAN); if (premium()) { celebrate(); if (window.UI) UI.go("profile"); } else speakNote("Aucun abonnement à restaurer sur ce compte."); } catch (e) { speakNote("La restauration n'a pas pu se faire. Réessaie dans un moment."); } b.disabled = false; }));
-    c.append(a);
+    acts(a);
     return c;
   }
 
+  // Fin de l'inscription : « Choisis ton billet », une seule fois, pour un compte tout juste créé en formule gratuite.
+  function onbOffer() {
+    const at = window.IPP_NEW || 0;
+    if (!at || Date.now() - at > 30 * 60 * 1000 || (S.pw && S.pw.onb) || !billing() || tier() !== "free" || PLAN.founder || PLAN.trial_used) return false;
+    // Dans l'app, on attend que l'App Store ou Google Play soit prêt (prix du store), quelques secondes au plus.
+    if (NAT() && NATIVE.iapSetup && !iapOn()) { let n = 0; const t = setInterval(() => { if (iapOn() || ++n > 16) { clearInterval(t); paywall("onb", { onb: true }); } }, 250); return true; }
+    return paywall("onb", { onb: true });
+  }
   window.PREM = {
-    get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview,
+    get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview, onbOffer, celebrate,
     talkBanner(root) { const c = talkCard(false); if (c) root.append(c); },
     homeCards(root) { streakOffer(); },
     // Le rappel n'est plus sur l'accueil : il se propose à la fin d'une leçon, au plus une fois par semaine (et se règle dans le profil).
@@ -477,6 +519,7 @@
     try {
       await refresh();
       await landing();
+      onbOffer();
       const q = new URLSearchParams(location.search), g = q.get("go");
       if (g) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* rien */ } follow(g); }
       report(true);

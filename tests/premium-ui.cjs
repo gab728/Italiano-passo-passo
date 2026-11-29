@@ -36,7 +36,7 @@ const MOCKS = `
   await fetch(O + "/__billing?on=1");
   const newPage = async () => { const cx = await br.newContext({ locale: "fr-FR", viewport: { width: 390, height: 844 } }); await cx.addInitScript(MOCKS); const p = await cx.newPage();
     p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); }); return p; };
-  async function signup(p, name) {
+  async function signup(p, name, keep) {
     await p.goto(O + "/"); await p.waitForSelector(".g-hello");
     await p.click(".g-cta"); await p.waitForSelector(".g-langs"); await p.click(".g-cta"); await p.waitForSelector(".g-langs");
     await p.click(".g-choice:has-text('Italien')"); await p.click(".g-cta");
@@ -45,15 +45,30 @@ const MOCKS = `
     await p.fill("#g-email", name.toLowerCase() + Date.now() + "@example.com"); await p.fill("#g-pass", "ciao2026!"); await p.click(".g-cta");
     await p.waitForSelector(".feed-hd", { timeout: 15000 });
     await p.waitForFunction(() => window.PREM && PREM.plan && PREM.plan.billing === true, null, { timeout: 8000 });
+    // Compte tout juste créé : l'écran « Choisis ton billet » s'affiche une fois.
+    await p.waitForSelector(".pw-onb.in", { timeout: 6000 });
+    if (keep) return;
+    await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300);
   }
 
   console.log("1. Un nouvel élève en formule gratuite");
   const p = await newPage();
-  await signup(p, "Marta");
+  await signup(p, "Marta", true);
+  const ob = await p.evaluate(() => ({ h: document.querySelector(".pw-onb .pw-h").textContent, tiers: [...document.querySelectorAll(".pw-onb .pw-tier")].map((b) => b.textContent), tk: document.querySelector(".pw-onb .pw-tk").textContent,
+    cta: document.querySelector(".pw-onb .pw-cta").textContent, then: document.querySelector(".pw-onb .pw-then-row").textContent, later: document.querySelector(".pw-onb .pw-later").textContent }));
+  ok(/Choisis ton billet, Marta/.test(ob.h), "fin de l'inscription : « Choisis ton billet, Marta »");
+  ok(ob.tiers.length === 2 && /Premium/.test(ob.tiers[0]) && /7,49\s€/.test(ob.tiers[0]) && /20 min de conversation/.test(ob.tiers[0]) && /Expert/.test(ob.tiers[1]) && /12,49\s€/.test(ob.tiers[1]) && /60 min de conversation/.test(ob.tiers[1]), "deux billets : Premium (7,49 € / mois, 20 min de conversation) et Expert (12,49 €, 60 min)");
+  ok(/MARTA/.test(ob.tk.replace(/\s/g, "")) && /Jour 7/.test(ob.tk) && /89,99\s€ \/ an/.test(ob.tk), "le billet : passagère, trajet de l'essai jusqu'au jour 7 (89,99 € / an)");
+  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an/.test(ob.then) && /Mensuel : 9,99\s€/.test(ob.then) && /Continuer gratuitement/.test(ob.later), "bouton de l'essai, prix ensuite, lien Mensuel, « Continuer gratuitement »");
+  await p.click(".pw-onb .pw-tier[data-tier=expert]");
+  ok(/Billet Expert/.test(await p.textContent(".pw-onb .pw-tk")) && /149,99\s€ par an/.test(await p.textContent(".pw-onb .pw-then-row")) && /Tout ce qu'offre Premium/.test(await p.textContent(".pw-onb .pw-tk")), "billet Expert choisi : 149,99 € par an, tout Premium en plus");
+  await p.screenshot({ path: "tests/shot-onb-offer.png" });
+  await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300);
+  ok(!(await p.$(".pw")) && await p.evaluate(() => S.pw && S.pw.onb), "« Continuer gratuitement » : on arrive dans l'app, et l'écran ne revient plus");
   ok(await p.evaluate(() => PREM.billing() && !PREM.premium()), "payant ouvert, formule gratuite");
   await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pw-card");
   const pc = await p.textContent(".pw-card");
-  ok(/Formule gratuite/.test(pc) && /Essayer gratuitement/.test(pc) && /Expert : 60 minutes/.test(pc), "profil : « Formule gratuite », Premium 20 min, Expert 60 min, bouton « Essayer gratuitement »");
+  ok(/Formule gratuite/.test(pc) && /3 minutes de conversation/.test(pc) && /Essayer Premium gratuitement/.test(pc), "profil : « Formule gratuite », 3 minutes, bouton « Essayer Premium gratuitement »");
   await p.evaluate(() => UI.go("settings")); await p.waitForSelector(".rm-set");
   ok(/Rappels/.test(await p.textContent(".rm-set")), "réglages : rappels");
 
@@ -67,26 +82,26 @@ const MOCKS = `
   ok(!(await p.$(".pw")), "la même leçon se rouvre sans limite");
   await p.evaluate((mi) => { home(); go(mi); }, ids.later[1]);
   await p.waitForSelector(".pw.in");
-  const pw = await p.evaluate(() => ({ tiers: [...document.querySelectorAll(".pw-tier")].map((b) => b.textContent), h: document.querySelector(".pw-h").textContent, plans: [...document.querySelectorAll(".pw-plan")].map((b) => b.textContent), sel: document.querySelector(".pw-plan.sel").dataset.plan, then: document.querySelector(".pw-then").textContent, cta: document.querySelector(".pw-cta").textContent, lesson: !!document.querySelector(".lesson") }));
+  const pw = await p.evaluate(() => ({ tiers: [...document.querySelectorAll(".pw-tier")].map((b) => b.textContent), h: document.querySelector(".pw-h").textContent, then: document.querySelector(".pw-then-row").textContent, cta: document.querySelector(".pw-cta").textContent, sel: (document.querySelector(".pw-tier.sel") || {}).dataset }));
   ok(/leçon gratuite du jour/.test(pw.h), "deuxième nouvelle leçon : l'offre s'affiche (« " + pw.h + " »)");
-  ok(/Premium/.test(pw.tiers[0]) && /20 min/.test(pw.tiers[0]) && /Expert/.test(pw.tiers[1]) && /60 min/.test(pw.tiers[1]), "deux formules proposées : Premium (20 min par jour) et Expert (60 min)");
-  ok(/89,99\s€ par an/.test(pw.plans[0]) && /7,49\s€ par mois/.test(pw.plans[0]) && /9,99\s€ par mois/.test(pw.plans[1]) && pw.sel === "yearly", "Premium annuel à 89,99 € (7,49 € par mois), mensuel à 9,99 €");
+  ok(pw.tiers.length === 3 && /Gratuit/.test(pw.tiers[0]) && /actuel/.test(pw.tiers[0]) && /3 min/.test(pw.tiers[0]) && /Premium/.test(pw.tiers[1]) && /7,49\s€/.test(pw.tiers[1]) && /20 min/.test(pw.tiers[1]) && /Expert/.test(pw.tiers[2]) && /12,49\s€/.test(pw.tiers[2]) && /60 min/.test(pw.tiers[2]) && pw.sel.tier === "premium", "trois cases : Gratuit (actuel, 3 min), Premium (7,49 € / mois, 20 min), Expert (12,49 €, 60 min)");
+  ok(/Puis 89,99\s€ par an/.test(pw.then) && /Mensuel : 9,99\s€/.test(pw.then), "Premium annuel à 89,99 €, lien vers le mensuel à 9,99 €");
   await p.click(".pw-tier[data-tier=expert]");
-  const ex = await p.evaluate(() => ({ plans: [...document.querySelectorAll(".pw-plan")].map((b) => b.textContent), feat: document.querySelector(".pw-feat").textContent }));
-  ok(/149,99\s€ par an/.test(ex.plans[0]) && /19,99\s€ par mois/.test(ex.plans[1]) && /60 minutes de conversation par jour/.test(ex.feat) && /30 min par jour/.test(ex.feat), "Expert : 149,99 €/an ou 19,99 €/mois, 60 minutes par jour dont 30 en voix naturelles");
+  const ex = await p.evaluate(() => ({ then: document.querySelector(".pw-then-row").textContent, feat: document.querySelector(".pw-feat").textContent }));
+  ok(/149,99\s€ par an/.test(ex.then) && /Mensuel : 19,99\s€/.test(ex.then) && /30 min par jour/.test(ex.feat), "Expert : 149,99 €/an ou 19,99 €/mois, voix naturelles 30 min par jour");
   await p.click(".pw-tier[data-tier=premium]");
-  ok(/7 jours gratuits/.test(pw.then) && /Essayer gratuitement 7 jours/.test(pw.cta), "essai de 7 jours annoncé : " + pw.then);
+  ok(/Essayer 7 jours gratuitement/.test(pw.cta), "essai de 7 jours annoncé : " + pw.cta);
   await p.waitForTimeout(450); await p.screenshot({ path: "tests/shot-paywall.png" });
   await p.click(".pw-later"); await p.waitForTimeout(300);
-  ok(!(await p.$(".pw")), "« Continuer gratuitement » ferme l'offre");
+  ok(!(await p.$(".pw")), "« Plus tard » ferme l'offre");
 
   console.log("3. Paiement (Stripe simulé) et retour dans l'app");
   await p.evaluate(() => PREM.paywall("profile")); await p.waitForSelector(".pw.in");
   await p.click(".pw-plan[data-plan=monthly]");
-  ok(/9,99\s€ par mois/.test(await p.textContent(".pw-then")), "choix du mensuel");
+  ok(/9,99\s€ par mois/.test(await p.textContent(".pw-then")) && /Annuel : 89,99\s€/.test(await p.textContent(".pw-plan")), "choix du mensuel (lien pour revenir à l'annuel)");
   await Promise.all([p.waitForURL(/billing=ok/, { timeout: 15000 }), p.click(".pw-cta")]);
   await p.waitForSelector(".pw-yay.in", { timeout: 15000 });
-  ok(/Bienvenue dans Premium/.test(await p.textContent(".pw-yay")) && /essai gratuit court jusqu/.test(await p.textContent(".pw-yay")), "retour du paiement : « Bienvenue dans Premium ! », date de fin d'essai");
+  ok(/Bienvenue en Premium/.test(await p.textContent(".pw-yay")) && /essai est ouvert jusqu/.test(await p.textContent(".pw-yay")) && /COMPOSTÉ/.test(await p.textContent(".pw-yay")), "retour du paiement : « Bienvenue en Premium ! », billet composté, date de fin d'essai");
   await p.waitForTimeout(400);
   ok(!/billing=/.test(p.url()), "adresse nettoyée après le retour");
   const sess = (await get("/__stripeState")).sessions.pop();
@@ -96,11 +111,11 @@ const MOCKS = `
   await p.evaluate((mi) => { home(); go(mi); }, ids.later[1]);
   ok(await p.isVisible(".lesson") && !(await p.$(".pw")), "les leçons sont débloquées");
   await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pw-card.on");
-  ok(/Premium · essai gratuit/.test(await p.textContent(".pw-card")) && /20 minutes de conversation par jour/.test(await p.textContent(".pw-card")) && /Passer à Expert/.test(await p.textContent(".pw-card")), "profil : « Premium · essai gratuit », 20 minutes par jour, « Passer à Expert »");
+  ok(/Billet Premium/.test(await p.textContent(".pw-card")) && /Essai/.test(await p.textContent(".pw-card")) && /20 minutes de conversation par jour/.test(await p.textContent(".pw-card")) && /Gratuit jusqu/.test(await p.textContent(".pw-card")) && /Passer à Expert/.test(await p.textContent(".pw-card")), "profil : billet Premium (essai), 20 minutes par jour, « Passer à Expert »");
   await p.click(".pw-card .pill-btn.dark"); await p.waitForSelector(".pw.in");
   ok(/Passe à Expert/.test(await p.textContent(".pw-h")) && /Passer à Expert/.test(await p.textContent(".pw-cta")) && /prorata/.test(await p.textContent(".pw-legal")), "abonné Premium : offre Expert, au prorata, sans repasser par le paiement");
   await p.click(".pw-cta"); await p.waitForSelector(".pw-yay.in");
-  ok(/Bienvenue dans Expert/.test(await p.textContent(".pw-yay")) && await p.evaluate(() => PREM.plan.tier === "expert"), "passage à Expert : « Bienvenue dans Expert ! »");
+  ok(/Bienvenue en Expert/.test(await p.textContent(".pw-yay")) && await p.evaluate(() => PREM.plan.tier === "expert"), "passage à Expert : « Bienvenue en Expert ! »");
   await p.click(".pw-yay .pw-cta"); await p.waitForTimeout(300);
   await p.screenshot({ path: "tests/shot-premium-profile.png" });
 
@@ -123,9 +138,9 @@ const MOCKS = `
   await fetch(O + "/__setTalk", { method: "POST", body: JSON.stringify({ user_id: qid, chars: 1600 }) });
   await q.evaluate(async () => { await PREM.refresh(); await dmSend("Andiamo al cinema?", false); });
   await q.waitForSelector(".pw.in");
-  const ph = await q.textContent(".pw-h"), ps2 = await q.textContent(".pw-sub"), feat = await q.textContent(".pw-feat");
-  ok(/3 minutes de conversation du jour sont écoulées/.test(ph) && /parler plus longtemps avec Giulia/.test(ps2), "minutes écoulées : « " + ph + " »");
-  ok(/20 minutes de conversation par jour/.test(feat), "l'offre détaille « 20 minutes de conversation par jour »");
+  const ph = await q.textContent(".pw-h"), ps2 = await q.textContent(".pw-sub"), tiers = await q.textContent(".pw-tiers");
+  ok(/Continue la conversation avec Giulia/.test(ph) && /3 minutes de conversation du jour sont écoulées/.test(ps2), "minutes écoulées : « " + ph + " »");
+  ok(/20 min \/ jour/.test(tiers) && /60 min \/ jour/.test(tiers), "les cases montrent les minutes de conversation par jour");
   await q.click(".pw-later"); await q.waitForTimeout(300);
   ok(await q.evaluate(() => DM && DM.turns.filter((t) => t.role === "user" && /cinema/.test(t.content)).length === 0), "la réplique n'est pas envoyée au-delà des minutes gratuites");
   await q.evaluate(() => dmLeave()); await q.waitForTimeout(1300);

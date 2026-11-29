@@ -1288,6 +1288,7 @@ const ln = legLine(ux, x.n); u.append(ln);
   (function applyOnboarding() {
     let ob = null; try { ob = JSON.parse(localStorage.getItem("ipp-onboarding") || "null"); localStorage.removeItem("ipp-onboarding"); } catch (e) { return; }
     if (!ob || typeof ob !== "object" || !(Date.now() - (ob.at || 0) < 864e5)) return;
+    window.IPP_NEW = ob.at; // compte tout juste créé : l'offre « Choisis ton billet » s'affiche une fois (js/premium.js)
     if (window.I18N && I18N.LANGS.includes(ob.ui)) S.ui = ob.ui;
     if (!S.ob) {
       S.ob = { why: Array.isArray(ob.why) ? ob.why.filter((x) => typeof x === "string").slice(0, 5) : [], lv: [0, 0.5, 1, 2].includes(ob.lv) ? ob.lv : 0, goal: [8, 12, 20, 30].includes(ob.goal) ? ob.goal : 20 };

@@ -70,6 +70,8 @@ const CAP = (platform) => `
     await p.fill("#g-email", name.toLowerCase() + Date.now() + "@example.com"); await p.fill("#g-pass", "ciao2026!"); await p.click(".g-cta");
     await p.waitForSelector(".feed-hd", { timeout: 15000 });
     await p.waitForFunction(() => window.FX && window.PREM && !document.getElementById("boot"), null, { timeout: 8000 });
+    // Compte tout juste créé, payant ouvert : l'écran « Choisis ton billet » s'affiche une fois ; on continue gratuitement.
+    if (await p.evaluate(() => PREM.billing())) { await p.waitForSelector(".pw-onb.in", { timeout: 7000 }).catch(() => {}); if (await p.$(".pw-onb")) { await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300); } }
   }
 
   await fetch(O + "/__billing?on=1");
@@ -149,7 +151,7 @@ const CAP = (platform) => `
   await a.evaluate(() => PREM.paywall("more"));
   await a.waitForFunction(() => /€89\.99/.test((document.querySelector(".pw") || {}).textContent || ""), null, { timeout: 3000 }).catch(() => {});
   const pwt = await a.textContent(".pw").catch(() => "");
-  ok(/€89\.99/.test(pwt) && /€9\.99/.test(pwt) && /7 jours gratuits/.test(pwt), "offre : prix du store (€89.99 par an, €9.99 par mois) et essai de 7 jours");
+  ok(/Puis €89\.99 par an/.test(pwt) && /Mensuel : €9\.99/.test(pwt) && /Essayer 7 jours gratuitement/.test(pwt), "offre : prix du store (€89.99 par an, mensuel €9.99) et essai de 7 jours");
   ok(/Google Play/.test(await a.textContent(".pw-legal")) && /Restaurer mes achats/.test(await a.textContent(".pw-links")) && !(await a.$(".pw-native")), "renouvellement expliqué, « Restaurer mes achats », conditions et confidentialité");
   await a.evaluate(() => { __cap.cancelNext = true; });
   await a.click(".pw-cta"); await a.waitForTimeout(500);
