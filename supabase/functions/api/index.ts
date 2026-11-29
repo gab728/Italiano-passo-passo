@@ -894,6 +894,7 @@ async function news(req: Request): Promise<Response> {
 //   (10000 ≈ 20 min), EXPERT_TALK_CHARS (30000 ≈ 60 min), dont en voix ElevenLabs PREMIUM_EL_CHARS (5000) et EXPERT_EL_CHARS (15000),
 //   puis voix OpenAI ; TALK_CHARS_PER_MIN (500) pour afficher des minutes.
 //   FREE_DAILY_CALLS (40), FREE_TTS_DAILY_CHARS (6000), FREE_STT_DAILY_SECONDS (300).
+// FREE_PLAN (off) : sans formule gratuite, un compte sans abonnement ne voit que l'offre (essai gratuit puis abonnement) ; « on » rouvre la formule gratuite.
 // Le payant s'ouvre dès qu'un moyen de paiement est branché : Stripe (web) ou RevenueCat (App Store et Google Play).
 const stripeOn = () => !!env("STRIPE_SECRET_KEY");
 const storeOn = () => !!env("REVENUECAT_SECRET_KEY");
@@ -1056,7 +1057,7 @@ function statusOut(p: Plan, used = 0) {
   const s = p.sub, tl = talkLimits(p), per = int("TALK_CHARS_PER_MIN", 500);
   return { billing: p.billing, premium: p.premium, owner: p.owner, tier: p.tier, founder: !!s && s.status === "comp", plan: s ? s.plan : "free", status: s ? s.status : "none",
     trial_end: s && s.trial_end || null, period_end: s && s.period_end || null, cancel_at_period_end: !!(s && s.cancel_at_period_end), trial_used: !!(s && s.trial_used),
-    manage: !!(s && s.customer) && !fromStore(s) && stripeOn(), store: s ? (fromStore(s) ? s.store : "stripe") : null, web_pay: stripeOn(),
+    manage: !!(s && s.customer) && !fromStore(s) && stripeOn(), store: s ? (fromStore(s) ? s.store : "stripe") : null, web_pay: stripeOn(), free_plan: /^(on|true|1|oui|yes)$/i.test(env("FREE_PLAN", "off")),
     product: s && s.subscription && s.subscription.startsWith("rc:") ? s.subscription.slice(3) : null,
     // Abonnements dans l'app : clés publiques RevenueCat (sans elles, l'app n'affiche pas de paiement).
     iap: { ios: env("REVENUECAT_IOS_KEY") || null, android: env("REVENUECAT_ANDROID_KEY") || null }, prices: prices(),

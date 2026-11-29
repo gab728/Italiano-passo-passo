@@ -235,6 +235,7 @@ createServer(async (req, res) => {
     if (p === "/__rc") { const on = url.searchParams.get("on") === "1"; Object.assign(ENV, on ? { REVENUECAT_SECRET_KEY: "sk_rc_mock", REVENUECAT_WEBHOOK_AUTH: "Bearer rc-hook-secret", REVENUECAT_IOS_KEY: "appl_mock", REVENUECAT_ANDROID_KEY: "goog_mock" } : { REVENUECAT_SECRET_KEY: "", REVENUECAT_WEBHOOK_AUTH: "", REVENUECAT_IOS_KEY: "", REVENUECAT_ANDROID_KEY: "" }); return send(res, 200, { on }); }
     if (p === "/__setRC") { const b = JSON.parse((await readBody(req)).toString()); state.rc.subs.set(b.uid, b.subscriber); return send(res, 200, {}); }
     if (p === "/__rcCalls") return send(res, 200, state.rc.calls);
+    if (p === "/__freeplan") { ENV.FREE_PLAN = url.searchParams.get("on") === "1" ? "on" : ""; return send(res, 200, { on: ENV.FREE_PLAN }); }
     if (p === "/__billing") { const on = url.searchParams.get("on") === "1"; ENV.STRIPE_SECRET_KEY = on ? "sk_test_mock" : ""; ENV.STRIPE_WEBHOOK_SECRET = on ? "whsec_test" : ""; return send(res, 200, { on }); }
     if (p === "/__tables") return send(res, 200, Object.fromEntries(Object.entries(state.tables).map(([k, m]) => [k, [...m.values()]])));
     if (p === "/__pushes") return send(res, 200, state.pushes);

@@ -45,26 +45,36 @@ const MOCKS = `
     await p.fill("#g-email", name.toLowerCase() + Date.now() + "@example.com"); await p.fill("#g-pass", "ciao2026!"); await p.click(".g-cta");
     await p.waitForSelector(".feed-hd", { timeout: 15000 });
     await p.waitForFunction(() => window.PREM && PREM.plan && PREM.plan.billing === true, null, { timeout: 8000 });
-    // Compte tout juste créé : l'écran « Choisis ton billet » s'affiche une fois.
-    await p.waitForSelector(".pw-onb.in", { timeout: 6000 });
-    if (keep) return;
-    await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300);
+    // Sans formule gratuite : l'écran « Choisis ton billet », sans sortie.
+    if (keep) await p.waitForSelector(".pw-onb.in", { timeout: 6000 });
   }
 
-  console.log("1. Un nouvel élève en formule gratuite");
+  console.log("1. Sans formule gratuite : un nouvel élève ne voit que l'offre");
   const p = await newPage();
   await signup(p, "Marta", true);
   const ob = await p.evaluate(() => ({ h: document.querySelector(".pw-onb .pw-h").textContent, tiers: [...document.querySelectorAll(".pw-onb .pw-tier")].map((b) => b.textContent), tk: document.querySelector(".pw-onb .pw-tk").textContent,
-    cta: document.querySelector(".pw-onb .pw-cta").textContent, then: document.querySelector(".pw-onb .pw-then-row").textContent, later: document.querySelector(".pw-onb .pw-later").textContent }));
-  ok(/Choisis ton billet, Marta/.test(ob.h), "fin de l'inscription : « Choisis ton billet, Marta »");
+    cta: document.querySelector(".pw-onb .pw-cta").textContent, then: document.querySelector(".pw-onb .pw-then-row").textContent, later: !!document.querySelector(".pw-onb .pw-later:not([hidden])"), x: !!document.querySelector(".pw-onb .pw-x"), acc: (document.querySelector(".pw-onb .pw-acc") || {}).textContent || "" }));
+  ok(/Choisis ton billet, Marta/.test(ob.h), "après l'inscription : « Choisis ton billet, Marta »");
   ok(ob.tiers.length === 2 && /Premium/.test(ob.tiers[0]) && /7,49\s€/.test(ob.tiers[0]) && /20 min de conversation/.test(ob.tiers[0]) && /Expert/.test(ob.tiers[1]) && /12,49\s€/.test(ob.tiers[1]) && /60 min de conversation/.test(ob.tiers[1]), "deux billets : Premium (7,49 € / mois, 20 min de conversation) et Expert (12,49 €, 60 min)");
   ok(/MARTA/.test(ob.tk.replace(/\s/g, "")) && /Jour 7/.test(ob.tk) && /89,99\s€ \/ an/.test(ob.tk), "le billet : passagère, trajet de l'essai jusqu'au jour 7 (89,99 € / an)");
-  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an/.test(ob.then) && /Mensuel : 9,99\s€/.test(ob.then) && /garder la formule gratuite/.test(ob.later), "bouton de l'essai, prix ensuite, lien Mensuel, « Non merci, garder la formule gratuite »");
+  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an/.test(ob.then) && /Mensuel : 9,99\s€/.test(ob.then), "bouton de l'essai, prix ensuite, lien Mensuel");
+  ok(!ob.later && !ob.x && /Changer de compte/.test(ob.acc) && /Mon compte/.test(ob.acc), "pas de formule gratuite ni de croix : seulement « Changer de compte » et « Mon compte »");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  ok(!!(await p.$(".pw-onb.in")), "Échap ne ferme pas l'offre");
   await p.click(".pw-onb .pw-tier[data-tier=expert]");
   ok(/Billet Expert/.test(await p.textContent(".pw-onb .pw-tk")) && /149,99\s€ par an/.test(await p.textContent(".pw-onb .pw-then-row")) && /Tout ce qu'offre Premium/.test(await p.textContent(".pw-onb .pw-tk")), "billet Expert choisi : 149,99 € par an, tout Premium en plus");
   await p.screenshot({ path: "tests/shot-onb-offer.png" });
-  await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300);
-  ok(!(await p.$(".pw")) && await p.evaluate(() => S.pw && S.pw.onb), "formule gratuite gardée : on arrive dans l'app, et l'écran ne revient plus");
+  await p.click(".pw-onb .pw-acc button:has-text('Mon compte')"); await p.waitForTimeout(500);
+  ok(!(await p.$(".pw-onb")) && await p.evaluate(() => view === "account"), "« Mon compte » reste accessible (suppression du compte comprise)");
+  await p.evaluate(() => UI.go("feed")); await p.waitForTimeout(500);
+  await p.evaluate(() => { locked0 = 0; }).catch(() => {});
+  await p.waitForSelector(".pw-onb.in", { timeout: 4000 }).catch(() => {});
+  ok(!!(await p.$(".pw-onb.in")), "en revenant dans l'app, l'offre revient");
+
+  console.log("1b. Formule gratuite rouverte (réglage FREE_PLAN)");
+  await fetch(O + "/__freeplan?on=1");
+  await p.reload(); await p.waitForSelector(".feed-hd"); await p.waitForFunction(() => window.PREM && PREM.plan && PREM.plan.free_plan === true, null, { timeout: 8000 }); await p.waitForTimeout(1800);
+  ok(!(await p.$(".pw")), "formule gratuite : l'app s'ouvre sans offre");
   ok(await p.evaluate(() => PREM.billing() && !PREM.premium()), "payant ouvert, formule gratuite");
   await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pw-card");
   const pc = await p.textContent(".pw-card");

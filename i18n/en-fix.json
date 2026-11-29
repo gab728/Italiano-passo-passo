@@ -476,5 +476,10 @@
  "Aperçu de l'abonnement": "Subscription preview",
  "Aperçu : aucun paiement n'est lancé.": "Preview: no payment is made.",
  "Non merci, garder la formule gratuite": "No thanks, keep the free plan",
- "Une nouvelle leçon et {0} minutes de conversation par jour, sans payer.": "One new lesson and {0} minutes of conversation a day, for free."
+ "Une nouvelle leçon et {0} minutes de conversation par jour, sans payer.": "One new lesson and {0} minutes of conversation a day, for free.",
+ "Ton essai est terminé": "Your trial is over",
+ "Choisis ton billet pour continuer ton voyage.": "Choose your ticket to keep travelling.",
+ "Changer de compte": "Switch account",
+ "Mon compte": "My account",
+ "Fermer l'aperçu": "Close the preview"
 }

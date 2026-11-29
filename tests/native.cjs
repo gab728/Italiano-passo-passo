@@ -71,10 +71,9 @@ const CAP = (platform) => `
     await p.waitForSelector(".feed-hd", { timeout: 15000 });
     await p.waitForFunction(() => window.FX && window.PREM && !document.getElementById("boot"), null, { timeout: 8000 });
     // Compte tout juste créé, payant ouvert : l'écran « Choisis ton billet » s'affiche une fois ; on continue gratuitement.
-    if (await p.evaluate(() => PREM.billing())) { await p.waitForSelector(".pw-onb.in", { timeout: 7000 }).catch(() => {}); if (await p.$(".pw-onb")) { await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300); } }
   }
 
-  await fetch(O + "/__billing?on=1");
+  await fetch(O + "/__billing?on=1"); await fetch(O + "/__freeplan?on=1");
   console.log("1. Application Android : démarrage");
   const a = await newPage("android");
   await signup(a, "Andrea");

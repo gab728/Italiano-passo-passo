@@ -75,6 +75,7 @@
     // Pas d'offre : paiement fermé, déjà Expert, ou Premium qu'on ne peut pas changer ici (offert, ou pris ailleurs).
     if (open || (!pv && (!billing() || t0 === "expert" || (t0 === "premium" && (PLAN.founder || !canChange()))))) return false;
     const onb = !!opts.onb && t0 === "free";
+    const lock = !!opts.lock; // sans formule gratuite : pas de sortie, seulement l'essai ou l'abonnement
     const upgrade = t0 === "premium"; // abonné Premium : passage à Expert, sans nouveau paiement à saisir
     const P = PLAN.prices || { monthly: 999, yearly: 8999, trial_days: 7, expert: { monthly: 1999, yearly: 14999 } };
     const priceOf = (tr, pl) => tr === "expert" ? (pl === "monthly" ? P.expert.monthly : P.expert.yearly) : (pl === "monthly" ? P.monthly : P.yearly);
@@ -89,8 +90,9 @@
     const o = txt("div", "pw" + (onb ? " pw-onb" : "")); o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Premium");
     const box = txt("div", "pw-box"); o.append(box);
     const later = () => { close(); if (opts.onLater) opts.onLater(); };
-    if (!onb) { const x = txt("button", "icon-btn pw-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = later; box.append(x); }
-    const hEl = txt("h2", "pw-h", onb ? "Choisis ton billet, {0}".replace("{0}", firstName() || "") .replace(/, $/, "") : h), subEl = txt("p", "pw-sub", onb ? "" : sub);
+    if (!onb && !lock) { const x = txt("button", "icon-btn pw-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = later; box.append(x); }
+    const ended = lock && !pv && PLAN.trial_used;
+    const hEl = txt("h2", "pw-h", ended ? "Ton essai est terminé" : onb ? "Choisis ton billet, {0}".replace("{0}", firstName() || "").replace(/, $/, "") : h), subEl = txt("p", "pw-sub", onb ? "" : sub);
     if (onb) { const tg = txt("div", "pw-tagrow"); tg.append(txt("span", "pw-tag", "EMBARQUEMENT")); box.append(tg); }
     box.append(hEl, subEl);
     // Les formules en cases : nom, prix par mois, minutes de conversation par jour.
@@ -119,7 +121,8 @@
     const thenRow = txt("p", "pw-then-row"), then = txt("span", "pw-then"), other = txt("button", "pw-plan linkbtn"); other.type = "button";
     other.onclick = () => { plan = plan === "yearly" ? "monthly" : "yearly"; draw(); };
     thenRow.append(then, txt("span", "pw-sep", " · "), other);
-    const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : onb ? "Non merci, garder la formule gratuite" : "Plus tard"; no.onclick = later;
+    const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : pv ? "Fermer l'aperçu" : "Plus tard"; no.onclick = later;
+    if (lock && !pv) no.hidden = true;
     box.append(go, thenRow);
     const iap = !pv && iapOn(); let offers = null, offerErr = false;
     const legal = txt("p", "pw-legal", iap || (pv && NAT()) ? (NATIVE.platform === "ios"
@@ -127,8 +130,13 @@
       : "Abonnement à renouvellement automatique, payé avec Google Play à la confirmation. Résiliable à tout moment dans Google Play, rubrique Paiements et abonnements.")
       : upgrade ? "La différence est calculée au prorata et prélevée aujourd'hui. Tu peux revenir à Premium depuis ton profil." : "Renouvellement automatique, résiliable à tout moment depuis ton profil. Paiement sécurisé par Stripe.");
     box.append(legal, no);
-    // Ce que garde la formule gratuite, pour ne pas confondre avec l'essai gratuit.
-    if (onb) no.after(txt("p", "pw-free-note", "Une nouvelle leçon et {0} minutes de conversation par jour, sans payer.".replace("{0}", String(tm.free))));
+    // Sans formule gratuite : de quoi changer de compte ou gérer le sien (suppression comprise), sans pouvoir entrer dans l'app.
+    if (lock && !pv) {
+      const acc = txt("p", "pw-links pw-acc");
+      const sw = txt("button", "linkbtn", "Changer de compte"); sw.type = "button"; sw.onclick = () => W.signOut(true);
+      const me = txt("button", "linkbtn", "Mon compte"); me.type = "button"; me.onclick = () => { close(); locked = Date.now(); if (window.WEB && WEB.account) WEB.account(); };
+      acc.append(sw, " · ", me); no.after(acc);
+    }
     if (iap) {
       // Exigé par Apple : restaurer ses achats, conditions d'utilisation et confidentialité, à portée de main.
       const links = txt("p", "pw-links"), site = "https://noelang.app/";
@@ -152,7 +160,7 @@
         b.querySelector(".pw-tier-p").replaceChildren(...(tr === "free" ? [money(0).replace(/[.,]00(?=\D|$)/, "")] : [plan === "yearly" ? perMonth(tr) : shown(tr, "monthly"), txt("small", null, " / mois")])); });
       ul.replaceChildren(); FEAT[sel].forEach((f) => { const li = txt("li"); li.innerHTML = CHECK; li.append(txt("span", null, f.replace("{1}", String(em[sel])))); ul.append(li); });
       if (onb) {
-        subEl.textContent = td ? "{0} jours offerts pour essayer. Annulable à tout moment.".replace("{0}", String(td)) : sel === "expert" ? "Pour parler une heure par jour. Annulable à tout moment." : "Annulable à tout moment.";
+        subEl.textContent = ended ? "Choisis ton billet pour continuer ton voyage." : td ? "{0} jours offerts pour essayer. Annulable à tout moment.".replace("{0}", String(td)) : sel === "expert" ? "Pour parler une heure par jour. Annulable à tout moment." : "Annulable à tout moment.";
         tkName.textContent = sel === "expert" ? "Billet Expert" : "Billet Premium"; tkPill.textContent = td ? "{0} jours offerts".replace("{0}", String(td)) : ""; tkPill.hidden = !td;
         route.replaceChildren(); route.hidden = !td; tk.classList.toggle("no-route", !td);
         if (td) { const r = txt("div", "pw-route"); [["Aujourd'hui", "Tout est ouvert"], ["Jour {0}".replace("{0}", String(Math.max(1, td - 2))), "Rappel"], ["Jour {0}".replace("{0}", String(td)), (plan === "yearly" ? "{0} / an" : "{0} / mois").replace("{0}", pr)]].forEach(([b, s]) => { const st = txt("div", "pw-stop"); st.append(txt("i"), txt("b", null, b), txt("span", null, s)); r.append(st); }); route.append(perf(), r); }
@@ -193,7 +201,7 @@
     else if (storeApp()) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "Bientôt : l'abonnement directement dans l'app.")); }
     else if (!NAT() && PLAN.web_pay === false) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "L'abonnement se prend dans l'application NOE, sur iPhone ou Android.")); }
     document.body.append(o); document.body.classList.add("pw-open"); open = o; requestAnimationFrame(() => o.classList.add("in"));
-    o.addEventListener("keydown", (e) => { if (e.key === "Escape") later(); });
+    o.addEventListener("keydown", (e) => { if (e.key === "Escape" && !(lock && !pv)) later(); });
     setTimeout(() => go.focus(), 50);
     if (!pv) { S.pw = Object.assign({}, S.pw || {}, { [onb ? "onb" : reason]: day() }); save(); }
     return true;
@@ -494,18 +502,20 @@
 
   // Aperçu des écrans d'abonnement pour le propriétaire (Progrès → Réglages) : inscription, puis minutes écoulées, puis bienvenue.
   function preview() {
-    paywall("onb", { onb: true, preview: true, onLater: () => setTimeout(() => paywall("talk", { preview: true, who: "Sofia" }), 250) });
+    paywall("onb", { onb: true, lock: true, preview: true, onLater: () => setTimeout(() => paywall("talk", { preview: true, who: "Sofia" }), 250) });
   }
-  // Fin de l'inscription : « Choisis ton billet », une seule fois, pour un compte tout juste créé en formule gratuite.
-  function onbOffer() {
-    const at = window.IPP_NEW || 0;
-    if (!at || Date.now() - at > 30 * 60 * 1000 || (S.pw && S.pw.onb) || !billing() || tier() !== "free" || PLAN.founder || PLAN.trial_used) return false;
+  // Sans formule gratuite (réglage FREE_PLAN du serveur, coupé par défaut) : un compte sans abonnement ne voit que l'offre,
+  // « Choisis ton billet » (essai gratuit, ou abonnement si l'essai est déjà pris). Les membres offerts et le créateur passent.
+  let locked = 0;
+  const hardLock = () => billing() && !PLAN.free_plan && tier() === "free" && !PLAN.founder && !PLAN.owner;
+  function lockCheck() {
+    if (!hardLock() || open || (typeof view !== "undefined" && view === "account" && Date.now() - locked < 10 * 60 * 1000)) return false;
     // Dans l'app, on attend que l'App Store ou Google Play soit prêt (prix du store), quelques secondes au plus.
-    if (NAT() && NATIVE.iapSetup && !iapOn()) { let n = 0; const t = setInterval(() => { if (iapOn() || ++n > 16) { clearInterval(t); paywall("onb", { onb: true }); } }, 250); return true; }
-    return paywall("onb", { onb: true });
+    if (NAT() && NATIVE.iapSetup && !iapOn() && Date.now() - (lockCheck.t0 || (lockCheck.t0 = Date.now())) < 4000) return false;
+    return paywall("lock", { onb: true, lock: true });
   }
   window.PREM = {
-    get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview, onbOffer, celebrate, preview,
+    get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview, lockCheck, celebrate, preview,
     talkBanner(root) { const c = talkCard(false); if (c) root.append(c); },
     homeCards(root) { streakOffer(); },
     // Le rappel n'est plus sur l'accueil : il se propose à la fin d'une leçon, au plus une fois par semaine (et se règle dans le profil).
@@ -529,7 +539,8 @@
     try {
       await refresh();
       await landing();
-      onbOffer();
+      lockCheck(); setInterval(lockCheck, 1500);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && billing()) refresh().then(lockCheck); });
       const q = new URLSearchParams(location.search), g = q.get("go");
       if (g) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* rien */ } follow(g); }
       report(true);
