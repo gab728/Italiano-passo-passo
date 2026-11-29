@@ -70,14 +70,15 @@
   // Formule gratuite : Premium et Expert (et la formule actuelle) ; abonné Premium : passage à Expert. Rend true s'il s'est affiché.
   function paywall(reason, opts) {
     opts = opts || {};
-    const t0 = tier();
+    const pv = !!opts.preview; // aperçu pour le propriétaire : vrais écrans, aucun paiement
+    const t0 = pv ? "free" : tier();
     // Pas d'offre : paiement fermé, déjà Expert, ou Premium qu'on ne peut pas changer ici (offert, ou pris ailleurs).
-    if (!billing() || open || t0 === "expert" || (t0 === "premium" && (PLAN.founder || !canChange()))) return false;
+    if (open || (!pv && (!billing() || t0 === "expert" || (t0 === "premium" && (PLAN.founder || !canChange()))))) return false;
     const onb = !!opts.onb && t0 === "free";
     const upgrade = t0 === "premium"; // abonné Premium : passage à Expert, sans nouveau paiement à saisir
     const P = PLAN.prices || { monthly: 999, yearly: 8999, trial_days: 7, expert: { monthly: 1999, yearly: 14999 } };
     const priceOf = (tr, pl) => tr === "expert" ? (pl === "monthly" ? P.expert.monthly : P.expert.yearly) : (pl === "monthly" ? P.monthly : P.yearly);
-    const trial = !upgrade && !PLAN.trial_used && P.trial_days > 0;
+    const trial = pv || (!upgrade && !PLAN.trial_used && P.trial_days > 0);
     const tm = talkMin(), em = elMin(), who = (window.PERSONAS && PERSONAS.giulia && PERSONAS.giulia.name) || "Giulia";
     const key = upgrade && (reason === "talk" || reason === "more" || reason === "profile") ? "expert" : reason;
     const fill = (x) => key === "talk" ? x.replace("{0}", String(t0 === "premium" ? tm.premium : tm.free)).replace("{1}", opts.who || who)
@@ -120,8 +121,8 @@
     thenRow.append(then, txt("span", "pw-sep", " · "), other);
     const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : onb ? "Continuer gratuitement" : "Plus tard"; no.onclick = later;
     box.append(go, thenRow);
-    const iap = iapOn(); let offers = null, offerErr = false;
-    const legal = txt("p", "pw-legal", iap ? (NATIVE.platform === "ios"
+    const iap = !pv && iapOn(); let offers = null, offerErr = false;
+    const legal = txt("p", "pw-legal", iap || (pv && NAT()) ? (NATIVE.platform === "ios"
       ? "Abonnement à renouvellement automatique, payé avec ton compte Apple à la confirmation. Il se renouvelle sauf si tu le résilies au moins 24 h avant la fin de la période, dans les réglages de ton compte Apple."
       : "Abonnement à renouvellement automatique, payé avec Google Play à la confirmation. Résiliable à tout moment dans Google Play, rubrique Paiements et abonnements.")
       : upgrade ? "La différence est calculée au prorata et prélevée aujourd'hui. Tu peux revenir à Premium depuis ton profil." : "Renouvellement automatique, résiliable à tout moment depuis ton profil. Paiement sécurisé par Stripe.");
@@ -141,7 +142,7 @@
     const shown = (tr, id) => { if (!iap) return money(priceOf(tr, id)); const x = storeOf(tr, id); return x ? x.price : "…"; };
     const perMonth = (tr) => { if (!iap) return money(Math.floor(priceOf(tr, "yearly") / 12)); const x = storeOf(tr, "yearly"); if (!x || !x.amount) return "…"; try { return new Intl.NumberFormat(loc(), { style: "currency", currency: x.currency }).format(Math.floor(x.amount / 12 * 100) / 100); } catch (e) { return ""; } };
     const saving = (tr) => { if (!iap) return Math.round(100 * (1 - priceOf(tr, "yearly") / (priceOf(tr, "monthly") * 12))); const y = storeOf(tr, "yearly"), m = storeOf(tr, "monthly"); return y && m && m.amount ? Math.round(100 * (1 - y.amount / (m.amount * 12))) : 0; };
-    const trialOf = (tr, pl) => { if (upgrade || PLAN.trial_used) return 0; if (!iap) return trial ? P.trial_days : 0; const x = storeOf(tr, pl); if (!x || !x.trial) return 0; const t = x.trial; return /WEEK/i.test(t.unit) ? 7 * (t.n || 1) : /MONTH/i.test(t.unit) ? 30 * (t.n || 1) : t.n || 0; };
+    const trialOf = (tr, pl) => { if (pv) return 7; if (upgrade || PLAN.trial_used) return 0; if (!iap) return trial ? P.trial_days : 0; const x = storeOf(tr, pl); if (!x || !x.trial) return 0; const t = x.trial; return /WEEK/i.test(t.unit) ? 7 * (t.n || 1) : /MONTH/i.test(t.unit) ? 30 * (t.n || 1) : t.n || 0; };
     const FEAT = { premium: ["Toutes les leçons, sans attendre", "Le mode voiture et l'actu chaque jour"], expert: ["Voix naturelles des personnages pendant {1} min par jour", "Tout ce qu'offre Premium"] };
     function draw() {
       const td = trialOf(sel, plan), pr = shown(sel, plan);
@@ -164,6 +165,7 @@
       go.textContent = upgrade ? "Passer à Expert" : td ? (onb ? "Commencer l'essai gratuit" : "Essayer {0} jours gratuitement".replace("{0}", String(td))) : sel === "expert" ? (t0 === "free" ? "Choisir Expert" : "Passer à Expert") : "Choisir Premium";
     }
     go.onclick = async () => {
+      if (pv) { close(); speakNote("Aperçu : aucun paiement n'est lancé."); setTimeout(() => celebrate(true), 250); return; }
       go.disabled = true; const was = go.textContent; go.textContent = upgrade ? "Un instant…" : "Ouverture du paiement…";
       if (iap) {
         // Achat dans l'App Store / Google Play, puis le serveur relit l'abonnement chez RevenueCat.
@@ -185,12 +187,13 @@
     };
     draw();
     // Application mobile sans paiement branché : pas de paiement par carte ici. Site sans paiement par carte : l'abonnement se prend dans l'app.
-    if (storeApp()) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "Bientôt : l'abonnement directement dans l'app.")); }
+    if (pv) { /* aperçu : on montre tout */ }
+    else if (storeApp()) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "Bientôt : l'abonnement directement dans l'app.")); }
     else if (!NAT() && PLAN.web_pay === false) { go.hidden = true; thenRow.hidden = true; legal.hidden = true; go.after(txt("p", "pw-native", "L'abonnement se prend dans l'application NOE, sur iPhone ou Android.")); }
     document.body.append(o); document.body.classList.add("pw-open"); open = o; requestAnimationFrame(() => o.classList.add("in"));
     o.addEventListener("keydown", (e) => { if (e.key === "Escape") later(); });
     setTimeout(() => go.focus(), 50);
-    S.pw = Object.assign({}, S.pw || {}, { [onb ? "onb" : reason]: day() }); save();
+    if (!pv) { S.pw = Object.assign({}, S.pw || {}, { [onb ? "onb" : reason]: day() }); save(); }
     return true;
   }
   async function portal() {
@@ -209,16 +212,17 @@
     } else { clean(); await refresh(); if (b === "cancel") speakNote("Paiement annulé : rien n'a été prélevé."); }
     if (typeof view !== "undefined" && view === "profile" && window.UI) UI.go("profile");
   }
-  function celebrate() {
+  function celebrate(pv) {
     const o = txt("div", "pw pw-yay"); const box = txt("div", "pw-box"); o.append(box);
-    const tr = tier(), trialing = PLAN.status === "trialing" && PLAN.trial_end, tm = talkMin();
+    const P0 = pv ? { status: "trialing", trial_end: new Date(Date.now() + 7 * 864e5).toISOString() } : PLAN;
+    const tr = pv ? "premium" : tier(), trialing = P0.status === "trialing" && P0.trial_end, tm = talkMin();
     const yay = txt("div", "pw-confetti"); if (window.LINO) yay.append(LINO("joy", 108)); box.append(yay, txt("h2", "pw-h", tr === "expert" ? "Bienvenue en Expert !" : "Bienvenue en Premium !"));
-    box.append(txt("p", "pw-sub", trialing ? "Ton essai est ouvert jusqu'au {0}. On te prévient la veille, promis.".replace("{0}", date(PLAN.trial_end)) : "Tout est débloqué : leçons, conversations, mode voiture et actualité."));
+    box.append(txt("p", "pw-sub", trialing ? "Ton essai est ouvert jusqu'au {0}. On te prévient la veille, promis.".replace("{0}", date(P0.trial_end)) : "Tout est débloqué : leçons, conversations, mode voiture et actualité."));
     // Le billet composté.
     const tk = txt("div", "pw-tk"), a = txt("div", "pw-tk-a"), hd = txt("div", "pw-tk-hd"); hd.append(txt("span", "pw-lbl", tr === "expert" ? "Billet Expert" : "Billet Premium"));
     const two = txt("div", "pw-tk-two"), c1 = txt("div", "pw-tk-col"), c2 = txt("div", "pw-tk-col");
     c1.append(txt("span", "pw-lbl", "Passager"), tiles(firstName() || "NOE")); c2.append(txt("span", "pw-lbl", "Conversation"), tiles(String(tm[tr] || tm.premium) + " MIN")); two.append(c1, c2); a.append(hd, two);
-    const st = txt("div", "pw-stamp"); st.append(txt("b", null, "COMPOSTÉ")); if (trialing) st.append(txt("small", null, "ESSAI · {0}".replace("{0}", (() => { try { return new Date(PLAN.trial_end).toLocaleDateString(loc(), { day: "numeric", month: "short" }).toLocaleUpperCase(); } catch (e) { return ""; } })()))); a.append(st);
+    const st = txt("div", "pw-stamp"); st.append(txt("b", null, "COMPOSTÉ")); if (trialing) st.append(txt("small", null, "ESSAI · {0}".replace("{0}", (() => { try { return new Date(P0.trial_end).toLocaleDateString(loc(), { day: "numeric", month: "short" }).toLocaleUpperCase(); } catch (e) { return ""; } })()))); a.append(st);
     const b1 = txt("div", "pw-tk-b"), ul = txt("ul", "pw-feat");
     (tr === "expert" ? ["{0} min de conversation par jour".replace("{0}", String(tm.expert)), "Voix naturelles des personnages"] : ["Toutes les leçons sont ouvertes", "{0} min de conversation par jour".replace("{0}", String(tm.premium))]).forEach((f) => { const li = txt("li"); li.innerHTML = CHECK; li.append(txt("span", null, f)); ul.append(li); });
     b1.append(ul); tk.append(a, perf(), b1); box.append(tk);
@@ -486,6 +490,10 @@
     return c;
   }
 
+  // Aperçu des écrans d'abonnement pour le propriétaire (Progrès → Réglages) : inscription, puis minutes écoulées, puis bienvenue.
+  function preview() {
+    paywall("onb", { onb: true, preview: true, onLater: () => setTimeout(() => paywall("talk", { preview: true, who: "Sofia" }), 250) });
+  }
   // Fin de l'inscription : « Choisis ton billet », une seule fois, pour un compte tout juste créé en formule gratuite.
   function onbOffer() {
     const at = window.IPP_NEW || 0;
@@ -495,7 +503,7 @@
     return paywall("onb", { onb: true });
   }
   window.PREM = {
-    get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview, onbOffer, celebrate,
+    get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview, onbOffer, celebrate, preview,
     talkBanner(root) { const c = talkCard(false); if (c) root.append(c); },
     homeCards(root) { streakOffer(); },
     // Le rappel n'est plus sur l'accueil : il se propose à la fin d'une leçon, au plus une fois par semaine (et se règle dans le profil).

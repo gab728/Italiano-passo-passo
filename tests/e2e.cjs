@@ -509,6 +509,8 @@ const MOCKS = `
   await a.fill("#dm-input", "Un cappuccino, grazie"); await a.press("#dm-input", "Enter");
   await a.waitForFunction(() => document.querySelectorAll(".msg.ai .bub.it").length >= 2 && !DM.busy, null, { timeout: 15000 });
   ok(!(await a.$(".dm-err")), "réponse vide : relancée toute seule, la réponse arrive");
+  // La vérification des missions (appel rapide après chaque réponse) ne doit pas consommer les réponses vides simulées.
+  await a.evaluate(() => { if (DM) DM.ms = null; }); await a.waitForTimeout(1200);
   await post("/__empty", { n: 2 });
   await a.fill("#dm-input", "E un cornetto"); await a.press("#dm-input", "Enter");
   await a.waitForSelector(".dm-err button:has-text('Réessayer')", { timeout: 15000 });

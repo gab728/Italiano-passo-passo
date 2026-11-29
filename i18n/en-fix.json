@@ -472,5 +472,7 @@
  "Gratuit jusqu'au {0}, puis abonnement automatique.": "Free until {0}, then automatic subscription.",
  "Aujourd'hui : {0} min sur {1}": "Today: {0} min out of {1}",
  "Une nouvelle leçon et {0} minutes de conversation par jour.": "One new lesson and {0} minutes of conversation a day.",
- "Essayer Premium gratuitement": "Try Premium for free"
+ "Essayer Premium gratuitement": "Try Premium for free",
+ "Aperçu de l'abonnement": "Subscription preview",
+ "Aperçu : aucun paiement n'est lancé.": "Preview: no payment is made."
 }

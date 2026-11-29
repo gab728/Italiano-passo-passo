@@ -968,6 +968,7 @@
     if (C().rtl || C().id === "he") row("Hébreu", "", "he");
     row("Compte", (W.user && W.user.email) || "", () => { setTab("profile"); WEB.account(); }, "Réglages du compte");
     if (W.me && W.me.owner) row("Gérer les membres", "", () => { setTab("profile"); WEB.friends(); });
+    if (W.me && W.me.owner && window.PREM && PREM.preview) row("Aperçu de l'abonnement", "", () => PREM.preview());
     root.append(list);
     sync();
   }
