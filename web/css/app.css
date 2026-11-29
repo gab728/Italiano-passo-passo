@@ -2169,3 +2169,4 @@ button.pg2-stat { cursor: pointer; }
 .pw-card .acts .pill-btn.dark { background: #FFD84A; color: #0F1B3D; }
 .pw-then-row.err .pw-sep { display: none; }
 .pw-tag { box-shadow: 0 0 0 1px var(--tile-ring, transparent); }
+.pw-free-note { margin: 2px 0 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }

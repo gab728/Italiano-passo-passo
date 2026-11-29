@@ -64,7 +64,7 @@
   const CITY = { it: "ROMA", es: "MADRID", en: "LONDON", fr: "PARIS", he: "TEL AVIV" };
   function tiles(s) { const f = txt("span", "pw-fl"); f.setAttribute("data-no-i18n", ""); f.setAttribute("aria-hidden", "true"); [...String(s).toLocaleUpperCase().slice(0, 12)].forEach((ch) => f.append(txt("i", ch === " " ? "sp" : null, ch === " " ? "" : ch))); return f; }
   const perf = () => txt("div", "pw-perf");
-  const firstName = () => String((typeof S !== "undefined" && S.name) || (W.user && W.user.user_metadata && W.user.user_metadata.name) || "").trim().split(/\s+/)[0];
+  const firstName = () => String((W.me && W.me.name) || (typeof S !== "undefined" && S.name) || (W.user && W.user.user_metadata && W.user.user_metadata.name) || "").trim().split(/\s+/)[0];
   const courseId = () => { try { return C().id; } catch (e) { return "it"; } };
   // L'offre. Feuille sombre en cours d'utilisation ; écran « Choisis ton billet » à la fin de l'inscription (opts.onb).
   // Formule gratuite : Premium et Expert (et la formule actuelle) ; abonné Premium : passage à Expert. Rend true s'il s'est affiché.
@@ -119,7 +119,7 @@
     const thenRow = txt("p", "pw-then-row"), then = txt("span", "pw-then"), other = txt("button", "pw-plan linkbtn"); other.type = "button";
     other.onclick = () => { plan = plan === "yearly" ? "monthly" : "yearly"; draw(); };
     thenRow.append(then, txt("span", "pw-sep", " · "), other);
-    const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : onb ? "Continuer gratuitement" : "Plus tard"; no.onclick = later;
+    const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : onb ? "Non merci, garder la formule gratuite" : "Plus tard"; no.onclick = later;
     box.append(go, thenRow);
     const iap = !pv && iapOn(); let offers = null, offerErr = false;
     const legal = txt("p", "pw-legal", iap || (pv && NAT()) ? (NATIVE.platform === "ios"
@@ -127,6 +127,8 @@
       : "Abonnement à renouvellement automatique, payé avec Google Play à la confirmation. Résiliable à tout moment dans Google Play, rubrique Paiements et abonnements.")
       : upgrade ? "La différence est calculée au prorata et prélevée aujourd'hui. Tu peux revenir à Premium depuis ton profil." : "Renouvellement automatique, résiliable à tout moment depuis ton profil. Paiement sécurisé par Stripe.");
     box.append(legal, no);
+    // Ce que garde la formule gratuite, pour ne pas confondre avec l'essai gratuit.
+    if (onb) no.after(txt("p", "pw-free-note", "Une nouvelle leçon et {0} minutes de conversation par jour, sans payer.".replace("{0}", String(tm.free))));
     if (iap) {
       // Exigé par Apple : restaurer ses achats, conditions d'utilisation et confidentialité, à portée de main.
       const links = txt("p", "pw-links"), site = "https://noelang.app/";

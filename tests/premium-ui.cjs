@@ -59,12 +59,12 @@ const MOCKS = `
   ok(/Choisis ton billet, Marta/.test(ob.h), "fin de l'inscription : « Choisis ton billet, Marta »");
   ok(ob.tiers.length === 2 && /Premium/.test(ob.tiers[0]) && /7,49\s€/.test(ob.tiers[0]) && /20 min de conversation/.test(ob.tiers[0]) && /Expert/.test(ob.tiers[1]) && /12,49\s€/.test(ob.tiers[1]) && /60 min de conversation/.test(ob.tiers[1]), "deux billets : Premium (7,49 € / mois, 20 min de conversation) et Expert (12,49 €, 60 min)");
   ok(/MARTA/.test(ob.tk.replace(/\s/g, "")) && /Jour 7/.test(ob.tk) && /89,99\s€ \/ an/.test(ob.tk), "le billet : passagère, trajet de l'essai jusqu'au jour 7 (89,99 € / an)");
-  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an/.test(ob.then) && /Mensuel : 9,99\s€/.test(ob.then) && /Continuer gratuitement/.test(ob.later), "bouton de l'essai, prix ensuite, lien Mensuel, « Continuer gratuitement »");
+  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an/.test(ob.then) && /Mensuel : 9,99\s€/.test(ob.then) && /garder la formule gratuite/.test(ob.later), "bouton de l'essai, prix ensuite, lien Mensuel, « Non merci, garder la formule gratuite »");
   await p.click(".pw-onb .pw-tier[data-tier=expert]");
   ok(/Billet Expert/.test(await p.textContent(".pw-onb .pw-tk")) && /149,99\s€ par an/.test(await p.textContent(".pw-onb .pw-then-row")) && /Tout ce qu'offre Premium/.test(await p.textContent(".pw-onb .pw-tk")), "billet Expert choisi : 149,99 € par an, tout Premium en plus");
   await p.screenshot({ path: "tests/shot-onb-offer.png" });
   await p.click(".pw-onb .pw-later"); await p.waitForTimeout(300);
-  ok(!(await p.$(".pw")) && await p.evaluate(() => S.pw && S.pw.onb), "« Continuer gratuitement » : on arrive dans l'app, et l'écran ne revient plus");
+  ok(!(await p.$(".pw")) && await p.evaluate(() => S.pw && S.pw.onb), "formule gratuite gardée : on arrive dans l'app, et l'écran ne revient plus");
   ok(await p.evaluate(() => PREM.billing() && !PREM.premium()), "payant ouvert, formule gratuite");
   await p.evaluate(() => UI.go("profile")); await p.waitForSelector(".pw-card");
   const pc = await p.textContent(".pw-card");
