@@ -24,6 +24,10 @@
     quiz: svg('<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>'), dictee: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
     arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.2),
   };
+  // Pictogrammes Phosphor (js/icons.js) : une seule famille, trait gras ; plein pour l'onglet actif.
+  const P = window.PHI || null;
+  if (P) Object.assign(IC, { feed: P("airplane-tilt"), lessons: P("book-open"), talk: P("microphone"), words: P("cards"), news: P("newspaper"), profile: P("user"), close: P("x"), prev: P("caret-left"), chev: P("caret-right"),
+    book: P("bookmark-simple"), save: P("bookmark-simple"), table: P("table"), flame: P.fill("fire"), check: P("check"), play: P.fill("play"), spark: P("sparkle"), listen: P("speaker-high"), car: P("car"), gear: P("gear"), dictee: P("pencil-simple"), arrow: P("arrow-right") });
   const node = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
   const txt = (tag, cls, s) => { const e = el(tag, cls); e.textContent = s; return e; };
 
@@ -34,11 +38,12 @@
   const SCREENS = { feed: () => home(), lessons: () => lessonsTab(), talk: () => talkHub(), themes: () => talkThemes(), news: () => newsTab(), words: () => wordsTab(), profile: () => profileTab(), settings: () => settingsTab(), history: () => historyTab(), friends: () => friendsTab(), trophies: () => trophiesTab() };
   const LABEL = { feed: "Voyage", words: "S'entraîner", talk: "Parler", profile: "Progrès" };
   const OWNER = { lessons: "feed", news: "words", rev: "words", custom: "words", themes: "talk", persona: "talk", settings: "profile", history: "profile", friends: "profile", trophies: "profile" };
-  IC.progress = svg('<path d="M5 20v-6M12 20V8M19 20V4"/>', 2.2);
+  IC.progress = P ? P("chart-bar") : svg('<path d="M5 20v-6M12 20V8M19 20V4"/>', 2.2);
+  const TABIC = { feed: "airplane-tilt", words: "cards", talk: "microphone", profile: "chart-bar" };
   const bar = el("nav", "tabbar four"); bar.setAttribute("aria-label", "Navigation principale");
   ["feed", "words", "talk", "profile"].forEach((id) => {
     const b = el("button"); b.type = "button"; b.dataset.tab = id;
-    b.innerHTML = IC[id === "profile" ? "progress" : id] + "<span></span>"; b.querySelector("span").textContent = LABEL[id];
+    b.innerHTML = IC[id === "profile" ? "progress" : id] + (P ? P.fill(TABIC[id]) : "") + "<span></span>"; b.querySelector("span").textContent = LABEL[id]; if (P) b.classList.add("two-ic");
     b.onclick = () => goTab(id); bar.append(b);
   });
   document.body.append(bar);
@@ -428,6 +433,7 @@
     mile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFD23F"/><path d="M6.5 13.2l11-4.7-4.2 9.2-1.6-3.6z" fill="#14151A"/></svg>',
     chev: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   };
+  if (P) Object.assign(TI, { check: P("check"), play: P.fill("play"), gift: P("gift"), station: P("house-line"), star: P.fill("star"), chev: P("caret-right") });
   // Nom de ville en lettres d'affichage de gare (une tuile par lettre).
   // Panneau d'affichage : une tuile par lettre. Un nom long en plusieurs mots passe sur deux lignes ; la taille des tuiles
   // s'ajuste à la place disponible à côté de la ville (fitSign), pour qu'aucun nom ne sorte de l'écran.
@@ -689,7 +695,8 @@
     amici: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19a6 6 0 0 1 12 0M14 19a4 4 0 0 1 7 0"/>',
     generico: '<path d="M4 5h16v11H9l-5 4z"/>',
   };
-  const sitIcon = (k) => svg(SIT[k] || SIT.generico, 2);
+  const SITPH = { cafe: "coffee", ristorante: "fork-knife", mercatino: "shopping-bag", strada: "map-pin", negozio: "storefront", ufficio: "briefcase", ricordi: "camera", festa: "confetti", casa: "house", treno: "train", cucina: "cooking-pot", viaggio: "suitcase-rolling", cultura: "mask-happy", amici: "users", generico: "chat-circle" };
+  const sitIcon = (k) => (P ? P(SITPH[k] || SITPH.generico) : svg(SIT[k] || SIT.generico, 2));
   const CHECK_SM = svg('<path d="m5 12 4 4 10-10"/>', 3.6);
   // La conversation conseillée : le jeu de rôle de la dernière leçon faite, sinon le défi du jour avec un personnage.
   function talkPick() {
@@ -812,7 +819,8 @@
     cards: '<rect x="4" y="7" width="12" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v11"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   };
-  const tIc = (k) => svg(TI2[k], 2.1);
+  const TIPH = { book: "bookmark-simple", fault: "warning-circle", verbs: "table", spark: "sparkle", car: "car", ear: "headphones", mic: "microphone", cards: "cards", pen: "pencil-simple", clock: "clock", trophy: "trophy", friends: "user-plus", target: "target" };
+  const tIc = (k) => (P && TIPH[k] ? P(TIPH[k]) : svg(TI2[k], 2.1));
   // Une carte : pictogramme, intitulé, une ligne ; une pastille orange pour ce qui attend.
   function tcCard(icon, title, sub, fn, opts) {
     opts = opts || {};
@@ -921,7 +929,7 @@
     if (window.THEME) {
       const th = el("button", "icon-btn round theme-btn"); th.type = "button";
       const SUN = SV('<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.550 1.550M17.150 17.150l1.550 1.550M18.700 5.300l-1.550 1.550M6.850 17.150L5.300 18.700"/>'), MOON = SV('<path d="M20 14.200A8.200 8.200 0 0 1 9.800 4a8.200 8.200 0 1 0 10.200 10.200z"/>');
-      const set = () => { const d = THEME.dark(); th.innerHTML = d ? SUN : MOON; th.setAttribute("aria-label", d ? "Passer en mode clair" : "Passer en mode sombre"); th.setAttribute("aria-pressed", String(d)); };
+      const set = () => { const d = THEME.dark(); th.innerHTML = P ? P(d ? "sun" : "moon") : d ? SUN : MOON; th.setAttribute("aria-label", d ? "Passer en mode clair" : "Passer en mode sombre"); th.setAttribute("aria-pressed", String(d)); };
       th.onclick = () => { THEME.toggle(); set(); }; set(); rt.append(th);
     }
     rt.append(streakChip()); top.append(who, rt); root.append(top);
@@ -1344,6 +1352,7 @@ const ln = legLine(ux, x.n); u.append(ln);
     star: SV('<path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.900z"/>'),
     check: IC.check, flame: IC.flame, plane: IC.feed, car: IC.car, news: IC.news, spark: IC.spark,
   };
+  if (window.PHI) Object.assign(PICTOS, { bell: PHI("bell"), timer: PHI("timer"), heart: PHI("heart"), chat: PHI("chat-circle"), mic: PHI("microphone"), star: PHI("star") });
   const picto = (name, cls) => { const e = el("span", "picto" + (cls ? " " + cls : "")); e.setAttribute("aria-hidden", "true"); e.innerHTML = PICTOS[name] || PICTOS.star; return e; };
   window.UI = { setTab, sync, go: goTab, lessons, news }; window.LINO = lino; window.PICTO = picto;
   home();

@@ -29,7 +29,8 @@ const NEWS = (() => {
     planete: '<path d="M12 21c4.5-1.5 7-5.5 7-10.5V5l-7-2-7 2v5.5C5 15.5 7.5 19.5 12 21z"/><path d="M9 12l2 2 4-4"/>',
   };
   const pin = '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
-  const icon = (k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IP[k] || pin) + "</svg>";
+  const IPPH = { une: "star", monde: "globe-hemisphere-west", politique: "bank", economie: "chart-line-up", tech: "cpu", sciences: "flask", culture: "mask-happy", cinema: "film-slate", voyages: "airplane-tilt", gastronomie: "fork-knife", sport: "basketball", calcio: "soccer-ball", sante: "heartbeat", lifestyle: "t-shirt", moteurs: "car", actu: "newspaper", conso: "shopping-cart", societe: "users-three", planete: "leaf" };
+  const icon = (k) => window.PHI && IPPH[k] ? PHI(IPPH[k]) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IP[k] || pin) + "</svg>";
   const tint = (k) => "tint-" + (Math.max(0, THEMES.findIndex((t) => t[0] === k)) % 5);
   const DIFF = [["facile", "Facile", "Mots, phrases à remettre en ordre, phrases courtes à traduire"], ["moyen", "Moyen", "Traductions, dictée, phrases à transformer, une réponse rédigée"], ["difficile", "Difficile", "Longues traductions, dictée, transformations, résumé et avis rédigés"]];
   const txt = (t, c, s) => { const e = el(t, c); if (s != null) e.textContent = s; return e; };

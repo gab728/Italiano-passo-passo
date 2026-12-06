@@ -53,11 +53,11 @@ const MOCKS = `
   const p = await newPage();
   await signup(p, "Marta", true);
   const ob = await p.evaluate(() => ({ h: document.querySelector(".pw-onb .pw-h").textContent, tiers: [...document.querySelectorAll(".pw-onb .pw-tier")].map((b) => b.textContent), tk: document.querySelector(".pw-onb .pw-tk").textContent,
-    cta: document.querySelector(".pw-onb .pw-cta").textContent, then: document.querySelector(".pw-onb .pw-then-row").textContent, later: !!document.querySelector(".pw-onb .pw-later:not([hidden])"), x: !!document.querySelector(".pw-onb .pw-x"), acc: (document.querySelector(".pw-onb .pw-acc") || {}).textContent || "" }));
+    cta: document.querySelector(".pw-onb .pw-cta").textContent, then: document.querySelector(".pw-onb .pw-then-row").textContent, per: [...document.querySelectorAll(".pw-onb .pw-per-b")].map((b) => b.textContent + (b.classList.contains("sel") ? "*" : "")).join("|"), later: !!document.querySelector(".pw-onb .pw-later:not([hidden])"), x: !!document.querySelector(".pw-onb .pw-x"), acc: (document.querySelector(".pw-onb .pw-acc") || {}).textContent || "" }));
   ok(/Choisis ton billet, Marta/.test(ob.h), "après l'inscription : « Choisis ton billet, Marta »");
   ok(ob.tiers.length === 2 && /Premium/.test(ob.tiers[0]) && /7,49\s€/.test(ob.tiers[0]) && /20 min de conversation/.test(ob.tiers[0]) && /Expert/.test(ob.tiers[1]) && /12,49\s€/.test(ob.tiers[1]) && /60 min de conversation/.test(ob.tiers[1]), "deux billets : Premium (7,49 € / mois, 20 min de conversation) et Expert (12,49 €, 60 min)");
   ok(/MARTA/.test(ob.tk.replace(/\s/g, "")) && /Jour 7/.test(ob.tk) && /89,99\s€ \/ an/.test(ob.tk), "le billet : passagère, trajet de l'essai jusqu'au jour 7 (89,99 € / an)");
-  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an/.test(ob.then) && /Mensuel : 9,99\s€/.test(ob.then), "bouton de l'essai, prix ensuite, lien Mensuel");
+  ok(/Commencer l'essai gratuit/.test(ob.cta) && /Puis 89,99\s€ par an, soit 7,49\s€ par mois/.test(ob.then) && ob.per === "Mensuel|Annuel−25 %*" && /9,99\s€\s*89,99\s€ par an/.test(ob.tiers[0]), "bouton de l'essai, prix ensuite (par an, soit par mois), sélecteur Mensuel / Annuel −25 %, prix mensuel barré");
   ok(!ob.later && !ob.x && /Changer de compte/.test(ob.acc) && /Mon compte/.test(ob.acc), "pas de formule gratuite ni de croix : seulement « Changer de compte » et « Mon compte »");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   ok(!!(await p.$(".pw-onb.in")), "Échap ne ferme pas l'offre");
@@ -95,10 +95,10 @@ const MOCKS = `
   const pw = await p.evaluate(() => ({ tiers: [...document.querySelectorAll(".pw-tier")].map((b) => b.textContent), h: document.querySelector(".pw-h").textContent, then: document.querySelector(".pw-then-row").textContent, cta: document.querySelector(".pw-cta").textContent, sel: (document.querySelector(".pw-tier.sel") || {}).dataset }));
   ok(/leçon gratuite du jour/.test(pw.h), "deuxième nouvelle leçon : l'offre s'affiche (« " + pw.h + " »)");
   ok(pw.tiers.length === 3 && /Gratuit/.test(pw.tiers[0]) && /actuel/.test(pw.tiers[0]) && /3 min/.test(pw.tiers[0]) && /Premium/.test(pw.tiers[1]) && /7,49\s€/.test(pw.tiers[1]) && /20 min/.test(pw.tiers[1]) && /Expert/.test(pw.tiers[2]) && /12,49\s€/.test(pw.tiers[2]) && /60 min/.test(pw.tiers[2]) && pw.sel.tier === "premium", "trois cases : Gratuit (actuel, 3 min), Premium (7,49 € / mois, 20 min), Expert (12,49 €, 60 min)");
-  ok(/Puis 89,99\s€ par an/.test(pw.then) && /Mensuel : 9,99\s€/.test(pw.then), "Premium annuel à 89,99 €, lien vers le mensuel à 9,99 €");
+  ok(/Puis 89,99\s€ par an, soit 7,49\s€ par mois/.test(pw.then) && await p.evaluate(() => document.querySelector(".pw-per-b.sel").dataset.plan === "yearly" && /−25 %/.test(document.querySelector(".pw-per-save").textContent)), "Premium annuel à 89,99 € (soit 7,49 € par mois), annuel choisi d'office, −25 %");
   await p.click(".pw-tier[data-tier=expert]");
   const ex = await p.evaluate(() => ({ then: document.querySelector(".pw-then-row").textContent, feat: document.querySelector(".pw-feat").textContent }));
-  ok(/149,99\s€ par an/.test(ex.then) && /Mensuel : 19,99\s€/.test(ex.then) && /30 min par jour/.test(ex.feat), "Expert : 149,99 €/an ou 19,99 €/mois, voix naturelles 30 min par jour");
+  ok(/149,99\s€ par an, soit 12,49\s€ par mois/.test(ex.then) && await p.evaluate(() => /−37 %/.test(document.querySelector(".pw-per-save").textContent) && /19,99\s€\s*149,99\s€ par an/.test(document.querySelector(".pw-tier[data-tier=expert]").textContent)) && /30 min par jour/.test(ex.feat), "Expert : 149,99 €/an (−37 %, 19,99 € barré), voix naturelles 30 min par jour");
   await p.click(".pw-tier[data-tier=premium]");
   ok(/Essayer 7 jours gratuitement/.test(pw.cta), "essai de 7 jours annoncé : " + pw.cta);
   await p.waitForTimeout(450); await p.screenshot({ path: "tests/shot-paywall.png" });
@@ -107,8 +107,8 @@ const MOCKS = `
 
   console.log("3. Paiement (Stripe simulé) et retour dans l'app");
   await p.evaluate(() => PREM.paywall("profile")); await p.waitForSelector(".pw.in");
-  await p.click(".pw-plan[data-plan=monthly]");
-  ok(/9,99\s€ par mois/.test(await p.textContent(".pw-then")) && /Annuel : 89,99\s€/.test(await p.textContent(".pw-plan")), "choix du mensuel (lien pour revenir à l'annuel)");
+  await p.click(".pw-per-b[data-plan=monthly]");
+  ok(/Puis 9,99\s€ par mois, sans engagement/.test(await p.textContent(".pw-then")) && /9,99\s€ \/ mois\s*Sans engagement/.test(await p.textContent(".pw-tier[data-tier=premium]")) && await p.evaluate(() => document.querySelector(".pw-per-b.sel").dataset.plan === "monthly"), "choix du mensuel : 9,99 € par mois, sans engagement");
   await Promise.all([p.waitForURL(/billing=ok/, { timeout: 15000 }), p.click(".pw-cta")]);
   await p.waitForSelector(".pw-yay.in", { timeout: 15000 });
   ok(/Bienvenue en Premium/.test(await p.textContent(".pw-yay")) && /essai est ouvert jusqu/.test(await p.textContent(".pw-yay")) && /COMPOSTÉ/.test(await p.textContent(".pw-yay")), "retour du paiement : « Bienvenue en Premium ! », billet composté, date de fin d'essai");

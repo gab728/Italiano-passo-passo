@@ -410,6 +410,7 @@
     plaisir: GSV('<path d="M12 20s-7-4.400-7-9.600A3.900 3.900 0 0 1 12 8a3.900 3.900 0 0 1 7 2.400C19 15.600 12 20 12 20z"/>'),
     test: GSV('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
   };
+  if (window.PHI) Object.assign(GPIC, { voyage: PHI("airplane-tilt"), proches: PHI("chats-circle"), travail: PHI("briefcase"), culture: PHI("music-notes"), plaisir: PHI("heart"), test: PHI("target") });
   const gPic = (n) => { const e = $("span", "picto g-lead"); e.setAttribute("aria-hidden", "true"); e.innerHTML = GPIC[n] || GPIC.voyage; return e; };
   const gTiles = (txt, cls) => { const f = $("span", "flap" + (cls ? " " + cls : "")); f.setAttribute("aria-hidden", "true"); f.setAttribute("data-no-i18n", ""); [...String(txt)].forEach((ch) => f.append($("i", ch === " " ? "sp" : "", ch === " " ? "" : ch))); return f; };
   const gBars = (n) => { const e = $("span", "g-bars g-lead"); e.setAttribute("aria-hidden", "true"); for (let k = 1; k <= 4; k++) e.append($("i", k <= n ? "on" : "")); return e; };

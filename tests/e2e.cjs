@@ -122,8 +122,9 @@ const MOCKS = `
   await a.waitForSelector(".feed-hd");
   await a.evaluate(() => UI.go("profile"));
   await a.click("[aria-label='Réglages du compte']");
-  await a.waitForSelector("text=Membres : suivre et gérer");
-  ok(await a.isVisible("text=Reprendre ma progression de l'app Claude"), "section d'import visible");
+  await a.waitForSelector(".acc-tab[data-tab=admin]");
+  ok((await a.$$eval(".acc-tab", (t) => t.map((x) => x.textContent).join("|"))) === "Profil|Voix|Abonnement|Données|Admin" && !/app Claude/.test(await a.textContent(".acc")), "compte en onglets (Profil, Voix, Abonnement, Données, Admin), sans import de l'app Claude");
+  await a.click(".acc-tab[data-tab=admin]");
   await a.click("text=Membres : suivre et gérer");
   await a.fill("#inv-name", "Luca"); await a.fill("#inv-email", "luca@example.com"); await a.click("text=Créer l'invitation");
   await a.waitForSelector("pre.invite");
@@ -227,20 +228,17 @@ const MOCKS = `
   const capped = await b.evaluate(async () => { try { await AI("Ciao", { modelTier: "quick" }); return "passé"; } catch (e) { return aiFail(e); } });
   ok(/plafond du jour/.test(capped), "plafond atteint : « " + capped + " »");
 
-  console.log("8. Import de la progression de l'app Claude");
+  console.log("8. Deux leçons terminées (préparation des parcours suivants)");
   await a.goto(O + "/"); await a.waitForSelector(".feed-hd");
+  await a.evaluate(() => { S = merge(S, { "L.it-u01-l1": { done: true, best: 90 }, "L.it-u01-l2": { done: true, best: 80 }, v: { "L.it-u01-l1-0": 2 }, nb: { "L.it-u01-l1-0": 1 }, t: 1 }); save(); });
   await a.evaluate(() => UI.go("profile")); await a.click("[aria-label='Réglages du compte']");
-  await a.waitForSelector("#import-text");
-  await a.fill("#import-text", JSON.stringify({ ipp: 1, s: { "L.it-u01-l1": { done: true, best: 90 }, "L.it-u01-l2": { done: true, best: 80 }, v: { "L.it-u01-l1-0": 2 }, nb: { "L.it-u01-l1-0": 1 }, t: 1 } }));
-  await a.click("button:has-text('Importer')");
-  await a.waitForSelector("text=Progression importée");
-  ok(/2 leçons terminées/.test(await a.textContent("text=Progression importée")), "import fusionné : " + await a.textContent("text=Progression importée"));
+  await a.waitForSelector("#acc-pass");
   await a.waitForTimeout(1200);
   s = await st();
   ok(JSON.parse(s.progress[uidA].json)["L.it-u01-l2"].done === true, "progression importée enregistrée sur le serveur");
 
   console.log("9. Changer de mot de passe");
-  await a.fill("#acc-pass", "nouveaumdp22"); await a.click("text=Enregistrer le mot de passe");
+  await a.fill("#acc-pass", "nouveaumdp22"); await a.click("#acc-pass-save");
   await a.waitForSelector("text=Mot de passe enregistré.");
   ok((await st()).users.length > 0, "mot de passe changé depuis le compte");
 
@@ -435,13 +433,14 @@ const MOCKS = `
   await a.evaluate(() => { dmLeave(); S.vx = { off: true }; window.__spoken = []; speak("Grazie mille"); });
   await a.waitForTimeout(300);
   ok((await a.evaluate(() => window.__spoken)).some((x) => /Grazie mille/.test(x)), "voix du téléphone quand les voix naturelles sont coupées");
-  await a.evaluate(() => { S.vx = {}; UI.go("profile"); WEB.account(); });
-  await a.waitForSelector(".voices .switch-row");
+  await a.evaluate(() => { S.vx = {}; UI.go("profile"); WEB.account("admin"); });
+  await a.waitForSelector(".health button");
   await a.click(".health button:has-text('Vérifier')"); await a.waitForSelector(".health-list li.ok >> nth=3", { timeout: 8000 });
   await a.waitForSelector(".health-list li.ok >> nth=5", { timeout: 8000 }).catch(() => null);
   ok((await a.$$eval(".health-list li.ok", (l) => l.length)) === 6 && !(await a.$(".health-list li.ko")), "vérification de la configuration : tout est en ordre (dictée, paiement en sommeil, rappels compris)");
   ok((await b.evaluate(async () => { try { await WEBAUTH.admin("health"); return "ok"; } catch (e) { return e.code; } })) === "forbidden", "vérification réservée au propriétaire");
-  ok((await a.$$eval(".voices .switch-row", (r) => r.length)) === 3 && await a.isVisible(".voice-test button:has-text('Nonna Rosa')"), "réglages des voix dans le compte");
+  await a.click(".acc-tab[data-tab=voix]");
+  ok((await a.$$eval(".voices .switch-row", (r) => r.length)) === 3 && await a.isVisible(".voice-test button:has-text('Nonna Rosa')") && !(await a.isVisible(".health")), "réglages des voix dans le compte, onglet Voix");
 
   console.log("15. Toucher un mot dans une conversation");
   await a.evaluate(() => { stopSpeech(); openPersona("marco"); });
@@ -583,7 +582,7 @@ const MOCKS = `
   ok(!/che fai questo weekend/.test(opener), "Sofia n'ouvre plus toujours avec la même phrase");
   const sys = await a.evaluate(() => DM.system);
   ok(/Ce que tu sais déjà de l'élève.*habite à Paris/.test(sys) && /Vous avez déjà parlé 1 fois/.test(sys) && /Piste pour cette fois : .*Rome/.test(sys), "le personnage reçoit l'historique et la piste à reprendre");
-  await a.evaluate(() => { dmLeave(); UI.go("profile"); WEB.account(); });
+  await a.evaluate(() => { dmLeave(); UI.go("profile"); WEB.account("donnees"); });
   await a.waitForSelector(".mem .mem-list li");
   ok(/habite à Paris/.test(await a.textContent(".mem")), "le compte montre ce que les personnages savent de toi");
   await a.evaluate(() => home());

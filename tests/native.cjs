@@ -150,7 +150,7 @@ const CAP = (platform) => `
   await a.evaluate(() => PREM.paywall("more"));
   await a.waitForFunction(() => /€89\.99/.test((document.querySelector(".pw") || {}).textContent || ""), null, { timeout: 3000 }).catch(() => {});
   const pwt = await a.textContent(".pw").catch(() => "");
-  ok(/Puis €89\.99 par an/.test(pwt) && /Mensuel : €9\.99/.test(pwt) && /Essayer 7 jours gratuitement/.test(pwt), "offre : prix du store (€89.99 par an, mensuel €9.99) et essai de 7 jours");
+  ok(/Puis €89\.99 par an, soit .{4,10} par mois/.test(pwt) && /Mensuel/.test(pwt) && /Annuel−25 %/.test(pwt) && /€9\.99\s*€89\.99 par an/.test(pwt) && /Essayer 7 jours gratuitement/.test(pwt), "offre : prix du store (€89.99 par an, soit €7.49 par mois ; mensuel €9.99 barré), sélecteur Mensuel / Annuel −25 % et essai de 7 jours");
   ok(/Google Play/.test(await a.textContent(".pw-legal")) && /Restaurer mes achats/.test(await a.textContent(".pw-links")) && !(await a.$(".pw-native")), "renouvellement expliqué, « Restaurer mes achats », conditions et confidentialité");
   await a.evaluate(() => { __cap.cancelNext = true; });
   await a.click(".pw-cta"); await a.waitForTimeout(500);

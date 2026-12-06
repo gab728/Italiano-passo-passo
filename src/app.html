@@ -1178,12 +1178,6 @@ function home(){cur=null;view="home";if(pendingBase){applyBase(pendingBase);pend
   const r=el("button","linkbtn");r.type="button";r.textContent="Effacer ma progression";
   r.onclick=()=>{if(r.dataset.sure){S={r:Date.now()};save();home()}else{r.dataset.sure=1;r.textContent="Confirmer : tout effacer"}};
   n.append(r);
-  /*EXPORT-START*/const ex=el("button","linkbtn");ex.type="button";ex.textContent="Transférer ma progression vers l'app mobile";ex.style.marginLeft="16px";
-  ex.onclick=async()=>{const txt=JSON.stringify({ipp:1,s:S});let done=false;try{await navigator.clipboard.writeText(txt);done=true}catch(e){}
-    const old=n.querySelector(".xfer");if(old)old.remove();const box=el("div","xfer");
-    box.append(el("p",null,done?"Copié. Dans l'app mobile, ouvre « Mon compte », section « Reprendre ma progression de l'app Claude », et colle le texte.":"Copie automatique impossible ici : touche le texte ci-dessous, sélectionne tout, copie-le, puis colle-le dans l'app mobile (« Mon compte », section « Reprendre ma progression de l'app Claude »)."));
-    const ta=el("textarea");ta.readOnly=true;ta.rows=3;ta.value=txt;ta.style.width="100%";ta.setAttribute("aria-label","Progression à copier");ta.onfocus=()=>ta.select();box.append(ta);n.append(box);if(!done){ta.focus();ta.select()}};
-  n.append(ex);/*EXPORT-END*/
   root.append(n)}
 
 /* Cours */

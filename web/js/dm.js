@@ -153,6 +153,8 @@ const DM_SVG = {
   sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>',
 };
+// Pictogrammes Phosphor (js/icons.js), la même famille que le reste de l'app.
+if (window.PHI) Object.assign(DM_SVG, { back: PHI("caret-left"), car: PHI("car"), mic: PHI("microphone"), send: PHI.fill("paper-plane-right"), stop: PHI.fill("stop"), sound: PHI("speaker-high"), mute: PHI("speaker-slash") });
 // Les répliques des personnages sont lues à voix haute dès qu'elles s'écrivent (réglage gardé : bouton haut-parleur de la conversation).
 const dmAuto = () => !(typeof S !== "undefined" && S.vx && S.vx.quiet);
 let DM = null;

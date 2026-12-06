@@ -951,7 +951,6 @@ function home(){cur=null;view="home";if(pendingBase){applyBase(pendingBase);pend
   const r=el("button","linkbtn");r.type="button";r.textContent="Effacer ma progression";
   r.onclick=()=>{if(r.dataset.sure){S={r:Date.now()};save();home()}else{r.dataset.sure=1;r.textContent="Confirmer : tout effacer"}};
   n.append(r);
-  
   root.append(n)}
 
 /* Cours */

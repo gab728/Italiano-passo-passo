@@ -60,7 +60,7 @@
   // Application mobile sans paiement branché (clés RevenueCat absentes) : offre visible, sans bouton de paiement.
   const storeApp = () => NAT() && !iapOn();
   // Petits éléments du billet (même langage que l'inscription : tuiles du panneau des départs, perforation, trajet).
-  const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const MIC = window.PHI ? PHI("microphone") : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   const CITY = { it: "ROMA", es: "MADRID", en: "LONDON", fr: "PARIS", he: "TEL AVIV" };
   function tiles(s) { const f = txt("span", "pw-fl"); f.setAttribute("data-no-i18n", ""); f.setAttribute("aria-hidden", "true"); [...String(s).toLocaleUpperCase().slice(0, 12)].forEach((ch) => f.append(txt("i", ch === " " ? "sp" : null, ch === " " ? "" : ch))); return f; }
   const perf = () => txt("div", "pw-perf");
@@ -95,6 +95,9 @@
     const hEl = txt("h2", "pw-h", ended ? "Ton essai est terminé" : onb ? "Choisis ton billet, {0}".replace("{0}", firstName() || "").replace(/, $/, "") : h), subEl = txt("p", "pw-sub", onb ? "" : sub);
     if (onb) { const tg = txt("div", "pw-tagrow"); tg.append(txt("span", "pw-tag", "EMBARQUEMENT")); box.append(tg); }
     box.append(hEl, subEl);
+    // Mensuel ou annuel : un sélecteur à deux positions, l'économie de l'annuel en vue.
+    const per = txt("div", "pw-per"); per.setAttribute("role", "radiogroup"); per.setAttribute("aria-label", "Facturation");
+    const perBtns = ["monthly", "yearly"].map((id) => { const b = txt("button", "pw-per-b"); b.type = "button"; b.dataset.plan = id; b.setAttribute("role", "radio"); b.append(txt("span", null, id === "yearly" ? "Annuel" : "Mensuel")); if (id === "yearly") b.append(txt("em", "pw-per-save")); b.onclick = () => { plan = id; draw(); }; per.append(b); return b; });
     // Les formules en cases : nom, prix par mois, minutes de conversation par jour.
     const tiers = txt("div", "pw-tiers" + (onb ? " two" : "")); tiers.setAttribute("role", "radiogroup"); tiers.setAttribute("aria-label", "Formules");
     const list = onb ? ["premium", "expert"] : upgrade ? ["premium", "expert"] : ["free", "premium", "expert"];
@@ -104,8 +107,9 @@
       const n = txt("span", "pw-tier-n", tr === "free" ? "Gratuit" : TIER_NAME[tr]); if (cur) n.append(txt("span", null, " · actuel"));
       const pr = txt("span", "pw-tier-p"), mn = txt("span", "pw-tier-m"); mn.innerHTML = MIC;
       mn.append(txt("span", null, (onb ? "{0} min de conversation / jour" : "{0} min / jour").replace("{0}", String(tm[tr]))));
-      b.append(n, pr, mn); tiers.append(b); return b;
+      b.append(n, pr, txt("span", "pw-tier-y"), mn); tiers.append(b); return b;
     });
+    if (!upgrade) box.append(per);
     box.append(tiers, txt("p", "pw-tnote", onb ? "Leçons illimitées dans les deux. Ce qui change : le temps pour parler à voix haute avec les personnages." : "Conversation à voix haute avec les personnages, par jour."));
     // Le billet (inscription) ou la liste des avantages (feuille).
     const ul = txt("ul", "pw-feat");
@@ -118,9 +122,8 @@
       tk.append(a, perf(), b1, route); box.append(tk);
     } else box.append(ul);
     const go = txt("button", "pw-cta"); go.type = "button";
-    const thenRow = txt("p", "pw-then-row"), then = txt("span", "pw-then"), other = txt("button", "pw-plan linkbtn"); other.type = "button";
-    other.onclick = () => { plan = plan === "yearly" ? "monthly" : "yearly"; draw(); };
-    thenRow.append(then, txt("span", "pw-sep", " · "), other);
+    const thenRow = txt("p", "pw-then-row"), then = txt("span", "pw-then");
+    thenRow.append(then);
     const no = txt("button", "pw-later"); no.type = "button"; no.textContent = upgrade ? "Rester en Premium" : pv ? "Fermer l'aperçu" : "Plus tard"; no.onclick = later;
     if (lock && !pv) no.hidden = true;
     box.append(go, thenRow);
@@ -157,7 +160,12 @@
     function draw() {
       const td = trialOf(sel, plan), pr = shown(sel, plan);
       tierBtns.forEach((b) => { const tr = b.dataset.tier, on = tr === sel; b.classList.toggle("sel", on); if (b.tagName === "BUTTON") b.setAttribute("aria-checked", String(on));
-        b.querySelector(".pw-tier-p").replaceChildren(...(tr === "free" ? [money(0).replace(/[.,]00(?=\D|$)/, "")] : [plan === "yearly" ? perMonth(tr) : shown(tr, "monthly"), txt("small", null, " / mois")])); });
+        b.querySelector(".pw-tier-p").replaceChildren(...(tr === "free" ? [money(0).replace(/[.,]00(?=\D|$)/, "")] : [plan === "yearly" ? perMonth(tr) : shown(tr, "monthly"), txt("small", null, " / mois")]));
+        // Sous le prix : en annuel, le prix mensuel barré et le montant facturé par an ; en mensuel, « sans engagement ».
+        const y = b.querySelector(".pw-tier-y"); y.replaceChildren();
+        if (tr !== "free") { if (plan === "yearly") { if (saving(tr) > 0) y.append(txt("s", null, shown(tr, "monthly")), " "); y.append(txt("span", null, "{0} par an".replace("{0}", shown(tr, "yearly")))); } else y.append(txt("span", null, "Sans engagement")); } });
+      const sv = saving(sel === "free" ? "premium" : sel);
+      perBtns.forEach((b) => { const on = b.dataset.plan === plan; b.classList.toggle("sel", on); b.setAttribute("aria-checked", String(on)); if (b.dataset.plan === "yearly") { const e = b.querySelector(".pw-per-save"); e.textContent = sv > 0 ? "−{0} %".replace("{0}", String(sv)) : ""; e.hidden = !(sv > 0); } });
       ul.replaceChildren(); FEAT[sel].forEach((f) => { const li = txt("li"); li.innerHTML = CHECK; li.append(txt("span", null, f.replace("{1}", String(em[sel])))); ul.append(li); });
       if (onb) {
         subEl.textContent = ended ? "Choisis ton billet pour continuer ton voyage." : td ? "{0} jours offerts pour essayer. Annulable à tout moment.".replace("{0}", String(td)) : sel === "expert" ? "Pour parler une heure par jour. Annulable à tout moment." : "Annulable à tout moment.";
@@ -166,26 +174,25 @@
         if (td) { const r = txt("div", "pw-route"); [["Aujourd'hui", "Tout est ouvert"], ["Jour {0}".replace("{0}", String(Math.max(1, td - 2))), "Rappel"], ["Jour {0}".replace("{0}", String(td)), (plan === "yearly" ? "{0} / an" : "{0} / mois").replace("{0}", pr)]].forEach(([b, s]) => { const st = txt("div", "pw-stop"); st.append(txt("i"), txt("b", null, b), txt("span", null, s)); r.append(st); }); route.append(perf(), r); }
       }
       if (iap) go.disabled = offerErr || !storeOf(sel, plan);
-      other.textContent = plan === "yearly" ? "Mensuel : {0}".replace("{0}", shown(sel, "monthly")) : "Annuel : {0} (−{1} %)".replace("{0}", shown(sel, "yearly")).replace("{1}", String(saving(sel)));
-      other.dataset.plan = plan === "yearly" ? "monthly" : "yearly";
-      if (iap && offerErr) { then.textContent = "L'App Store ou Google Play ne répond pas pour l'instant. Réessaie dans un moment."; other.hidden = true; thenRow.classList.add("err"); go.textContent = sel === "expert" ? "Choisir Expert" : "Choisir Premium"; return; }
-      other.hidden = upgrade;
-      const per = (plan === "yearly" ? "{0} par an" : "{0} par mois").replace("{0}", pr);
-      then.textContent = td ? (plan === "yearly" ? "Puis {0} par an" : "Puis {0} par mois").replace("{0}", pr) : per;
+      if (iap && offerErr) { then.textContent = "L'App Store ou Google Play ne répond pas pour l'instant. Réessaie dans un moment."; thenRow.classList.add("err"); go.textContent = sel === "expert" ? "Choisir Expert" : "Choisir Premium"; return; }
+      // Sous le bouton : ce qui sera prélevé, et en annuel ce que ça fait par mois.
+      then.textContent = (plan === "yearly" ? (td ? "Puis {0} par an, soit {1} par mois" : "{0} par an, soit {1} par mois") : (td ? "Puis {0} par mois, sans engagement" : "{0} par mois, sans engagement")).replace("{0}", pr).replace("{1}", perMonth(sel));
       go.textContent = upgrade ? "Passer à Expert" : td ? (onb ? "Commencer l'essai gratuit" : "Essayer {0} jours gratuitement".replace("{0}", String(td))) : sel === "expert" ? (t0 === "free" ? "Choisir Expert" : "Passer à Expert") : "Choisir Premium";
     }
     go.onclick = async () => {
       if (pv) { close(); speakNote("Aperçu : aucun paiement n'est lancé."); setTimeout(() => celebrate(true), 250); return; }
-      go.disabled = true; const was = go.textContent; go.textContent = upgrade ? "Un instant…" : "Ouverture du paiement…";
+      // Le store met parfois quelques secondes à ouvrir sa fenêtre : le bouton tourne et l'écran est figé, pour qu'on voie que ça avance.
+      const busy = (on) => { go.classList.toggle("busy", on); box.classList.toggle("pw-busy", on); go.setAttribute("aria-busy", String(on)); };
+      go.disabled = true; const was = go.textContent; go.textContent = upgrade ? "Un instant…" : "Ouverture du paiement…"; busy(true);
       if (iap) {
         // Achat dans l'App Store / Google Play, puis le serveur relit l'abonnement chez RevenueCat.
         try {
           await NATIVE.iapBuy(sel, plan, upgrade ? String(PLAN.product || "") : "");
-          go.textContent = "Un instant…";
+          go.textContent = "Activation de ton billet…";
           for (let k = 0; k < 4; k++) { PLAN = await (await W.call("billing", { action: "store_sync" })).json(); if (tier() === sel || (sel === "premium" && premium())) break; await new Promise((r) => setTimeout(r, 1500)); }
           ls.set("ipp-plan", PLAN); close(); celebrate();
         } catch (e) {
-          go.disabled = false; go.textContent = was;
+          go.disabled = false; go.textContent = was; busy(false);
           if (!(e && e.code === "cancel")) speakNote("L'achat n'a pas pu se faire. Rien n'a été prélevé. Réessaie dans un moment.");
         }
         return;
@@ -193,7 +200,7 @@
       try {
         if (upgrade) { PLAN = await (await W.call("billing", { action: "change", tier: "expert" })).json(); ls.set("ipp-plan", PLAN); close(); celebrate(); return; }
         const r = await (await W.call("billing", { action: "checkout", plan, tier: sel, return_url: back(), ui: ui() })).json(); if (r.url) { location.href = r.url; return; } throw new Error("url");
-      } catch (e) { go.disabled = false; go.textContent = was; speakNote(e && e.code === "already" ? "Tu as déjà un abonnement : change de formule depuis ton profil." : "Le paiement ne s'ouvre pas pour l'instant. Réessaie dans un moment."); if (e && e.code === "already") { close(); refresh(); } }
+      } catch (e) { go.disabled = false; go.textContent = was; busy(false); speakNote(e && e.code === "already" ? "Tu as déjà un abonnement : change de formule depuis ton profil." : "Le paiement ne s'ouvre pas pour l'instant. Réessaie dans un moment."); if (e && e.code === "already") { close(); refresh(); } }
     };
     draw();
     // Application mobile sans paiement branché : pas de paiement par carte ici. Site sans paiement par carte : l'abonnement se prend dans l'app.

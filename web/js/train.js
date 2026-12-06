@@ -293,6 +293,7 @@
     spark: '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
     test: '<path d="M8 3h8v3H8z"/><path d="M6 5H5v16h14V5h-1"/><path d="M9 13l2 2 4-4"/>',
   };
+  const BIPH = { book: "book-open", flame: "fire", chat: "chat-circle", star: "star", target: "target", words: "cards", fix: "wrench", spark: "sparkle", test: "exam" };
   const BADGES = [
     ["l1", "book", "Premier pas", "Terminer une leçon", (s) => [s.lessons, 1]],
     ["l10", "book", "Bon élève", "10 leçons terminées", (s) => [s.lessons, 10]],
@@ -320,7 +321,7 @@
   }
   function badgeEl(b, isNew) {
     const d = el("div", "bdg" + (b.got ? " got" : "") + (isNew ? " new" : ""));
-    const i = el("span", "bdg-ic"); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BI[b.ic] + "</svg>"; d.append(i);
+    const i = el("span", "bdg-ic"); i.innerHTML = window.PHI && BIPH[b.ic] ? PHI(BIPH[b.ic]) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BI[b.ic] + "</svg>"; d.append(i);
     d.append(txt("b", null, b.name), txt("small", null, b.got ? b.desc : b.n + " / " + b.t));
     if (!b.got) { const p = el("span", "bdg-p"); const f = el("i"); f.style.width = Math.round(100 * b.n / b.t) + "%"; p.append(f); d.append(p); }
     d.setAttribute("aria-label", b.name + " : " + (b.got ? "obtenu" : b.n + " sur " + b.t) + ". " + b.desc);

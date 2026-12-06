@@ -25,7 +25,7 @@
   // Pour le propriétaire, un problème de configuration affiche la cause exacte donnée par le serveur.
   const baseFail = aiFail;
   aiFail = function (e) {
-    if (e && e.code === "not_configured" && W.me && W.me.owner && e.message) return e.message + " Vérifie dans Mon compte → Vérifier la configuration.";
+    if (e && e.code === "not_configured" && W.me && W.me.owner && e.message) return e.message + " Vérifie dans Compte → Admin → Vérifier la configuration.";
     return baseFail(e);
   };
 
@@ -99,44 +99,59 @@
   const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, "");
 
   /* ---------- Mon compte ---------- */
-  async function account() {
-    cur = null; qbar(null, null, "Mon compte"); view = "account";
-    body.append(el("div", "kind", "Compte"));
+  // Une page courte, en onglets : Profil, Voix, Abonnement, Données (et Admin pour le propriétaire).
+  let accTab = "profil";
+  async function account(tab) {
+    if (typeof tab === "string") accTab = tab;
+    cur = null; view = "account"; root.innerHTML = ""; stopSpeech(); window.scrollTo(0, 0);
+    const hd = el("header", "sub-hd"), bk = el("button", "icon-btn"); bk.type = "button"; bk.setAttribute("aria-label", "Retour");
+    bk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    bk.onclick = () => (window.UI ? UI.go("profile") : home());
+    hd.append(bk, el("h1", null, "Compte")); root.append(hd);
+    body = el("main", "body acc"); root.append(body);
     const me = W.me || await W.loadMe();
     const u = W.user || {};
-    body.append(el("h2", null, (me && me.name) || "Mon compte"));
-    const facts = el("div", "cj-facts");
-    const fact = (k, v) => { const d = el("div"), a = el("span", "count"), b = el("b"); a.textContent = k; b.textContent = v; d.append(a, b); facts.append(d); };
-    fact("E-mail", u.email || (me && me.email) || "");
-    if (me && me.limits) fact("Assistant aujourd'hui", (me.used && me.used.calls || 0) + " / " + me.limits.calls + " demandes");
-    fact("Micro", VO.native() ? "reconnaissance du téléphone" : VO.server() ? "transcription par le serveur" : "indisponible ici");
-    body.append(facts);
+    const mail = u.email || (me && me.email) || "";
+    // Identité : pastille, prénom, e-mail.
+    const idr = el("div", "acc-id"), av = el("span", "acc-av", (((me && me.name) || mail || "?").trim().charAt(0) || "?").toUpperCase()); av.setAttribute("aria-hidden", "true");
+    const idt = el("div", "acc-idt"), idn = el("b", null, (me && me.name) || "Mon compte"); idt.append(idn, el("span", null, mail)); idn.setAttribute("data-no-i18n", ""); idt.lastChild.setAttribute("data-no-i18n", "");
+    idr.append(av, idt); body.append(idr);
+    const TABS = [["profil", "Profil"], ["voix", "Voix"], ["abo", "Abonnement"], ["donnees", "Données"]]; if (me && me.owner) TABS.push(["admin", "Admin"]);
+    if (!TABS.some((t) => t[0] === accTab)) accTab = "profil";
+    const tabs = el("div", "acc-tabs"); tabs.setAttribute("role", "tablist"); body.append(tabs);
+    const pane = {};
+    const show = (id) => { accTab = id; TABS.forEach(([k]) => { const on = k === id; pane[k].hidden = !on; const t = tabs.querySelector('[data-tab="' + k + '"]'); t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; }); };
+    TABS.forEach(([k, label]) => { const t = el("button", "acc-tab", label); t.type = "button"; t.dataset.tab = k; t.setAttribute("role", "tab"); t.onclick = () => show(k); tabs.append(t); pane[k] = el("div", "acc-pane"); pane[k].setAttribute("role", "tabpanel"); pane[k].dataset.pane = k; body.append(pane[k]); });
+    const sbtn = (label, kind) => { const x = el("button", "acc-btn" + (kind ? " " + kind : ""), label); x.type = "button"; return x; };
 
-    // Prénom affiché
-    const nm = el("section", "panel"); nm.append(el("h2", null, "Ton prénom"));
-    const f = typeBox("Ton prénom", "Enregistrer", async (v) => {
-      f.lock(true);
-      try { const r = await W.admin("rename", { name: v }); if (me) me.name = r.name; who = r.name; setSync(syncState); speakNote("Prénom enregistré."); }
-      catch (e) { speakNote(aiFail(e)); }
-      f.lock(false);
-    });
-    f.inp.value = (me && me.name) || ""; f.keys.remove(); const mic0 = f.w.querySelector(".mic"); if (mic0) mic0.remove();
-    nm.append(f.w); body.append(nm);
+    // Profil : prénom, e-mail
+    const nm = el("section", "panel"); nm.append(el("h2", null, "Profil"));
+    const nf = el("form", "acc-form"), nl = el("label", null, "Prénom"), ni = document.createElement("input"); ni.id = "acc-name"; nl.htmlFor = ni.id; ni.type = "text"; ni.autocomplete = "given-name"; ni.maxLength = 40; ni.value = (me && me.name) || "";
+    const ns = sbtn("Enregistrer", "primary"); ns.type = "submit"; ns.disabled = true; ni.oninput = () => { ns.disabled = !ni.value.trim() || ni.value.trim() === ((me && me.name) || ""); };
+    nf.onsubmit = async (ev) => {
+      ev.preventDefault(); const v = ni.value.trim(); if (!v) return; ns.disabled = true;
+      try { const r = await W.admin("rename", { name: v }); if (me) me.name = r.name; who = r.name; idn.textContent = r.name; av.textContent = r.name.charAt(0).toUpperCase(); setSync(syncState); speakNote("Prénom enregistré."); }
+      catch (e) { ns.disabled = false; speakNote(aiFail(e)); }
+    };
+    const nrow = el("div", "acc-inrow"); nrow.append(ni, ns); nf.append(nl, nrow);
+    const ml = el("div", "acc-kv"); ml.append(el("span", null, "E-mail"), el("b", null, mail)); ml.lastChild.setAttribute("data-no-i18n", "");
+    nm.append(nf, ml); pane.profil.append(nm);
 
-    const ib = installBox(); if (ib) body.append(ib);
+    const ib = installBox(); if (ib) pane.profil.append(ib);
 
     // Micro
     if (VO.available()) {
       const mt = el("section", "panel"); mt.append(el("h2", null, "Tester le micro"));
       mt.append(el("p", "fr", "Touche le bouton et dis une phrase en " + LN() + ", par exemple « Buongiorno, come stai ? »."));
       const out = el("p", "car-heard"); out.hidden = true;
-      const t = btn("Écouter"); t.onclick = async () => {
+      const t = sbtn("Écouter"); t.onclick = async () => {
         t.disabled = true; t.textContent = "J'écoute…"; out.hidden = false; out.textContent = "…";
         try { const r = await VO.listen({ onPartial: (x) => { out.textContent = "« " + x + " »"; } }); out.textContent = r.text ? "« " + r.text + " »" : "Rien entendu. Vérifie que l'app a accès au micro."; }
         catch (e) { out.textContent = VO.failText(e); }
         t.disabled = false; t.textContent = "Écouter";
       };
-      mt.append(t, out); body.append(mt);
+      const mode = el("p", "fr small acc-mic", VO.native() ? "Micro : reconnaissance du téléphone" : VO.server() ? "Micro : transcription par le serveur" : "Micro : indisponible ici");
+      mt.append(t, out, mode); pane.voix.append(mt);
     }
 
     // Voix
@@ -162,7 +177,12 @@
       SAMPLES.forEach(([who, name, line]) => { const b = btn(name); b.onclick = () => { stopSpeech(); VO.say(line, VO.IT(), 0.95, who); }; row.append(b); });
       tv.append(row); vx.append(tv);
     }
-    body.append(vx);
+    pane.voix.prepend(vx);
+
+    // Abonnement : le billet (formule, essai, gestion) et l'usage du jour.
+    if (window.PREM && PREM.profileTop) PREM.profileTop(pane.abo);
+    if (me && me.limits) { const us = el("section", "panel"); us.append(el("h2", null, "Aujourd'hui")); const kv = el("div", "acc-kv"); kv.append(el("span", null, "Demandes à l'assistant"), el("b", null, (me.used && me.used.calls || 0) + " / " + me.limits.calls)); us.append(kv); pane.abo.append(us); }
+    if (!pane.abo.children.length) pane.abo.append(el("p", "fr", "Aucun abonnement sur ce compte."));
 
     // Mémoire des conversations
     const mm = el("section", "panel mem"); mm.append(el("h2", null, "Ce que les personnages savent de toi"));
@@ -176,15 +196,15 @@
       clr.onclick = () => { if (!clr.dataset.sure) { clr.dataset.sure = 1; clr.textContent = "Confirmer : tout oublier"; return; } S.mem = {}; save(); account(); };
       mm.append(clr);
     }
-    body.append(mm);
+    pane.donnees.append(mm);
 
     // Mot de passe
     const pw = el("section", "panel"); pw.append(el("h2", null, "Mot de passe"));
-    pw.append(el("p", "fr", "Pour te connecter sur un autre appareil ou dans l'app installée : ton e-mail et ce mot de passe. Ton téléphone peut le retenir."));
+    pw.append(el("p", "fr small", "Pour te connecter sur un autre appareil : ton e-mail et ce mot de passe."));
     const pf = el("form", "gate-form");
     const hid = document.createElement("input"); hid.type = "email"; hid.autocomplete = "username"; hid.value = u.email || ""; hid.hidden = true;
     const pl = el("label", null, "Nouveau mot de passe"), pi = document.createElement("input"); pi.id = "acc-pass"; pl.htmlFor = pi.id; pi.type = "password"; pi.autocomplete = "new-password"; pi.required = true;
-    const ps = el("button", "btn", "Enregistrer le mot de passe"); ps.type = "submit"; const pm = el("p", "fr"); pm.hidden = true; pm.setAttribute("role", "status");
+    const ps = sbtn("Enregistrer", "primary"); ps.id = "acc-pass-save"; ps.type = "submit"; const pm = el("p", "fr small"); pm.hidden = true; pm.setAttribute("role", "status");
     pf.onsubmit = async (ev) => {
       ev.preventDefault(); pm.hidden = false;
       if (pi.value.length < 8) { pm.textContent = "8 caractères au moins."; return; }
@@ -192,32 +212,12 @@
       try { await W.setPassword(pi.value); pm.textContent = "Mot de passe enregistré."; pi.value = ""; } catch (e) { pm.textContent = e.message; }
       ps.disabled = false;
     };
-    pf.append(hid, pl, pi, ps, pm); pw.append(pf); body.append(pw);
-
-    // Import depuis l'app Claude
-    const im = el("section", "panel"); im.append(el("h2", null, "Reprendre ma progression de l'app Claude"));
-    im.append(el("p", "fr", "Dans l'app « Italiano passo passo » de Claude, touche « Transférer ma progression » en bas de l'accueil : le texte est copié. Colle-le ici. Ta progression actuelle est conservée : les deux sont fusionnées."));
-    const ta = el("textarea"); ta.id = "import-text"; ta.placeholder = "Colle ici le texte copié"; ta.setAttribute("aria-label", "Progression à importer"); ta.rows = 3;
-    const ib2 = btn("Importer", "primary"); const msg = el("p", "fr"); msg.hidden = true; msg.setAttribute("role", "status");
-    ib2.onclick = () => {
-      let data = null;
-      const raw = ta.value.trim();
-      try { const j = JSON.parse(raw.replace(/^[^{]*/, "").replace(/[^}]*$/, "")); data = j && j.ipp === 1 && j.s ? j.s : j; } catch (e) { data = null; }
-      const valid = data && typeof data === "object" && !Array.isArray(data) && Object.keys(data).some((k) => /^\d+$/.test(k) || k.startsWith("L.") || ["v", "nb", "sr", "d", "cw"].includes(k));
-      msg.hidden = false;
-      if (!valid) { msg.textContent = "Ce texte n'est pas une progression reconnue. Recopie-le depuis l'app Claude, en entier."; return; }
-      const before = slots().filter(isDone).length;
-      S = merge(S, data); save();
-      const after = slots().filter(isDone).length;
-      msg.textContent = "Progression importée : " + after + " leçon" + (after > 1 ? "s" : "") + " terminée" + (after > 1 ? "s" : "") + (after > before ? " (+" + (after - before) + ")" : "") + ", " + vstat().nb.length + (vstat().nb.length > 1 ? " mots" : " mot") + " dans ton carnet.";
-      ta.value = "";
-    };
-    im.append(ta, ib2, msg); body.append(im);
+    const prow = el("div", "acc-inrow"); prow.append(pi, ps); pf.className = "acc-form"; pf.append(hid, pl, prow, pm); pw.append(pf); pane.profil.append(pw);
 
     if (me && me.owner) {
       const hc = el("section", "panel health"); hc.append(el("h2", null, "Vérifier la configuration"));
       hc.append(el("p", "fr", "Essaie chaque clé du serveur (Claude, voix, dictée, cache) et dit ce qui manque."));
-      const res = el("ul", "health-list"); const go = btn("Vérifier");
+      const res = el("ul", "health-list"); const go = sbtn("Vérifier");
       go.onclick = async () => {
         go.disabled = true; res.innerHTML = ""; res.append(el("li", null, "Vérification…"));
         try {
@@ -228,31 +228,33 @@
         } catch (e) { res.innerHTML = ""; res.append(el("li", "ko", e.message || aiFail(e))); }
         go.disabled = false;
       };
-      hc.append(go, res); body.append(hc);
-      const ad = btn("Membres : suivre et gérer", "primary"); ad.onclick = friends; body.append(ad);
+      hc.append(go, res); pane.admin.append(hc);
+      const mb = el("section", "panel"); mb.append(el("h2", null, "Membres"), el("p", "fr small", "Inviter, suivre la progression, offrir Premium."));
+      const ad = sbtn("Membres : suivre et gérer", "primary"); ad.onclick = friends; mb.append(ad); pane.admin.append(mb);
     }
 
-    const out = el("div", "notes");
-    const so = el("button", "linkbtn"); so.type = "button"; so.textContent = "Se déconnecter de cet appareil";
+    const out = el("section", "panel acc-session"); out.append(el("h2", null, "Session"));
+    const so = el("button", "acc-line"); so.type = "button"; so.textContent = "Se déconnecter de cet appareil";
     so.onclick = async () => {
       if (so.dataset.force) return W.signOut(true);
       so.disabled = true; const done = await W.signOut(false); so.disabled = false;
       if (!done) { so.dataset.force = 1; so.textContent = "Pas de réseau : tes derniers progrès ne sont pas encore enregistrés. Toucher encore pour te déconnecter quand même (ils seront perdus)"; }
     };
-    const del = el("button", "linkbtn"); del.type = "button"; del.textContent = "Supprimer mon compte et mes données";
+    const del = el("button", "acc-line danger"); del.type = "button"; del.textContent = "Supprimer mon compte et mes données";
     del.onclick = async () => {
       if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = "Confirmer : supprimer définitivement mon compte, ma progression et mes leçons"; return; }
       del.disabled = true;
       try { await W.admin("delete_me"); await W.signOut(true); } catch (e) { del.disabled = false; speakNote(aiFail(e)); }
     };
-    out.append(el("p", null, "Ta progression, ton carnet et tes leçons à la carte sont privés : seules les leçons du programme sont partagées entre les membres, pour qu'une leçon préparée une fois serve à tous. Ce que tu dis au micro est transcrit par ton téléphone (ou, sur iPhone, par ElevenLabs ou OpenAI) et n'est pas enregistré par l'app ; les voix naturelles sont produites par OpenAI à partir du texte des réponses."));
+    const pv = el("section", "panel"); pv.append(el("h2", null, "Confidentialité"), el("p", "fr small", "Ta progression, ton carnet et tes leçons à la carte sont privés : seules les leçons du programme sont partagées entre les membres, pour qu'une leçon préparée une fois serve à tous. Ce que tu dis au micro est transcrit par ton téléphone (ou, sur iPhone, par ElevenLabs ou OpenAI) et n'est pas enregistré par l'app ; les voix naturelles sont produites par OpenAI à partir du texte des réponses.")); pane.donnees.append(pv);
     // Pages publiques (exigées par l'App Store et Google Play) ; dans l'application, elles s'ouvrent dans le navigateur intégré.
     const site = "https://noelang.app/", legal = el("p", "legal-links");
     [["Confidentialité", "confidentialite.html"], ["Aide", "aide.html"]].forEach(([t, f], k) => {
       if (k) legal.append(" · ");
       const a = el("a", null, t); a.href = (window.NATIVE && NATIVE.on ? site : "") + f + (window.I18N && I18N.ui && I18N.ui !== "fr" ? "#" + I18N.ui : ""); a.target = "_blank"; a.rel = "noopener"; legal.append(a);
     });
-    out.append(so, el("br"), del, legal); body.append(out);
+    out.append(so, del); pane.profil.append(out, legal);
+    show(accTab);
   }
 
   /* ---------- Mes amis (propriétaire) ---------- */

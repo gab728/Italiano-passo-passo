@@ -46,7 +46,6 @@ Ensuite, chaque modification du dépôt republie tout automatiquement.
 ### 4. Premiers pas dans l'app
 1. Ouvre l'adresse de l'app sur ton téléphone, touche *J'ai déjà un compte* et connecte-toi avec ton e-mail et le mot de passe choisi dans Supabase (étape 2.4). Tu l'as oublié ? *Mot de passe oublié ? → Recevoir un lien par e-mail*, ouvre le lien, puis choisis un nouveau mot de passe.
 2. Installe-la sur l'écran d'accueil (iPhone : Safari → Partager → *Sur l'écran d'accueil* ; Android : menu → *Installer l'application*). Sur iPhone, l'app installée a son propre stockage : connecte-toi une fois dedans avec ton e-mail et ton mot de passe (le trousseau iCloud peut les remplir).
-3. **Reprendre ta progression** : dans l'app Claude « NOE », touche *Transférer ma progression vers l'app mobile* en bas de l'accueil, puis colle le texte dans *Mon compte → Reprendre ma progression de l'app Claude*. Rien n'est effacé : les deux progressions sont fusionnées.
 
 ## Inviter des amis
 *Profil → Inviter un ami* envoie le lien de l'app. Ton ami l'ouvre, touche *Commencer*, répond à quatre questions (pourquoi l'italien, son niveau, son temps par jour, son prénom), puis crée son compte avec son e-mail et un mot de passe. L'app démarre au niveau choisi, avec son objectif du jour ; les conversations tiennent compte de ses raisons d'apprendre.
@@ -143,7 +142,7 @@ Réglages facultatifs (secrets de la fonction) : `OPEN_SIGNUP`, `GLOBAL_DAILY_CA
 - La base est protégée par des règles par ligne : personne ne lit ni n'écrit la progression d'un autre.
 - Avec les voix naturelles, le texte des réponses (pas ta voix) est envoyé à OpenAI pour être lu à voix haute.
 - Ce qui est dit au micro est transcrit par le téléphone (Google ou Apple) ou, sur iPhone avec la transcription par le serveur, par OpenAI. L'app ne garde aucun enregistrement.
-- Chacun peut supprimer son compte et ses données depuis *Mon compte*.
+- Chacun peut supprimer son compte et ses données depuis *Progrès → Réglages → Compte* (onglet Profil).
 - Pour tes amis : dis-leur ce qui précède. Si l'app devait s'ouvrir plus largement, il faudrait une vraie politique de confidentialité.
 
 ## Sans GitHub (option manuelle)
@@ -153,6 +152,7 @@ Réglages facultatifs (secrets de la fonction) : `OPEN_SIGNUP`, `GLOBAL_DAILY_CA
 4. Dépose le dossier `web/` sur un hébergeur statique (Cloudflare Pages ou Netlify, avec un compte gratuit, par glisser-déposer).
 
 ## Pour développer
+- Les pictogrammes viennent de [Phosphor Icons](https://phosphoricons.com) (licence MIT) : `node scripts/pictos.mjs` écrit `web/js/icons.js` à partir du paquet `@phosphor-icons/core`.
 - `src/app.html` est la page de l'app Claude, source unique du code des leçons. `node scripts/build.mjs` en tire `web/js/app.js`, ajoute les accroches de la version web et assemble le catalogue (`content/` → `web/content/catalog.json`).
 - `web/js/shim.js` (connexion, base, accès à Claude), `web/js/voice.js` (micro, mode voiture, conversation), `web/js/web.js` (compte, amis, import).
 - `supabase/functions/api/index.ts` : la fonction serveur (`/claude`, `/admin`, `/stt`).
