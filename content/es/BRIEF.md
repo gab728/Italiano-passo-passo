@@ -15,7 +15,7 @@ comme modèles de format, de longueur et de ton (en remplaçant l'italien par l'
  "json": "<la leçon elle-même, en chaîne JSON (json.dumps de l'objet ci-dessous)>"}
 ```
 
-Niveaux (`level`) : base → « Bases (A1 → A2) », a2 → « A2 », b1 → « B1 ». `order` : la position de la leçon dans tout le programme
+Niveaux (`level`) : base → « Bases (A1 → A2) », a2 → « A2 », b1 → « B1 », b2 → « B2 », c1 → « C1 ». `order` : la position de la leçon dans tout le programme
 (1re leçon = 10, 2e = 20…) ; calcule-la en parcourant le plan.
 
 L'objet leçon :
