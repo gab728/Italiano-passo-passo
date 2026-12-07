@@ -1,5 +1,7 @@
 // Vérifie la forme des leçons d'italien (content/it/lessons) et leur place dans le programme.
-//   node tests/check-it.mjs
+//   node tests/check-it.mjs                        toutes les leçons, traductions comprises
+//   node tests/check-it.mjs --redac <id> <id> …    seulement ces leçons, au format complet du programme (14 à 20 mots, 18 à 24 exercices),
+//                                                  sans exiger encore leurs traductions : pour la rédaction
 // Les leçons de l'étape de départ (unité « start ») et les leçons courtes suivent un format allégé : peu de texte avant la première
 // question, une dizaine de mots, une douzaine d'exercices. Les autres gardent le format habituel.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -14,10 +16,11 @@ const slots = []; plan.levels.forEach((lv, li) => lv.units.forEach((u, ui) => u.
 { const ids = slots.map((x) => x.l.id); if (new Set(ids).size !== ids.length) E("programme", "identifiants en double");
   const st = plan.levels.flatMap((lv, li) => lv.units.map((u, ui) => ({ u, li, ui }))).filter((x) => x.u.start);
   if (st.some((x) => x.li !== 0 || x.ui !== 0)) E("programme", "une unité « start » ne peut être que la toute première"); }
+const ARGS = process.argv.slice(2), REDAC = ARGS.includes("--redac"), ONLY = ARGS.filter((a) => !a.startsWith("--"));
 const words = (h) => String(h).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
 
 for (const fn of readdirSync(join(DIR, "lessons")).filter((x) => x.endsWith(".json")).sort()) {
-  const id = fn.replace(/\.json$/, ""), f = "it/" + id; files++;
+  const id = fn.replace(/\.json$/, ""), f = "it/" + id; if (ONLY.length && !ONLY.includes(id)) continue; files++;
   let d, c; try { d = JSON.parse(readFileSync(join(DIR, "lessons", fn), "utf8")); c = JSON.parse(d.json); } catch (e) { E(f, "JSON illisible : " + e.message); continue; }
   const slot = slots.find((x) => x.l.id === id), light = !!(slot && slot.u.start);
   if (/^it-u\d/.test(id) && !slot) E(f, "absente du programme");
@@ -48,6 +51,10 @@ for (const fn of readdirSync(join(DIR, "lessons")).filter((x) => x.endsWith(".js
     else if (t === "p") { if (!Array.isArray(x[1]) || x[1].length < 4 || x[1].length > 5 || !x[1].every((q) => Array.isArray(q) && isS(q[0]) && isS(q[1]))) E(f, where + " : 4 ou 5 paires"); else if (new Set(x[1].map((q) => q[0])).size !== x[1].length || new Set(x[1].map((q) => q[1])).size !== x[1].length) E(f, where + " : paires en double"); }
     else E(f, where + " : type inconnu " + t);
   };
+  if (REDAC && !light) { if (V.length < 14 || V.length > 20) E(f, "vocab : 14 à 20 entrées pour une leçon du programme (ici " + V.length + ")"); if (X.length < 18 || X.length > 24) E(f, "ex : 18 à 24 exercices pour une leçon du programme (ici " + X.length + ")");
+    if (n("m") < 6 || n("f") < 6 || n("o") < 3 || n("p") < 1) E(f, "mélange attendu : au moins 6 m, 6 f, 3 o, 1 p (ici m=" + n("m") + " f=" + n("f") + " o=" + n("o") + " p=" + n("p") + ")");
+    X.forEach((x, i) => { if (x[0] === "m" && Array.isArray(x[2]) && x[2].length !== 4) E(f, "ex " + (i + 1) + " : 4 propositions"); if (x[0] === "p" && Array.isArray(x[1]) && x[1].length !== 5) E(f, "ex " + (i + 1) + " : 5 paires"); if (x[0] === "o" && isS(x[2]) && x[2].includes("|")) E(f, "ex " + (i + 1) + " : pas de | dans une phrase à remettre en ordre"); });
+    if (!slot) E(f, "absente du programme"); else { const pos = slots.indexOf(slot) + 1, LV = ["Bases (A1 → A2)", "A2", "B1", "B2", "C1"][slot.li]; if (d.order !== pos * 10) E(f, "order doit valoir " + pos * 10); if (d.level !== LV) E(f, "level doit valoir « " + LV + " »"); if (d.topic !== slot.l.g) E(f, "topic doit valoir le point g du programme"); if (!isS(d.why)) E(f, "champ why manquant"); if (d.status !== "published") E(f, "status doit valoir published"); } }
   const xr = light ? [10, 16] : [8, 28];
   if (X.length < xr[0] || X.length > xr[1]) E(f, "ex : " + xr[0] + " à " + xr[1] + " exercices (ici " + X.length + ")");
   X.forEach((x, i) => okEx(x, "ex " + (i + 1)));
@@ -60,7 +67,7 @@ for (const fn of readdirSync(join(DIR, "lessons")).filter((x) => x.endsWith(".js
   // Longueur : une leçon de départ reste courte.
   const screens = L.length + 1 + X.length + 1 + Q.length; if (light && screens > 22) E(f, screens + " écrans : une leçon de départ en compte 22 au plus");
   // Chaque leçon a sa traduction pour les élèves anglophones et hispanophones.
-  for (const ui of ["en", "es"]) if (!existsSync(join(DIR, "i18n", ui, fn))) E(f, "traduction " + ui + " manquante");
+  if (!REDAC) for (const ui of ["en", "es"]) if (!existsSync(join(DIR, "i18n", ui, fn))) E(f, "traduction " + ui + " manquante");
 }
 console.log(files + " leçons d'italien vérifiées, " + errs + " erreur(s)");
 process.exit(errs ? 1 : 0);

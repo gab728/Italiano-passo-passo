@@ -12,6 +12,7 @@ node tests/check-fr.mjs > /tmp/ipp-check-fr.log || { cat /tmp/ipp-check-fr.log; 
 node tests/check-en.mjs > /tmp/ipp-check-en.log || { cat /tmp/ipp-check-en.log; exit 1; }
 node tests/check-it.mjs > /tmp/ipp-check-it.log || { grep ERREUR /tmp/ipp-check-it.log; exit 1; }
 node tests/check-i18n.mjs > /tmp/ipp-check-i18n.log || { grep ERREUR /tmp/ipp-check-i18n.log; exit 1; }
+node tests/check-complet.mjs > /tmp/ipp-check-complet.log || { grep ERREUR /tmp/ipp-check-complet.log; exit 1; }
 NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/e2e.cjs; R1=$?
 NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/stt.cjs; R2=$?
 NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/voices.cjs; R3=$?
