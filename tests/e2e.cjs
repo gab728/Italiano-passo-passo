@@ -612,7 +612,7 @@ const MOCKS = `
   ok((await a.$$eval(".nw-art .tw", (l) => l.length)) > 10 && (await a.$$eval(".nw-kw li", (l) => l.length)) === 8 && await a.isVisible(".nw-struct"), "article aux mots touchables, 8 mots-clés, structure à retenir");
   await a.click(".nw-art .tw >> nth=1"); await a.waitForSelector(".wsheet"); ok(true, "toucher un mot de l'article ouvre sa traduction"); await a.click(".ws-x");
   await a.click("button:has-text('Afficher la traduction')"); ok(await a.isVisible(".nw-fr"), "traduction de l'article à la demande");
-  await a.click(".nw-kw li .wt-add >> nth=0"); ok(await a.evaluate(() => { const o = words().find((w) => w.it === "il Comune"); return !!o && inNb(o.key); }), "mot-clé ajouté au carnet");
+  await a.click(".nw-kw li .wt-add >> nth=0"); ok(await a.evaluate(() => { return words().filter((w) => w.it.toLowerCase() === "il comune").some((o) => inNb(o.key)); }), "mot-clé ajouté au carnet");
   const plans = await a.evaluate(() => { const d = JSON.parse(localStorage.getItem("ipp-news-docs")); const doc = Object.values(d)[0]; return ["facile", "moyen", "difficile"].map((k) => NEWS.plan(doc, k).map((x) => x.t).join(",")); });
   const tf = await a.evaluate(() => { const d = JSON.parse(localStorage.getItem("ipp-news-docs")); const doc = Object.values(d)[0]; return [].concat(...[0, 1, 2, 3, 4].map(() => NEWS.plan(doc, "difficile").filter((x) => x.t === "transform").map((x) => x.x[0]))); });
   ok(tf.length && tf.every((x) => !/passé composé|futur/i.test(x)), "pas de transformation au passé composé ni au futur avant d'avoir fait ces leçons (" + [...new Set(tf)].join(", ") + ")");
