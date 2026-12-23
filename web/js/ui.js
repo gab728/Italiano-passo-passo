@@ -705,7 +705,8 @@
       return { title: sc.title, sub: cap(who || ""), goal: sc.goal, img: now.img, key: themeKey(sc.title + " " + sc.role), go: now.go }; }
     const ids = ["marco", "sofia", "rosa"].filter((id) => PERSONAS[id]), id = ids[day() % ids.length], p = id && PERSONAS[id];
     if (!p) return null;
-    return { title: p.mission ? p.mission.replace(/[.!]+$/, "") : p.name, sub: "Avec " + p.name + (p.who ? ", " + p.who : ""), goal: p.mission, p, key: "cafe", go: () => openPersona(id) };
+    const tr = (x) => (window.T ? T(x) : x);
+    return { title: p.mission ? tr(p.mission).replace(/[.!]+$/, "") : p.name, sub: tr("Avec {0}").split("{0}").join(p.name) + (p.who ? ", " + tr(p.who) : ""), goal: p.mission, p, key: "cafe", go: () => openPersona(id) };
   }
   function talkHub() {
     screen("talk"); talkAll = false;

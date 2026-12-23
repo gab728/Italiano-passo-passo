@@ -237,8 +237,10 @@ function dmSystem(cfg) {
    « Salue le barista, demande un café avec per favore, remercie et dis au revoir. » →
    Salue le barista · Demande un café avec per favore · Remercie et dis au revoir. */
 function dmMissions(goal) {
+  // La mission est rédigée en français : traduite d'abord (phrase entière), puis découpée en étapes.
+  if (goal && window.T) goal = T(String(goal));
   const s = String(goal || "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").replace(/[.!…]+\s*$/, "").trim(); if (!s || /^Parler de\s*:/i.test(s)) return [];
-  const parts = s.split(/\s*[,;]\s*|\s+(?:puis|ensuite|et enfin|then|and then|luego|después)\s+/i).map((x) => x.trim().replace(/^(?:puis|ensuite|et|enfin|then|and|luego|y|después)\s+/i, "")).filter((x) => x.length > 1);
+  const parts = s.split(/\s*[,;]\s*|\s+(?:puis|ensuite|et enfin|then|and then|luego|después)\s+/i).map((x) => x.trim().replace(/^(?:puis|ensuite|et|enfin|then|and|luego|y|después)\s+/i, "").replace(/\s+(?:et|and|y)$/i, "")).filter((x) => x.length > 1);
   // Un « et » qui relie deux actions (« remercie et dis au revoir ») coupe aussi, tant qu'il reste moins de trois étapes.
   let out = [];
   parts.forEach((p) => { const k = p.split(/\s+(?:et|and|y)\s+/i); if (parts.length < 3 && k.length === 2 && k.every((x) => x.split(" ").length >= 2)) out.push(...k); else out.push(p); });
