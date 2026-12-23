@@ -47,6 +47,8 @@
   const quiet = (fn) => { try { const r = fn(); if (r && typeof r.catch === "function") r.catch(() => {}); return r; } catch (e) { return null; } };
   D.documentElement.classList.add("native", "native-" + platform);
   const N = W.NATIVE = { on: true, platform, P, iap: false };
+  // Pas d'actualité dans l'app iPhone pour l'instant : les droits sur les dépêches restent à clarifier avant l'App Store.
+  N.noNews = platform === "ios";
 
   /* ---------- Pas de service worker dans l'application : les fichiers sont déjà dans l'app ---------- */
   try {

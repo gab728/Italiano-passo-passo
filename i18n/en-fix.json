@@ -500,5 +500,7 @@
  "Aucun abonnement sur ce compte.": "No subscription on this account.",
  "Inviter, suivre la progression, offrir Premium.": "Invite, follow progress, gift Premium.",
  "Pour te connecter sur un autre appareil : ton e-mail et ce mot de passe.": "To sign in on another device: your email and this password.",
- "{0} Vérifie dans Compte → Admin → Vérifier la configuration.": "{0} Check in Account → Admin → Check the setup."
+ "{0} Vérifie dans Compte → Admin → Vérifier la configuration.": "{0} Check in Account → Admin → Check the setup.",
+ "Le mode voiture, sans les mains": "Hands-free car mode",
+ "Tout est débloqué : leçons, conversations et mode voiture.": "Everything is unlocked: lessons, conversations and car mode."
 }

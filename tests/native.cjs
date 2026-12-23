@@ -178,11 +178,17 @@ const CAP = (platform) => `
   await signup(i, "Ines");
   ok(await i.evaluate(() => NATIVE.platform === "ios" && __called("Keyboard", "setAccessoryBarVisible").some((c) => c[2].isVisible === false)), "iPhone : pas de barre « Précédent / Suivant » au-dessus du clavier");
   ok(await i.evaluate(() => !__called("TextToSpeech", "getSupportedLanguages").length && typeof speechSynthesis !== "undefined"), "iPhone : la voix du téléphone d'origine est gardée");
+  await i.evaluate(() => UI.go("words")); await i.waitForTimeout(400);
+  ok(await i.evaluate(() => NATIVE.noNews && !/Lire l'actu/.test(document.body.textContent)), "iPhone : pas d'actualité dans S'entraîner");
+  await i.evaluate(() => UI.go("news")); await i.waitForTimeout(300);
+  ok(await i.evaluate(() => !document.querySelector(".nwj-page")), "iPhone : l'écran d'actualité ne s'ouvre pas");
 
   console.log("6. Navigateur (pas d'application)");
   const w = await newPage(null);
   await signup(w, "Walter");
   ok(await w.evaluate(() => window.NATIVE && NATIVE.on === false && !document.documentElement.classList.contains("native")), "dans un navigateur, rien ne change");
+  await w.evaluate(() => UI.go("words")); await w.waitForTimeout(400);
+  ok(await w.evaluate(() => /Lire l'actu/.test(document.body.textContent)), "navigateur : l'actualité reste dans S'entraîner");
 
   await fetch(O + "/__billing?on=0");
   ok(!errors.length, "aucune erreur JavaScript" + (errors.length ? " : " + errors.slice(0, 3).join(" | ") : ""));

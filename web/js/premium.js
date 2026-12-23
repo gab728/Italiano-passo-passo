@@ -156,7 +156,7 @@
     const perMonth = (tr) => { if (!iap) return money(Math.floor(priceOf(tr, "yearly") / 12)); const x = storeOf(tr, "yearly"); if (!x || !x.amount) return "…"; try { return new Intl.NumberFormat(loc(), { style: "currency", currency: x.currency }).format(Math.floor(x.amount / 12 * 100) / 100); } catch (e) { return ""; } };
     const saving = (tr) => { if (!iap) return Math.round(100 * (1 - priceOf(tr, "yearly") / (priceOf(tr, "monthly") * 12))); const y = storeOf(tr, "yearly"), m = storeOf(tr, "monthly"); return y && m && m.amount ? Math.round(100 * (1 - y.amount / (m.amount * 12))) : 0; };
     const trialOf = (tr, pl) => { if (pv) return 7; if (upgrade || PLAN.trial_used) return 0; if (!iap) return trial ? P.trial_days : 0; const x = storeOf(tr, pl); if (!x || !x.trial) return 0; const t = x.trial; return /WEEK/i.test(t.unit) ? 7 * (t.n || 1) : /MONTH/i.test(t.unit) ? 30 * (t.n || 1) : t.n || 0; };
-    const FEAT = { premium: ["Toutes les leçons, sans attendre", "Le mode voiture et l'actu chaque jour"], expert: ["Voix naturelles des personnages pendant {1} min par jour", "Tout ce qu'offre Premium"] };
+    const FEAT = { premium: ["Toutes les leçons, sans attendre", window.NATIVE && NATIVE.noNews ? "Le mode voiture, sans les mains" : "Le mode voiture et l'actu chaque jour"], expert: ["Voix naturelles des personnages pendant {1} min par jour", "Tout ce qu'offre Premium"] };
     function draw() {
       const td = trialOf(sel, plan), pr = shown(sel, plan);
       tierBtns.forEach((b) => { const tr = b.dataset.tier, on = tr === sel; b.classList.toggle("sel", on); if (b.tagName === "BUTTON") b.setAttribute("aria-checked", String(on));
@@ -234,7 +234,7 @@
     const P0 = pv ? { status: "trialing", trial_end: new Date(Date.now() + 7 * 864e5).toISOString() } : PLAN;
     const tr = pv ? "premium" : tier(), trialing = P0.status === "trialing" && P0.trial_end, tm = talkMin();
     const yay = txt("div", "pw-confetti"); if (window.LINO) yay.append(LINO("joy", 108)); box.append(yay, txt("h2", "pw-h", tr === "expert" ? "Bienvenue en Expert !" : "Bienvenue en Premium !"));
-    box.append(txt("p", "pw-sub", trialing ? "Ton essai est ouvert jusqu'au {0}. On te prévient la veille, promis.".replace("{0}", date(P0.trial_end)) : "Tout est débloqué : leçons, conversations, mode voiture et actualité."));
+    box.append(txt("p", "pw-sub", trialing ? "Ton essai est ouvert jusqu'au {0}. On te prévient la veille, promis.".replace("{0}", date(P0.trial_end)) : (window.NATIVE && NATIVE.noNews ? "Tout est débloqué : leçons, conversations et mode voiture." : "Tout est débloqué : leçons, conversations, mode voiture et actualité.")));
     // Le billet composté.
     const tk = txt("div", "pw-tk"), a = txt("div", "pw-tk-a"), hd = txt("div", "pw-tk-hd"); hd.append(txt("span", "pw-lbl", tr === "expert" ? "Billet Expert" : "Billet Premium"));
     const two = txt("div", "pw-tk-two"), c1 = txt("div", "pw-tk-col"), c2 = txt("div", "pw-tk-col");

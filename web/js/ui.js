@@ -603,6 +603,7 @@
   /* ---------- Actu ---------- */
   let NEDIT = false;
   function newsTab() {
+    if (window.NATIVE && NATIVE.noNews) return goTab("words");
     screen("news");
     if (typeof NEWS === "undefined") { root.append(txt("p", "fr", "Chargement…")); return; }
     const host = el("div", "seg-body nwj-page"); root.append(host);
@@ -856,7 +857,7 @@
     if (C().id === "it") g.append(tcCard("verbs", "Verbes", "Les tableaux", () => cjOpen()));
     root.append(g);
     // L'actu, avec des sujets choisis d'après tes réponses à l'inscription.
-    if (typeof NEWS !== "undefined" && AI && !NEWS.locked()) { root.append(txt("h2", "tr-sec", "Lire l'actu")); root.append(NEWS.homeCard()); }
+    if (typeof NEWS !== "undefined" && AI && !NEWS.locked() && !(window.NATIVE && NATIVE.noNews)) { root.append(txt("h2", "tr-sec", "Lire l'actu")); root.append(NEWS.homeCard()); }
     // Autres façons
     root.append(txt("h2", "tr-sec", "Autres façons de s'entraîner"));
     const g2 = el("div", "tcx-grid");

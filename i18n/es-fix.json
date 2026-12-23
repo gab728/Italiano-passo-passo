@@ -565,5 +565,7 @@
  "Aucun abonnement sur ce compte.": "Ninguna suscripción en esta cuenta.",
  "Inviter, suivre la progression, offrir Premium.": "Invitar, seguir el progreso, regalar Premium.",
  "Pour te connecter sur un autre appareil : ton e-mail et ce mot de passe.": "Para iniciar sesión en otro dispositivo: tu e-mail y esta contraseña.",
- "{0} Vérifie dans Compte → Admin → Vérifier la configuration.": "{0} Compruébalo en Cuenta → Admin → Comprobar la configuración."
+ "{0} Vérifie dans Compte → Admin → Vérifier la configuration.": "{0} Compruébalo en Cuenta → Admin → Comprobar la configuración.",
+ "Le mode voiture, sans les mains": "El modo coche, manos libres",
+ "Tout est débloqué : leçons, conversations et mode voiture.": "Todo está desbloqueado: lecciones, conversaciones y modo coche."
 }
