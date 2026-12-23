@@ -1,7 +1,7 @@
 # Fiche App Store — NOE
 
 Textes de la page produit (App Store Connect → Distribution). Nom : « NOE » en français ; « NOE: Learn Languages » en anglais et « NOE: Aprende idiomas » en espagnol (« NOE » seul est déjà pris dans ces langues par un autre développeur).
-Âge : aucun contenu sensible déclaré. Prix : gratuit (abonnements dans l'app), tous pays sauf la Chine continentale. Publication manuelle après validation.
+Âge : aucun contenu sensible déclaré. Pas d'actualité dans l'app iPhone pour la v1 (droits des dépêches à clarifier). Prix : gratuit (abonnements dans l'app), tous pays sauf la Chine continentale. Publication manuelle après validation.
 Confidentialité (App Privacy) : nom, e-mail, données audio, autre contenu utilisateur, identifiant utilisateur, identifiant d'appareil, historique d'achats, interaction avec le produit — liés au compte, pour le fonctionnement (et la personnalisation pour le contenu et l'interaction), aucun suivi.
 URL d'assistance : https://noelang.app/aide.html · URL marketing : https://noelang.app/ · Confidentialité : https://noelang.app/confidentialite.html
 Copyright : 2026 GBH · Catégorie : Éducation (secondaire : Voyages)
@@ -33,15 +33,14 @@ PARLE DÈS LE PREMIER JOUR
 • Tu parles, ils te répondent et te corrigent en douceur
 • Un mode voiture, mains libres : écoute, répète, réponds, sans toucher l'écran
 
-UNE LANGUE VIVANTE
-• L'actualité du jour réécrite à ton niveau, avec ses exercices
+AU QUOTIDIEN
 • Un carnet de mots et des révisions au bon moment pour ne plus oublier
 • Ta série de jours, ton objectif du jour et, si tu veux, un rappel quotidien
 • Des amis à inviter pour avancer ensemble
 
 ABONNEMENTS
 NOE propose deux formules, chacune avec une semaine d'essai gratuit :
-• Premium : toutes les leçons, le mode voiture, l'actu et jusqu'à 20 minutes de conversation par jour — 9,99 € par mois ou 89,99 € par an
+• Premium : toutes les leçons, le mode voiture et jusqu'à 20 minutes de conversation par jour — 9,99 € par mois ou 89,99 € par an
 • Expert : tout Premium, jusqu'à 60 minutes de conversation par jour et les voix naturelles des personnages — 19,99 € par mois ou 149,99 € par an
 
 Le paiement est débité sur ton compte Apple à la fin de l'essai. L'abonnement se renouvelle automatiquement, sauf si tu le résilies au moins 24 heures avant la fin de la période en cours, dans les réglages de ton compte Apple. Les prix peuvent varier selon le pays.
@@ -76,15 +75,14 @@ SPEAK FROM DAY ONE
 • You speak, they reply and gently correct you
 • A hands-free car mode: listen, repeat and answer without touching the screen
 
-A LIVING LANGUAGE
-• Today's news rewritten for your level, with exercises
+EVERY DAY
 • A word notebook and well-timed reviews so you don't forget
 • Your daily streak, a daily goal and, if you like, a daily reminder
 • Invite friends and learn together
 
 SUBSCRIPTIONS
 NOE offers two plans, each with a one-week free trial:
-• Premium: every lesson, car mode, the news and up to 20 minutes of conversation a day — €9.99 a month or €89.99 a year
+• Premium: every lesson, car mode and up to 20 minutes of conversation a day — €9.99 a month or €89.99 a year
 • Expert: everything in Premium, up to 60 minutes of conversation a day and the characters' natural voices — €19.99 a month or €149.99 a year
 
 Payment is charged to your Apple account when the trial ends. Your subscription renews automatically unless you cancel at least 24 hours before the end of the current period, in your Apple account settings. Prices may vary by country.
@@ -119,15 +117,14 @@ HABLA DESDE EL PRIMER DÍA
 • Tú hablas, ellos te responden y te corrigen con suavidad
 • Un modo coche, manos libres: escucha, repite y responde sin tocar la pantalla
 
-UN IDIOMA VIVO
-• La actualidad del día reescrita a tu nivel, con sus ejercicios
+CADA DÍA
 • Un cuaderno de palabras y repasos en el momento justo para no olvidar
 • Tu racha de días, tu objetivo diario y, si quieres, un recordatorio cada día
 • Invita a tus amigos para avanzar juntos
 
 SUSCRIPCIONES
 NOE ofrece dos planes, cada uno con una semana de prueba gratis:
-• Premium: todas las lecciones, el modo coche, la actualidad y hasta 20 minutos de conversación al día — 9,99 € al mes o 89,99 € al año
+• Premium: todas las lecciones, el modo coche y hasta 20 minutos de conversación al día — 9,99 € al mes o 89,99 € al año
 • Expert: todo Premium, hasta 60 minutos de conversación al día y las voces naturales de los personajes — 19,99 € al mes o 149,99 € al año
 
 El pago se carga en tu cuenta de Apple al terminar la prueba. La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes del final del periodo en curso, en los ajustes de tu cuenta de Apple. Los precios pueden variar según el país.
