@@ -277,6 +277,13 @@
    "author": "Unknown authorUnknown author",
    "license": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Hungarian_family_photo_album,_photo_34.jpg"
+  },
+  "de": {
+   "src": "img/photos/ricordi-de.jpg",
+   "title": "File:Einschulung 2008.jpg",
+   "author": "Immanuel Giel",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Einschulung_2008.jpg"
   }
  },
  "festa": {
@@ -351,6 +358,13 @@
    "author": "Florian Höfer",
    "license": "CC BY-SA 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Brazil_paraty_narrow_street.jpg"
+  },
+  "de": {
+   "src": "img/photos/casa-de.jpg",
+   "title": "File:Greifswalder206 in PrenzlBerg - Elitekino.jpg",
+   "author": "Boonekamp d.i. Günter Haase",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Greifswalder206_in_PrenzlBerg_-_Elitekino.jpg"
   }
  },
  "treno": {
@@ -395,6 +409,13 @@
    "author": "Wilfredo Rodríguez (Wilfredor)",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Metro_de_S%C3%A3o_Paulo,_Sa%C3%BAde_Station,_Brazil.jpg"
+  },
+  "de": {
+   "src": "img/photos/treno-de.jpg",
+   "title": "File:German Railways ICE TD train at Cologne, Hohenzollern Bridge - Deutsche Bahn ICE TD - Köln, Hohenzollernbrücke (26431595882).jpg",
+   "author": "Andrew Bone from Weymouth, England",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:German_Railways_ICE_TD_train_at_Cologne,_Hohenzollern_Bridge_-_Deutsche_Bahn_ICE_TD_-_K%C3%B6ln,_Hohenzollernbr%C3%BCcke_(26431595882).jpg"
   }
  },
  "cucina": {
@@ -594,6 +615,13 @@
    "author": "Wilfredo Rodríguez (Wilfredor)",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Ipanema_and_Leblon_as_seen_from_Morro_Dois_Irm%C3%A3os,_with_Lagoa_and_Cantagalo_in_the_background,_Rio_de_Janeiro,_Brazil.jpg"
+  },
+  "de": {
+   "src": "img/photos/generico-de.jpg",
+   "title": "File:Brandenburger Tor nachts.jpg",
+   "author": "Thomas Wolf, www.foto-tw.de",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_nachts.jpg"
   }
  },
  "mercato": {

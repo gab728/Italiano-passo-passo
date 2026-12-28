@@ -62,6 +62,7 @@ for (const [key, byC] of Object.entries(LIST)) {
       const d = await api({ generator: "search", gsrsearch: spec.q + " filetype:bitmap", gsrnamespace: "6", gsrlimit: "30", ...II });
       const pages = ((d.query && d.query.pages) || []).sort((a, b) => (a.index || 0) - (b.index || 0));
       hit = pick(pages, used);
+      if (!hit) console.log("  aucune retenue parmi " + pages.length + " : " + pages.slice(0, 6).map((p) => { const ii = p.imageinfo && p.imageinfo[0]; return ii ? ii.width + "x" + ii.height + " " + ii.mime + " " + strip(ii.extmetadata && ii.extmetadata.LicenseShortName && ii.extmetadata.LicenseShortName.value) : "sans info"; }).join(" | "));
     }
     if (!hit) { miss.push(key + "/" + c); continue; }
     const r = await fetch(hit.thumb, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) }).catch((e) => ({ ok: false, status: e.message }));
