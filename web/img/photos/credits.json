@@ -240,6 +240,13 @@
    "author": "Pirate 064",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Open_Foundation_Office_Launch(_Office_Space).jpg"
+  },
+  "de": {
+   "src": "img/photos/ufficio-de.jpg",
+   "title": "File:Frankfurt, Bürogebäude am Westhafen.jpg",
+   "author": "Gerd Fahrenhorst",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Frankfurt,_B%C3%BCrogeb%C3%A4ude_am_Westhafen.jpg"
   }
  },
  "ricordi": {
@@ -358,13 +365,6 @@
    "author": "Florian Höfer",
    "license": "CC BY-SA 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Brazil_paraty_narrow_street.jpg"
-  },
-  "de": {
-   "src": "img/photos/casa-de.jpg",
-   "title": "File:Greifswalder206 in PrenzlBerg - Elitekino.jpg",
-   "author": "Boonekamp d.i. Günter Haase",
-   "license": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Greifswalder206_in_PrenzlBerg_-_Elitekino.jpg"
   }
  },
  "treno": {

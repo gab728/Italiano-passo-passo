@@ -68,8 +68,9 @@
     [/enfance|souvenir|bambino|ricord|passe/, "ricordi"], [/anniversaire|compleanno|festa|fete|shabbat/, "festa"], [/coloc|coinquilin|appart|voisin|maison|casa/, "casa"],
     [/train|treno|aereo|avion|opinion|debat/, "treno"], [/cuisine|cucina|recette|ricetta|nonna|manger/, "cucina"], [/voyage|viaggio|vacanz|hotel|reserv/, "viaggio"],
     [/culture|cinema|film|musique|art|livre/, "cultura"], [/week-end|weekend|ami|amic|present|famille/, "amici"]];
-  // Photo du thème (Wikimedia Commons, dans web/img/photos) quand elle existe pour la langue, sinon l'illustration.
-  const photoOf = (k) => { const P = window.PHOTOS || {}, x = P[k] && (P[k][C().id] || P[k].it); return x && x.src ? x.src : null; };
+  // Photo du thème (Wikimedia Commons, dans web/img/photos) quand elle existe pour la langue étudiée, sinon l'illustration
+  // (jamais la photo d'un autre pays).
+  const photoOf = (k) => { const P = window.PHOTOS || {}, x = P[k] && P[k][C().id]; return x && x.src ? x.src : null; };
   const themeKey = (s) => { const t = bare(s || ""); const hit = THEME_IMG.find(([re]) => re.test(t)); return hit ? hit[1] : "generico"; };
   const themeImg = (s) => { const k = themeKey(s); return photoOf(k) || "img/themes/" + k + ".svg"; };
   const keyImg = (k) => photoOf(k) || "img/themes/" + k + ".svg";
