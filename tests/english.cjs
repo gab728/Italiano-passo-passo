@@ -37,7 +37,7 @@ const MOCKS = `
   ok(/l'anglais/.test(await p.textContent(".g-lead")), "accueil : « L'italien, l'espagnol, l'anglais ou l'hébreu… »");
   await p.click(".g-cta"); await p.waitForSelector(".g-langs"); await p.click(".g-cta"); await p.waitForSelector(".g-langs");
   const langs = await p.evaluate(() => [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent));
-  ok(langs.join() === "Italien,Espagnol,Hébreu,Anglais", "francophone : italien, espagnol, hébreu ou anglais : " + langs.join(", "));
+  ok(langs.join() === "Italien,Espagnol,Hébreu,Anglais,Allemand", "francophone : italien, espagnol, hébreu, anglais ou allemand : " + langs.join(", "));
   await p.click(".g-choice:has-text('Anglais')"); await p.click(".g-cta");
   ok(/Pourquoi l'anglais/.test(await p.textContent(".g-screen h1")), "« Pourquoi l'anglais ? »");
   ok(/États-Unis/.test(await p.textContent(".g-screen")), "motivation : voyager aux États-Unis ou au Royaume-Uni");
@@ -96,7 +96,7 @@ const MOCKS = `
   ok(/inglés/.test(await q.textContent(".g-lead")), "accueil en espagnol : « Italiano, inglés, hebreo o francés… »");
   await q.click(".g-cta"); await q.waitForSelector(".g-langs"); await q.click(".g-cta"); await q.waitForSelector(".g-langs");
   const e1 = await q.evaluate(() => [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent));
-  ok(e1.join() === "Italiano,Hebreo,Francés,Inglés", "hispanophone : italien, hébreu, français ou anglais : " + e1.join(", "));
+  ok(e1.join() === "Italiano,Hebreo,Francés,Inglés,Alemán", "hispanophone : italien, hébreu, français, anglais ou allemand : " + e1.join(", "));
   await q.click(".g-choice:has-text('Inglés')"); await q.click(".g-cta");
   ok(/inglés/.test(await q.textContent(".g-screen h1")), "« ¿Por qué el inglés? » : " + await q.textContent(".g-screen h1"));
   await q.click(".g-choice:nth-child(1)"); await q.click(".g-cta");
@@ -121,7 +121,7 @@ const MOCKS = `
   await r.goto(O + "/"); await r.waitForSelector(".g-hello"); await r.waitForFunction(() => window.I18N && I18N.loaded());
   await r.click(".g-cta"); await r.waitForSelector(".g-langs"); await r.click(".g-cta"); await r.waitForSelector(".g-langs");
   const f1 = await r.evaluate(() => [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent));
-  ok(f1.join() === "Italian,Spanish,Hebrew,French", "anglophone : pas de cours d'anglais : " + f1.join(", "));
+  ok(f1.join() === "Italian,Spanish,Hebrew,French,German", "anglophone : pas de cours d'anglais : " + f1.join(", "));
   const cen = await (await fetch(O + "/content/catalog-en.json")).json();
   ok(!cen.courses.en && !Object.values(cen.lessons).some((l) => l.course === "en"), "le catalogue des anglophones n'a pas l'anglais");
   const cat = await (await fetch(O + "/content/catalog.json")).json();
