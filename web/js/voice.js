@@ -251,6 +251,15 @@ const VO = (() => {
   function command(text) {
     const t = toks(text); if (!t.length || t.length > 4) return null;
     const s = t.join(" ");
+    // Portugais du Brésil (langue apprise) : seulement dans ce cours.
+    if (typeof C === "function" && C().id === "pt") {
+      if (/^(de novo|repete|repita|repetir|outra vez|mais uma vez|pode repetir|repete por favor)$/.test(s)) return "repeat";
+      if (/^(proximo|proxima|seguinte|pula|pular|passa|avanca)$/.test(s)) return "skip";
+      if (/^(parar|chega|chega por hoje|pausa|stop|acabou|terminei)$/.test(s)) return "stop";
+      if (/^(nao sei|eu nao sei|sei la|nao faco ideia|esqueci|nao lembro)$/.test(s)) return "dunno";
+      if (/^(mais devagar|devagar|mais lento|fala mais devagar)$/.test(s)) return "slower";
+      return /^(je sais pas|je ne sais pas|j sais pas|sais pas|chais pas|aucune idee|j ai oublie|no se|no lo se|ni idea|i don t know|i dont know|ich wei(?:ss)? nicht|keine ahnung)$/.test(s) ? "dunno" : null;
+    }
     // Allemand (langue apprise) : seulement dans ce cours, avant les autres langues.
     if (typeof C === "function" && C().id === "de") {
       if (/^(nochmal|noch mal|noch einmal|wiederholen|wiederhol das|bitte nochmal|wie bitte|was|wie)$/.test(s)) return "repeat";
@@ -542,7 +551,7 @@ audioSetup = function () {
 /* ---------- Conversation à voix haute avec Claude ---------- */
 let VC = null;
 // Mots de commande à voix haute, selon la langue apprise.
-const VCMD = () => ({ he: { rep: "שׁוּב", repT: "shouv", skip: "הַבָּא", skipT: "haba", stop: "דַּי", stopT: "dai", slow: "לְאַט" }, es: { rep: "otra vez", skip: "siguiente", stop: "basta", slow: "más despacio" }, fr: { rep: "répète", skip: "suivant", stop: "stop", slow: "plus lentement" }, en: { rep: "repeat", skip: "next", stop: "stop", slow: "slower" }, de: { rep: "nochmal", skip: "weiter", stop: "stopp", slow: "langsamer" } }[C().id] || { rep: "ripeti", skip: "avanti", stop: "basta", slow: "più piano" });
+const VCMD = () => ({ he: { rep: "שׁוּב", repT: "shouv", skip: "הַבָּא", skipT: "haba", stop: "דַּי", stopT: "dai", slow: "לְאַט" }, es: { rep: "otra vez", skip: "siguiente", stop: "basta", slow: "más despacio" }, fr: { rep: "répète", skip: "suivant", stop: "stop", slow: "plus lentement" }, en: { rep: "repeat", skip: "next", stop: "stop", slow: "slower" }, de: { rep: "nochmal", skip: "weiter", stop: "stopp", slow: "langsamer" }, pt: { rep: "de novo", skip: "próximo", stop: "chega", slow: "mais devagar" } }[C().id] || { rep: "ripeti", skip: "avanti", stop: "basta", slow: "più piano" });
 const vcw = (k) => { const v = VCMD(); return v[k] + (v[k + "T"] ? " » (" + v[k + "T"] + ")" : " »"); };
 function vLevel() {
   const cu = current(), done = slots().filter(isDone);

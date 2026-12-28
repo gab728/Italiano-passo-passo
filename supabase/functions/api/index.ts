@@ -861,7 +861,13 @@ export const NEWS_FEEDS_DE: Record<string, string> = {
   une: TS(""), allemagne: TS("inland/"), politique: TS("inland/innenpolitik/"), monde: TS("ausland/"), europe: TS("ausland/europa/"),
   economie: TS("wirtschaft/"), sciences: TS("wissen/"), sante: TS("wissen/gesundheit/"),
 };
-const FEEDS: Record<string, Record<string, string>> = { it: NEWS_FEEDS, he: NEWS_FEEDS_HE, es: NEWS_FEEDS_ES, fr: NEWS_FEEDS_FR, en: NEWS_FEEDS_EN, de: NEWS_FEEDS_DE };
+// Portugais : les rubriques de l'Agência Brasil (EBC, agence publique de presse brésilienne).
+const AB = (p: string) => "https://agenciabrasil.ebc.com.br/rss/" + p + "/feed.xml";
+export const NEWS_FEEDS_PT: Record<string, string> = {
+  une: "https://agenciabrasil.ebc.com.br/feed/ultimasnoticias/feed.xml", politique: AB("politica"), economie: AB("economia"), monde: AB("internacional"),
+  societe: AB("geral"), education: AB("educacao"), sante: AB("saude"), culture: AB("cultura"), sport: AB("esportes"),
+};
+const FEEDS: Record<string, Record<string, string>> = { it: NEWS_FEEDS, he: NEWS_FEEDS_HE, es: NEWS_FEEDS_ES, fr: NEWS_FEEDS_FR, en: NEWS_FEEDS_EN, de: NEWS_FEEDS_DE, pt: NEWS_FEEDS_PT };
 const unxml = (t: string) => t.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ")
   .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
   .replace(/\s+/g, " ").trim();

@@ -377,7 +377,7 @@
     const pl = document.getElementById("lp-plane"); if (pl) { const w = $("div", "gb-plane"); w.append(pl.content.cloneNode(true)); brand.append(w); }
     art.append(brand);
     const bd = $("div", "g-board"), hd = $("div", "gb-hd"); hd.append($("span", null, "DÉPARTS"), $("span", "tb-live", "EMBARQUEMENT")); bd.append(hd);
-    [["it", "ROMA", "Ciao"], ["es", "MADRID", "¡Hola!"], ["en", "LONDON", "Hello"], ["de", "BERLIN", "Hallo"], ["fr", "PARIS", "Bonjour"], ["he", "TEL AVIV", "שָׁלוֹם"]].filter((r) => r[0] !== UI()).forEach(([id, city, hi], k) => {
+    [["it", "ROMA", "Ciao"], ["es", "MADRID", "¡Hola!"], ["en", "LONDON", "Hello"], ["de", "BERLIN", "Hallo"], ["pt", "RIO", "Oi"], ["fr", "PARIS", "Bonjour"], ["he", "TEL AVIV", "שָׁלוֹם"]].filter((r) => r[0] !== UI()).forEach(([id, city, hi], k) => {
       const row = $("div", "gb-row"), f = $("i", "flag flag-" + id), c = $("span", "flap"); c.setAttribute("data-no-i18n", "");
       [...city].forEach((ch, j) => { const t = $("i", ch === " " ? "sp" : "", ch === " " ? "" : ch); t.style.animationDelay = (0.25 + k * 0.18 + j * 0.045).toFixed(2) + "s"; c.append(t); });
       const g = $("span", "gb-hi", hi); g.setAttribute("data-no-i18n", ""); if (id === "he") { g.lang = "he"; g.dir = "rtl"; }
@@ -438,7 +438,7 @@
     const box = frame({ back: stepNative, step: 2, tag: "DESTINATION" });
     box.append($("h1", null, "Quelle langue veux-tu apprendre ?"), $("p", "g-sub", "Tu pourras en changer, ou apprendre les deux : chaque langue garde sa progression."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button"; go.disabled = !OB.course;
-    const list = choice(box, [["it", "Italien", "Ciao ! De zéro jusqu'au niveau B1", gFlag("it"), gTiles(GCITY.it, "g-tail")], ["es", "Espagnol", "¡Hola! De zéro jusqu'au niveau B1", gFlag("es"), gTiles(GCITY.es, "g-tail")], ["he", "Hébreu", "שָׁלוֹם ! On commence par l'alphabet", gFlag("he"), gTiles(GCITY.he, "g-tail")], ["fr", (window.T ? T("français") : "français").replace(/^./, (c) => c.toUpperCase()), "Bonjour ! De zéro jusqu'au niveau B1", gFlag("fr"), gTiles(GCITY.fr, "g-tail")], ["en", (window.T ? T("anglais") : "anglais").replace(/^./, (c) => c.toUpperCase()), "Hello! De zéro jusqu'au niveau B1", gFlag("en"), gTiles(GCITY.en, "g-tail")], ["de", (window.T ? T("allemand") : "allemand").replace(/^./, (c) => c.toUpperCase()), "Hallo! De zéro jusqu'au niveau B1", gFlag("de"), gTiles(GCITY.de, "g-tail")]].filter(([v]) => v !== (OB.ui || (window.I18N ? I18N.ui : "fr"))), false, OB.course, (v) => { OB.course = v; OB.why = []; go.disabled = false; });
+    const list = choice(box, [["it", "Italien", "Ciao ! De zéro jusqu'au niveau B1", gFlag("it"), gTiles(GCITY.it, "g-tail")], ["es", "Espagnol", "¡Hola! De zéro jusqu'au niveau B1", gFlag("es"), gTiles(GCITY.es, "g-tail")], ["he", "Hébreu", "שָׁלוֹם ! On commence par l'alphabet", gFlag("he"), gTiles(GCITY.he, "g-tail")], ["fr", (window.T ? T("français") : "français").replace(/^./, (c) => c.toUpperCase()), "Bonjour ! De zéro jusqu'au niveau B1", gFlag("fr"), gTiles(GCITY.fr, "g-tail")], ["en", (window.T ? T("anglais") : "anglais").replace(/^./, (c) => c.toUpperCase()), "Hello! De zéro jusqu'au niveau B1", gFlag("en"), gTiles(GCITY.en, "g-tail")], ["de", (window.T ? T("allemand") : "allemand").replace(/^./, (c) => c.toUpperCase()), "Hallo! De zéro jusqu'au niveau B1", gFlag("de"), gTiles(GCITY.de, "g-tail")], ["pt", (window.T ? T("portugais") : "portugais").replace(/^./, (c) => c.toUpperCase()), "Oi! De zéro jusqu'au niveau B1", gFlag("pt"), gTiles(GCITY.pt, "g-tail")]].filter(([v]) => v !== (OB.ui || (window.I18N ? I18N.ui : "fr"))), false, OB.course, (v) => { OB.course = v; OB.why = []; go.disabled = false; });
     list.classList.add("g-langs");
     go.onclick = stepWhy; box.append(go);
   }
@@ -506,6 +506,13 @@
       [["Gestern ___ wir ins Kino gegangen.", ["sind", "haben", "waren", "werden"]], ["Ich bleibe zu Hause, weil ___.", ["ich krank bin", "ich bin krank", "bin ich krank", "krank ich bin"]], ["Wenn ich mehr Zeit hätte, ___ ich mehr reisen.", ["würde", "werde", "wurde", "will"]]],
       [["« Ich freue mich darauf » veut dire…", ["J'ai hâte", "Je suis content pour toi", "Je suis fier de moi", "Ça m'est égal"]], ["Das ist die Frau, ___ ich das Buch gegeben habe.", ["der", "die", "den", "dem"]], ["Trotz ___ Regens sind wir spazieren gegangen.", ["des", "dem", "der", "den"]]],
     ],
+    // Portugais du Brésil langue apprise : consignes en français (traduites pour les autres élèves) ; le portugais n'est jamais traduit.
+    pt: [
+      [["Eu ___ francês.", ["sou", "estou", "tenho", "é"]], ["« Je voudrais un café. »", ["Eu queria um café.", "Eu queria uma café.", "Eu quero de um café.", "Eu queria o um café."]], ["« Quantos anos você tem? » veut dire…", ["Quel âge as-tu ?", "Combien en veux-tu ?", "Depuis combien d'années ?", "Où habites-tu ?"]]],
+      [["Hoje eu ___ cansado.", ["estou", "sou", "tenho", "fico de"]], ["A gente ___ no Rio.", ["mora", "moramos", "moram", "mora-se"]], ["Agora ela está ___ um livro.", ["lendo", "ler", "leu", "lê"]]],
+      [["Ontem eu ___ ao cinema.", ["fui", "ia", "vou", "tenho ido"]], ["Quando eu era criança, eu ___ na praia todo domingo.", ["brincava", "brinquei", "brinco", "brincarei"]], ["Se eu tivesse tempo, eu ___ mais.", ["viajaria", "viajo", "viajei", "viajarei"]]],
+      [["Espero que você ___ amanhã.", ["venha", "vem", "virá", "vir"]], ["« Ela deu um jeito » veut dire…", ["Elle a trouvé une solution", "Elle a fait un geste", "Elle a donné un coup", "Elle a changé d'avis"]], ["Quando você ___ tempo, me liga.", ["tiver", "tem", "tinha", "teria"]]],
+    ],
     he: [
       [["Quelle lettre fait le son « sh » ?", ["שׁ", "ס", "צ", "ת"]], ["Comment se lit שָׁלוֹם ?", ["shalom", "salom", "lashon", "shulam"]], ["Quelle est la forme finale de מ (m) ?", ["ם", "ן", "ס", "ך"]]],
       [["Sans voyelles : que veut dire תודה ?", ["merci", "bonjour", "pardon", "oui"]], ["Sans voyelles : que veut dire בית ?", ["maison", "fille", "jour", "livre"]], ["Sans voyelles : que veut dire מים ?", ["eau", "jour", "mer", "ciel"]]],
@@ -523,6 +530,7 @@
     it: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
     es: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
     de: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
+    pt: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
     he: [["", "L'alphabet", "On commence par les lettres, tout doucement."], ["he-u03-l1", "Lecture", "Tu connais les lettres : on reprend à la lecture sans voyelles."], ["he-u04-l1", "A1", "Tu lis : on démarre au niveau A1."], ["he-u08-l1", "A2", "Tu te débrouilles : on démarre au niveau A2."], ["he-u08-l1", "A2", "Excellent : on démarre au niveau A2."]],
   };
   function placement(course, onDone, onBack) {

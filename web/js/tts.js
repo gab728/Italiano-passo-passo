@@ -79,8 +79,21 @@ const TTS = (() => {
     woman: { voice: "coral", it: DE + "Natürlicher, freundlicher Ton wie in einem echten Gespräch, deutliche Aussprache." },
     man: { voice: "ash", it: DE + "Natürlicher, freundlicher Ton wie in einem echten Gespräch, deutliche Aussprache." },
   };
+  // Portugais langue apprise : portugais du Brésil.
+  const PT = "Fale português do Brasil natural, como um falante nativo, com sotaque neutro. ";
+  const WHO_PT = {
+    giulia: { voice: "marin", it: PT + "Você é a Ana, 33 anos, professora de português de São Paulo. Voz calorosa e sorridente, tom natural de conversa de verdade, pronúncia clara, ritmo tranquilo.",
+      fr: "Tu es Ana, prof de portugais de São Paulo qui parle très bien français avec un léger accent brésilien. Voix chaleureuse et naturelle, ton complice." },
+    marco: { voice: "cedar", it: PT + "Você é o Zeca, dono simpático e falante de uma padaria no Rio de Janeiro. Tom animado e descontraído, leve sotaque carioca, ritmo natural mas claro." },
+    sofia: { voice: "coral", it: PT + "Você é a Bia, 27 anos, de Salvador. Tom amigável, jovem e espontâneo, você sorri ao falar, ritmo natural." },
+    rosa: { voice: "sage", it: PT + "Você é a Vó Lurdes, uma avó mineira carinhosa e um pouco teatral. Voz madura e calorosa, ritmo lento." },
+    narrator: { voice: "marin", it: PT + "Leia como uma professora nativa para um aluno: português do Brasil padrão, pronúncia clara e natural, ritmo um pouco lento, tom caloroso.",
+      fr: "Lis comme une prof bienveillante, en français, avec une voix naturelle et posée." },
+    woman: { voice: "coral", it: PT + "Tom natural e cordial, como numa conversa de verdade, pronúncia clara." },
+    man: { voice: "ash", it: PT + "Tom natural e cordial, como numa conversa de verdade, pronúncia clara." },
+  };
   const WHO = {};
-  const setWho = () => { const id = typeof C === "function" ? C().id : "it", src = id === "he" ? WHO_HE : id === "es" ? WHO_ES : id === "fr" ? WHO_FR : id === "en" ? WHO_EN : id === "de" ? WHO_DE : WHO_IT; Object.keys(WHO).forEach((k) => delete WHO[k]); Object.assign(WHO, src); };
+  const setWho = () => { const id = typeof C === "function" ? C().id : "it", src = id === "he" ? WHO_HE : id === "es" ? WHO_ES : id === "fr" ? WHO_FR : id === "en" ? WHO_EN : id === "de" ? WHO_DE : id === "pt" ? WHO_PT : WHO_IT; Object.keys(WHO).forEach((k) => delete WHO[k]); Object.assign(WHO, src); };
   setWho(); window.addEventListener("ipp-course", setWho);
   const pref = () => (typeof S !== "undefined" && S.vx) || {};
   let down = false, fails = 0;
@@ -262,10 +275,12 @@ const TTS = (() => {
   // Les boutons « Écouter » lisent surtout de l'italien, parfois une explication en français : on choisit la voix selon le texte.
   const FRW = /\b(le|les|des|est|une|du|au|aux|pour|avec|dans|vous|nous|pas|ce|cette|qui|que|sur|mais|ou|donc|être|avoir|c'est|il y a)\b/gi;
   const ITW = /\b(il|lo|gli|è|una|per|con|nel|della|del|non|sono|che|di|ho|hai|ha|siamo|questo|questa|anche|perché|molto)\b/gi;
+  const PTW = /\b(o|os|as|um|uma|é|são|está|estão|não|eu|você|vocês|nós|ele|ela|com|para|pra|em|no|na|do|da|que|muito|também|mas|tem|vai|obrigado|obrigada)\b/gi;
   const DEW = /\b(der|die|das|den|dem|ein|eine|einen|einem|ist|sind|und|nicht|ich|du|wir|ihr|sie|mit|für|auf|zu|von|bei|auch|ja|nein|wie|wo|habe|hast|hat|bin|bist|kein|keine|gern|heute|bitte|danke)\b/gi;
   const ESW = /\b(el|la|los|las|es|está|están|un|una|unos|por|para|con|en|del|de|no|muy|también|pero|yo|tú|soy|estoy|tengo|hay|qué|cómo|dónde)\b/gi;
   const looksFrFr = (t) => { const s = String(t || ""); if (HEB.test(s)) return false; if (C().id === "he") return /[a-zà-ÿ]/i.test(s);
     if (C().id === "de") { if (/[äöüß]/i.test(s)) return false; if (/[çéèêôîœûàâëï]/i.test(s)) return true; return cnt(s, FRW) > cnt(s, DEW); }
+    if (C().id === "pt") { if (/[ãõ]|ção|ções/i.test(s)) return false; if (/[èœîûë]|\b(est|sont|les|des|une|avec|dans)\b/i.test(s)) return true; return cnt(s, FRW) > cnt(s, PTW) + 1; }
     if (C().id === "es") { if (/[ñ¿¡]/.test(s)) return false; if (/[çêôîœûè]/i.test(s)) return true; return (s.replace(/\b(le|les|que)\b/gi, "").match(FRW) || []).length > (s.match(ESW) || []).length + 1; } if (C().id === "en") { if (/[çêôîœûèàâëï]/i.test(s)) return true; return cnt(s, FRW) > cnt(s, ENW); }
     if (/[çêôîœû]/i.test(s)) return true; return (s.match(FRW) || []).length > (s.match(ITW) || []).length + 1; };
   // Élève anglophone ou hispanophone : l'explication est dans sa langue, pas en français.
@@ -277,6 +292,7 @@ const TTS = (() => {
     const ui = window.I18N ? I18N.ui : "fr"; if (ui === "fr") return looksFrFr(t);
     const s = String(t || ""); if (HEB.test(s)) return false; if (C().id === "he") return /[a-zà-ÿ]/i.test(s);
     if (C().id === "en") return /[ñ¿¡áíóú]/i.test(s) || cnt(s, ESX) > cnt(s, ENW);
+    if (C().id === "pt") { if (/[ãõ]|ção|ções/i.test(s)) return false; return ui === "en" ? cnt(s, ENW) > cnt(s, PTW) : ui === "de" ? cnt(s, DEW) > cnt(s, PTW) : /[ñ¿¡]/i.test(s) || cnt(s, ESX) > cnt(s, PTW) + 1; }
     if (C().id === "de") { if (/[äöüß]/i.test(s)) return false; return ui === "en" ? cnt(s, ENW) > cnt(s, DEW) : /[ñ¿¡áíóú]/i.test(s) || cnt(s, ESX) > cnt(s, DEW); }
     if (C().id === "fr") return ui === "en" ? cnt(s, ENW) > cnt(s, FRW) : /[ñ¿¡áíóú]/i.test(s) || cnt(s, ESX) > cnt(s, FRW) + 1;
     if (ui === "en") return cnt(s, ENW) > cnt(s, C().id === "es" ? ESW : ITW) + 1;
@@ -313,15 +329,23 @@ const DLG = (() => {
     + "savta ima rut ruth tamar shira michal yael ronit sara rivka orly hila "
     + "abuela mama tia hermana hija chica mujer senora senorita doctora profesora camarera dependienta vecina isabel raquel pilar mercedes dolores belen rocio consuelo maribel soledad luz paz montse nuria lucia "
     + "mamie maman femme madame serveuse vendeuse voisine amie fille dame "
+    + "oma mutter mutti mama tante schwester tochter frau madchen kellnerin verkauferin nachbarin freundin lehrerin arztin chefin kollegin studentin kundin "
+    + "lena mia hilde anna lisa laura julia sophie marie hannah lea emma clara frieda greta heike sabine ute birgit elke katrin karin ingrid susanne gertrud ursula renate brigitte jutta silke anke maike frauke ilse erika helga marlene petra monika claudia nicole stefanie melanie jana nina sarah miriam annika charlotte johanna "
+    + "vovo vo avo mae tia irma filha moca mulher senhora dona garconete vendedora vizinha amiga professora medica "
+    + "ana bia beatriz lurdes maria fernanda juliana camila gabriela larissa leticia luana mariana patricia renata tatiana vanessa aline adriana debora eliane fabiana natalia priscila simone thais "
     + "grandma granny mom mother aunt sister daughter girl woman lady miss mrs ms waitress olivia emma megan ashley jessica jennifer sarah emily madison hannah lauren rachel amy kate linda susan karen nancy betty grace lily ava mia chloe abigail "
     + "beatrice alice irene adele agnese rachele nicole marie sophie claire camille chloe manon julie ines louise zoe celine aurelie isabelle nathalie catherine helene mathilde charlotte pauline juliette cecile elise lucie noemi noemie margot elisabeth carmen miriam ester ruth gabrielle aude maud oceane amelie emilie stephanie sandrine valerie caroline delphine virginie laure clemence eloise heloise anais rachel agathe berenice");
   const Mm = set("nonno papa babbo padre zio fratello figlio ragazzo bambino uomo signore signor dottore professore maestro infermiere impiegato commesso cameriere cassiere segretario amico vicino padrone proprietario cuoco poliziotto vigile ferroviere controllore marito fidanzato studente direttore attore "
     + "andrea luca nicola mattia elia tobia enea battista gianluca joshua aba abba saba avi ilan itai itay dan david yossi moshe eyal amit omer yoni ari ron ido uri "
     + "abuelo papa tio hermano hijo chico hombre senor doctor profesor camarero dependiente vecino borja bautista "
     + "grandpa grandad dad father uncle brother son boy man guy sir mr waiter danny jake tyler ryan brandon mike michael john james robert david chris matt josh kevin steve tom ben mark brian eric jason justin kyle nate ethan noah liam mason logan "
+    + "opa vater vati papa onkel bruder sohn junge mann herr kellner verkaufer nachbar freund lehrer arzt chef kollege student kunde "
+    + "stefan jonas lukas felix max maximilian paul leon tim tobias florian sebastian jan moritz niklas jurgen klaus wolfgang dieter uwe peter hans thomas michael markus andreas frank matthias ben finn elias noah luis karl heinz gunter horst bernd jens sven torsten dirk kai lars timo philipp jakob "
+    + "pai tio irmao filho moco homem senhor seu garcom vendedor vizinho amigo professor medico "
+    + "zeca joao jose pedro paulo gabriel rafael bruno thiago tiago felipe gustavo leonardo rodrigo marcelo fernando eduardo andre ricardo carlos antonio francisco diego mateus caio vinicius "
     + "papi pepe monsieur serveur vendeur voisin ami homme garcon thomas hugo lucas julien nicolas karim antoine pierre louis maxime theo leo paul arthur mathieu vincent olivier romain clement baptiste quentin alexandre etienne francois jean yann gael mehdi");
   const AMBI = set("customer server cashier clerk nurse student teacher host agent officer driver neighbor friend guest passenger manager recepcionista taxista periodista guia estudiante cliente turista nipote barista collega farmacista giornalista guida tassista receptionist cantante insegnante paziente viaggiatore ospite passeggero utente");
-  const OLD = set("nonna nonno savta saba abuela abuelo mamie papi grandma granny grandpa grandad");
+  const OLD = set("nonna nonno savta saba abuela abuelo mamie papi grandma granny grandpa grandad oma opa vovo avo vo");
   function guess(name, lines) {
     const w = bareN(name).split(/[\s,.]+/), first = w[0], last = w[w.length - 1];
     for (const x of [first, last]) { if (F.has(x)) return "f"; if (Mm.has(x)) return "m"; }
@@ -338,6 +362,8 @@ const DLG = (() => {
   const BASE_ES = "Habla español de España como nativo en un diálogo cotidiano: tono natural y espontáneo, como en una conversación real, pronunciación clara.";
   const BASE_FR = "Parle un français de France naturel dans un dialogue de tous les jours : ton spontané, comme dans une vraie conversation, prononciation claire.";
   const BASE_EN = "Speak natural American English like a native speaker in an everyday dialogue: spontaneous tone, like a real conversation, clear pronunciation.";
+  const BASE_DE = "Sprich natürliches Hochdeutsch wie ein Muttersprachler in einem Alltagsgespräch: spontaner Ton wie in einem echten Gespräch, deutliche Aussprache.";
+  const BASE_PT = "Fale português do Brasil natural, como um falante nativo, num diálogo do dia a dia: tom espontâneo, como numa conversa de verdade, pronúncia clara.";
   const BASE_HE = "Speak native modern Israeli Hebrew in an everyday dialogue: natural, spontaneous tone, like a real conversation, clear pronunciation.";
   // Distribution des voix : chaque personnage garde la sienne pendant tout le dialogue, deux personnages n'ont jamais la même.
   function cast(dlg) {
@@ -351,7 +377,7 @@ const DLG = (() => {
       let v = old && k === "f" && !taken.has("sage") ? "sage" : old && k === "m" && !taken.has("onyx") ? "onyx" : null;
       while (!v || (taken.has(v) && used[k] < 8)) v = POOL[k][used[k]++ % POOL[k].length];
       taken.add(v);
-      const lc = C().id; who[n] = { voice: v, it: (lc === "he" ? BASE_HE : lc === "es" ? BASE_ES : lc === "fr" ? BASE_FR : lc === "en" ? BASE_EN : lc === "de" ? BASE_DE : BASE_IT) + (old ? (lc === "he" || lc === "en" ? " Mature, warm voice, a little slower." : lc === "de" ? " Reife, warme Stimme, etwas langsamer." : lc === "es" ? " Voz madura y cálida, ritmo un poco más lento." : lc === "fr" ? " Voix mûre et chaleureuse, rythme un peu plus lent." : " Voce matura e calda, ritmo un po' più lento.") : "") }; });
+      const lc = C().id; who[n] = { voice: v, it: (lc === "he" ? BASE_HE : lc === "es" ? BASE_ES : lc === "fr" ? BASE_FR : lc === "en" ? BASE_EN : lc === "de" ? BASE_DE : lc === "pt" ? BASE_PT : BASE_IT) + (old ? (lc === "he" || lc === "en" ? " Mature, warm voice, a little slower." : lc === "de" ? " Reife, warme Stimme, etwas langsamer." : lc === "pt" ? " Voz madura e calorosa, ritmo um pouco mais lento." : lc === "es" ? " Voz madura y cálida, ritmo un poco más lento." : lc === "fr" ? " Voix mûre et chaleureuse, rythme un peu plus lent." : " Voce matura e calda, ritmo un po' più lento.") : "") }; });
     return who;
   }
   const lang = () => (typeof C === "function" && C().speech) || "it-IT";
