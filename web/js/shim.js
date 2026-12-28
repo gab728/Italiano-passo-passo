@@ -377,7 +377,7 @@
     const pl = document.getElementById("lp-plane"); if (pl) { const w = $("div", "gb-plane"); w.append(pl.content.cloneNode(true)); brand.append(w); }
     art.append(brand);
     const bd = $("div", "g-board"), hd = $("div", "gb-hd"); hd.append($("span", null, "DÉPARTS"), $("span", "tb-live", "EMBARQUEMENT")); bd.append(hd);
-    [["it", "ROMA", "Ciao"], ["es", "MADRID", "¡Hola!"], ["en", "LONDON", "Hello"], ["de", "BERLIN", "Hallo"], ["pt", "RIO", "Oi"], ["fr", "PARIS", "Bonjour"], ["he", "TEL AVIV", "שָׁלוֹם"]].filter((r) => r[0] !== UI()).forEach(([id, city, hi], k) => {
+    SHOWN([["it", "ROMA", "Ciao"], ["es", "MADRID", "¡Hola!"], ["en", "LONDON", "Hello"], ["de", "BERLIN", "Hallo"], ["pt", "RIO", "Oi"], ["fr", "PARIS", "Bonjour"], ["he", "TEL AVIV", "שָׁלוֹם"]]).filter((r) => r[0] !== UI()).forEach(([id, city, hi], k) => {
       const row = $("div", "gb-row"), f = $("i", "flag flag-" + id), c = $("span", "flap"); c.setAttribute("data-no-i18n", "");
       [...city].forEach((ch, j) => { const t = $("i", ch === " " ? "sp" : "", ch === " " ? "" : ch); t.style.animationDelay = (0.25 + k * 0.18 + j * 0.045).toFixed(2) + "s"; c.append(t); });
       const g = $("span", "gb-hi", hi); g.setAttribute("data-no-i18n", ""); if (id === "he") { g.lang = "he"; g.dir = "rtl"; }
@@ -385,7 +385,7 @@
     });
     art.append(bd); box.append(art);
     const h = $("h1", "g-hello", "Ciao. ¡Hola! "); const sh = $("span", "g-he", "שָׁלוֹם."); sh.lang = "he"; sh.dir = "rtl"; h.append(sh); box.append(h);
-    box.append($("p", "g-lead", UI() === "fr" ? "L'italien, l'espagnol, l'anglais, l'allemand ou l'hébreu en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "es" ? "L'italien, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "de" ? "L'italien, l'espagnol, l'anglais, le portugais, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "pt" ? "L'italien, l'espagnol, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : "L'italien, l'espagnol, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute."))
+    box.append($("p", "g-lead", UI() === "fr" ? "L'italien, l'espagnol, l'anglais, l'allemand ou l'hébreu en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "es" ? "L'italien, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "de" ? "L'italien, l'espagnol, l'anglais, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "pt" ? "L'italien, l'espagnol, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : "L'italien, l'espagnol, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute."))
     const go = $("button", "g-cta", "Commencer"); go.type = "button"; go.onclick = () => stepNative();
     const have = $("button", "g-link", "J'ai déjà un compte"); have.type = "button"; have.onclick = () => login();
     box.append(go, have);
@@ -418,6 +418,8 @@
   const gPic = (n) => { const e = $("span", "picto g-lead"); e.setAttribute("aria-hidden", "true"); e.innerHTML = GPIC[n] || GPIC.voyage; return e; };
   const gTiles = (txt, cls) => { const f = $("span", "flap" + (cls ? " " + cls : "")); f.setAttribute("aria-hidden", "true"); f.setAttribute("data-no-i18n", ""); [...String(txt)].forEach((ch) => f.append($("i", ch === " " ? "sp" : "", ch === " " ? "" : ch))); return f; };
   const gBars = (n) => { const e = $("span", "g-bars g-lead"); e.setAttribute("aria-hidden", "true"); for (let k = 1; k <= 4; k++) e.append($("i", k <= n ? "on" : "")); return e; };
+  // Langues en préparation : ni proposées comme cours, ni comme langue de l'app.
+  const SHOWN = (rows) => rows.filter((r) => !(window.NOE_HIDE || []).includes(r[0]));
   const GCITY = { it: "ROMA", es: "MADRID", en: "LONDON", de: "BERLIN", pt: "RIO", fr: "PARIS", he: "TEL AVIV" };
   // Étape 1 : la langue de l'élève. L'app s'affiche aussitôt dans cette langue (français, anglais ou espagnol).
   function stepNative() {
@@ -425,7 +427,7 @@
     const cur = OB.ui || (window.I18N ? I18N.ui : "fr");
     box.append($("h1", null, "Quelle est ta langue ?"), $("p", "g-sub", "L'app, les explications et les traductions seront dans cette langue."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button";
-    const list = choice(box, [["fr", "Français", "Je parle français", gFlag("fr")], ["en", "English", "I speak English", gFlag("en")], ["es", "Español", "Hablo español", gFlag("es")], ["de", "Deutsch", "Ich spreche Deutsch", gFlag("de")], ["pt", "Português", "Eu falo português", gFlag("pt")]], false, cur, (v) => {
+    const list = choice(box, SHOWN([["fr", "Français", "Je parle français", gFlag("fr")], ["en", "English", "I speak English", gFlag("en")], ["es", "Español", "Hablo español", gFlag("es")], ["de", "Deutsch", "Ich spreche Deutsch", gFlag("de")], ["pt", "Português", "Eu falo português", gFlag("pt")]]), false, cur, (v) => {
       OB.ui = v; if (OB.course === v) OB.course = "";
       if (window.I18N && I18N.ui !== v) I18N.use(v).then(stepNative);
     });
@@ -438,7 +440,7 @@
     const box = frame({ back: stepNative, step: 2, tag: "DESTINATION" });
     box.append($("h1", null, "Quelle langue veux-tu apprendre ?"), $("p", "g-sub", "Tu pourras en changer, ou apprendre les deux : chaque langue garde sa progression."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button"; go.disabled = !OB.course;
-    const list = choice(box, [["it", "Italien", "Ciao ! De zéro jusqu'au niveau B1", gFlag("it"), gTiles(GCITY.it, "g-tail")], ["es", "Espagnol", "¡Hola! De zéro jusqu'au niveau B1", gFlag("es"), gTiles(GCITY.es, "g-tail")], ["he", "Hébreu", "שָׁלוֹם ! On commence par l'alphabet", gFlag("he"), gTiles(GCITY.he, "g-tail")], ["fr", (window.T ? T("français") : "français").replace(/^./, (c) => c.toUpperCase()), "Bonjour ! De zéro jusqu'au niveau B1", gFlag("fr"), gTiles(GCITY.fr, "g-tail")], ["en", (window.T ? T("anglais") : "anglais").replace(/^./, (c) => c.toUpperCase()), "Hello! De zéro jusqu'au niveau B1", gFlag("en"), gTiles(GCITY.en, "g-tail")], ["de", (window.T ? T("allemand") : "allemand").replace(/^./, (c) => c.toUpperCase()), "Hallo! De zéro jusqu'au niveau B1", gFlag("de"), gTiles(GCITY.de, "g-tail")], ["pt", (window.T ? T("portugais") : "portugais").replace(/^./, (c) => c.toUpperCase()), "Oi! De zéro jusqu'au niveau B1", gFlag("pt"), gTiles(GCITY.pt, "g-tail")]].filter(([v]) => v !== (OB.ui || (window.I18N ? I18N.ui : "fr"))), false, OB.course, (v) => { OB.course = v; OB.why = []; go.disabled = false; });
+    const list = choice(box, SHOWN([["it", "Italien", "Ciao ! De zéro jusqu'au niveau B1", gFlag("it"), gTiles(GCITY.it, "g-tail")], ["es", "Espagnol", "¡Hola! De zéro jusqu'au niveau B1", gFlag("es"), gTiles(GCITY.es, "g-tail")], ["he", "Hébreu", "שָׁלוֹם ! On commence par l'alphabet", gFlag("he"), gTiles(GCITY.he, "g-tail")], ["fr", (window.T ? T("français") : "français").replace(/^./, (c) => c.toUpperCase()), "Bonjour ! De zéro jusqu'au niveau B1", gFlag("fr"), gTiles(GCITY.fr, "g-tail")], ["en", (window.T ? T("anglais") : "anglais").replace(/^./, (c) => c.toUpperCase()), "Hello! De zéro jusqu'au niveau B1", gFlag("en"), gTiles(GCITY.en, "g-tail")], ["de", (window.T ? T("allemand") : "allemand").replace(/^./, (c) => c.toUpperCase()), "Hallo! De zéro jusqu'au niveau B1", gFlag("de"), gTiles(GCITY.de, "g-tail")], ["pt", (window.T ? T("portugais") : "portugais").replace(/^./, (c) => c.toUpperCase()), "Oi! De zéro jusqu'au niveau B1", gFlag("pt"), gTiles(GCITY.pt, "g-tail")]]).filter(([v]) => v !== (OB.ui || (window.I18N ? I18N.ui : "fr"))), false, OB.course, (v) => { OB.course = v; OB.why = []; go.disabled = false; });
     list.classList.add("g-langs");
     go.onclick = stepWhy; box.append(go);
   }

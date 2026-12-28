@@ -42,9 +42,12 @@ for (const [a, b, want = 1] of patches) {
   js = js.split(a).join(b);
 }
 
+// Langues en préparation (content/HIDDEN.json) : ni le cours ni l'interface ne sont publiés tant qu'elles y figurent.
+const HIDDEN = existsSync(join(ROOT, "content", "HIDDEN.json")) ? JSON.parse(readFileSync(join(ROOT, "content", "HIDDEN.json"), "utf8")) : [];
 // Catalogue de cours : un fichier, mis en cache pour l'usage hors ligne.
-const catalog = { courses: {}, lessons: {} };
+const catalog = { courses: {}, lessons: {}, hidden: HIDDEN };
 for (const c of readdirSync(join(ROOT, "content"))) {
+  if (HIDDEN.includes(c)) continue;
   const dir = join(ROOT, "content", c);
   if (existsSync(join(dir, "course.json"))) catalog.courses[c] = JSON.parse(readFileSync(join(dir, "course.json"), "utf8"));
   const ld = join(dir, "lessons");
@@ -63,7 +66,7 @@ const catJSON = JSON.stringify(frCat);
 // en français), et chaque langue a son catalogue, avec les leçons et les programmes traduits (content/<cours>/i18n/<langue>/), le
 // français servant de secours. Un hispanophone n'a pas de cours d'espagnol. Les dix leçons embarquées de l'italien voyagent dans un
 // pseudo-cours « _builtin ».
-const UIS = ["en", "es", "de", "pt"];
+const UIS = ["en", "es", "de", "pt"].filter((u) => !HIDDEN.includes(u));
 mkdirSync(join(WEB, "i18n"), { recursive: true });
 const uiFiles = [];
 const readJ = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -168,7 +171,7 @@ ${fonts}
 <div id="gate" class="gate" hidden></div>
 <div id="app" hidden></div>
 <noscript>Cette app a besoin de JavaScript.</noscript>
-<script>window.APP_BUILD="${BUILD}";window.PHOTOS=${JSON.stringify(PHOTOS).replace(/</g, "\\u003c")};window.APP_CONFIG_BUILT=${INLINE_CFG};</script>
+<script>window.APP_BUILD="${BUILD}";window.NOE_HIDE=${JSON.stringify(HIDDEN)};window.PHOTOS=${JSON.stringify(PHOTOS).replace(/</g, "\\u003c")};window.APP_CONFIG_BUILT=${INLINE_CFG};</script>
 <script src="js/native.js?v=${BUILD}"></script>
 <script src="js/icons.js?v=${BUILD}"></script>
 <script src="js/i18n.js?v=${BUILD}"></script>
