@@ -1,4 +1,4 @@
-// Cadre des captures App Store, 1320x2868 (iPhone 6,9") : node scripts/store/compose.cjs <dossier-brut> <fr|en|es> store/screenshots
+// Cadre des captures App Store, 1320x2868 (iPhone 6,9") : node scripts/store/compose.cjs <dossier-brut> <fr|en|es|de> store/screenshots
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const [raw, L, out] = process.argv.slice(2);
@@ -7,13 +7,16 @@ const FONT = path.resolve("web/fonts/nunito-latin-wght-normal.woff2"), FONTX = p
 const C = {
   fr: [["d-conversation", "Parle avec des <b>personnages</b>, à voix haute"], ["c-lecon", "Des leçons courtes, <b>corrigées</b> tout de suite"],
        ["b-carte", "Un vrai programme, <b>des bases au C1</b>"], ["e-parler", "Des situations de la <b>vraie vie</b>"],
-       ["a-accueil", "Italien, espagnol, anglais <b>et hébreu</b>"]],
+       ["a-accueil", "Italien, espagnol, anglais, allemand <b>et hébreu</b>"]],
   en: [["d-conversation", "Talk out loud with <b>real characters</b>"], ["c-lecon", "Short lessons, <b>instant feedback</b>"],
        ["b-carte", "A real course, <b>from basics to C1</b>"], ["e-parler", "Practice <b>real-life</b> situations"],
-       ["a-accueil", "Italian, Spanish, French <b>and Hebrew</b>"]],
+       ["a-accueil", "Italian, Spanish, French, German <b>and Hebrew</b>"]],
   es: [["d-conversation", "Habla en voz alta con <b>personajes</b>"], ["c-lecon", "Lecciones cortas, <b>corregidas al momento</b>"],
        ["b-carte", "Un curso de verdad, <b>de cero al C1</b>"], ["e-parler", "Situaciones de la <b>vida real</b>"],
-       ["a-accueil", "Italiano, inglés, francés <b>y hebreo</b>"]],
+       ["a-accueil", "Italiano, inglés, francés, alemán <b>y hebreo</b>"]],
+  de: [["d-conversation", "Sprich laut mit <b>echten Figuren</b>"], ["c-lecon", "Kurze Lektionen, <b>sofort korrigiert</b>"],
+       ["b-carte", "Ein echter Kurs, <b>bis C1</b>"], ["e-parler", "Situationen aus dem <b>echten Leben</b>"],
+       ["a-accueil", "Italienisch, Englisch, Französisch <b>und mehr</b>"]],
 }[L];
 const page = (img, cap) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:N;font-weight:200 1000;src:url(file://${FONT}) format("woff2")}

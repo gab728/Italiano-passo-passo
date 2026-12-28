@@ -176,7 +176,7 @@
     hd.append(streakChip()); root.append(hd);
     const sg = el("div", "vseg"); sg.setAttribute("role", "tablist"); sg.setAttribute("aria-label", "Affichage du voyage");
     // « Carte » veut dire ici la carte du voyage (et non une carte à retourner) : traduite à la main.
-    const u = (window.I18N && I18N.ui) || "fr", MAP = { en: "Map", es: "Mapa" }[u] || "Carte";
+    const u = (window.I18N && I18N.ui) || "fr", MAP = { en: "Map", es: "Mapa", de: "Karte", pt: "Mapa" }[u] || "Carte";
     [["map", MAP, () => home()], ["list", "Liste", () => lessonsTab()]].forEach(([k, n, fn]) => {
       const b = el("button", "vseg-b"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.k = k; b.setAttribute("aria-selected", String(k === mode)); b.textContent = n; if (k === "map") b.setAttribute("data-no-i18n", ""); b.onclick = () => { if (k !== mode) fn(); }; sg.append(b);
     });
@@ -1172,7 +1172,7 @@
 
   /* ---------- Leçons en plein écran ---------- */
   // Le texte a pu être traduit avant d'arriver ici (élève anglophone ou hispanophone) : on le reconnaît dans les trois langues.
-  const LINKS = [[/précédent|previous|anterior/i, IC.prev, "Écran précédent"], [/carnet|notebook|cuaderno|libreta/i, IC.book, "Mon carnet"], [/conjugaisons|conjugations|conjugaciones/i, IC.table, "Conjugaisons"]];
+  const LINKS = [[/précédent|previous|anterior|vorherig|zurück/i, IC.prev, "Écran précédent"], [/carnet|notebook|cuaderno|libreta|heft|caderno/i, IC.book, "Mon carnet"], [/conjugaisons|conjugations|conjugaciones|konjugation|conjugações/i, IC.table, "Conjugaisons"]];
   function decorateBar() {
     const b = root.querySelector(".bar"); if (!b || b.dataset.ui) return; b.dataset.ui = "1";
     const back = b.querySelector(".top > .linkbtn");

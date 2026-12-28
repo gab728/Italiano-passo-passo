@@ -99,7 +99,8 @@ const TTS = (() => {
   let down = false, fails = 0;
   const on = () => !!(window.WEBAUTH && WEBAUTH.me && WEBAUTH.me.tts) && !pref().off && !down && navigator.onLine !== false;
 
-  const NATIVE_INSTR = { en: "Read like a kind teacher, in English, with a natural, calm voice.", es: "Lee como una profesora amable, en español, con una voz natural y pausada." };
+  const NATIVE_INSTR = { en: "Read like a kind teacher, in English, with a natural, calm voice.", es: "Lee como una profesora amable, en español, con una voz natural y pausada.",
+    de: "Lies wie eine freundliche Lehrerin, auf Deutsch, mit natürlicher, ruhiger Stimme.", pt: "Leia como uma professora gentil, em português do Brasil, com uma voz natural e calma." };
   function spec(text, lang, o) {
     o = o || {};
     const w = typeof o.who === "object" && o.who ? o.who : WHO[o.who] || WHO.narrator;

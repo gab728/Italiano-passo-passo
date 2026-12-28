@@ -1,6 +1,6 @@
 # Fiche App Store — NOE
 
-Textes de la page produit (App Store Connect → Distribution). Nom : « NOE » en français ; « NOE: Learn Languages » en anglais et « NOE: Aprende idiomas » en espagnol (« NOE » seul est déjà pris dans ces langues par un autre développeur).
+Textes de la page produit (App Store Connect → Distribution). Nom : « NOE » en français ; « NOE: Learn Languages » en anglais et « NOE: Aprende idiomas » en espagnol, « NOE: Sprachen lernen » en allemand (« NOE » seul est déjà pris dans ces langues par un autre développeur).
 Âge : aucun contenu sensible déclaré. Pas d'actualité dans l'app iPhone pour la v1 (droits des dépêches à clarifier). Prix : gratuit (abonnements dans l'app), tous pays sauf la Chine continentale. Publication manuelle après validation.
 Confidentialité (App Privacy) : nom, e-mail, données audio, autre contenu utilisateur, identifiant utilisateur, identifiant d'appareil, historique d'achats, interaction avec le produit — liés au compte, pour le fonctionnement (et la personnalisation pour le contenu et l'interaction), aucun suivi.
 URL d'assistance : https://noelang.app/aide.html · URL marketing : https://noelang.app/ · Confidentialité : https://noelang.app/confidentialite.html
@@ -16,10 +16,10 @@ Copyright : 2026 GBH · Catégorie : Éducation (secondaire : Voyages)
 Le programme complet jusqu'au C1 est là : des leçons courtes, corrigées tout de suite, et des personnages qui te répondent à voix haute. Essai gratuit d'une semaine.
 
 **Mots-clés** (100 max) :
-italien,anglais,espagnol,hébreu,apprendre,langue,cours,vocabulaire,grammaire,oral,voyage,parler
+italien,anglais,espagnol,allemand,hébreu,apprendre,langue,cours,vocabulaire,grammaire,oral,voyage
 
 **Description** :
-Apprends l'italien, l'anglais, l'espagnol ou l'hébreu en parlant, à ton rythme.
+Apprends l'italien, l'anglais, l'espagnol, l'allemand ou l'hébreu en parlant, à ton rythme.
 
 NOE te fait progresser des bases jusqu'au niveau C1 avec des leçons courtes, des exercices corrigés tout de suite et des conversations à voix haute avec des personnages qui te répondent.
 
@@ -29,7 +29,7 @@ DES LEÇONS COURTES, UN VRAI PROGRAMME
 • Les corrections expliquent la règle, pas seulement la bonne réponse
 
 PARLE DÈS LE PREMIER JOUR
-• Des personnages avec leur voix et leur caractère : un barista à Rome, une amie à Barcelone, une prof à Boston…
+• Des personnages avec leur voix et leur caractère : un barista à Rome, une amie à Barcelone, une prof à Boston, un serveur à Munich…
 • Tu parles, ils te répondent et te corrigent en douceur
 • Un mode voiture, mains libres : écoute, répète, réponds, sans toucher l'écran
 
@@ -58,10 +58,10 @@ Confidentialité : https://noelang.app/confidentialite.html
 The full course up to C1 is here: short lessons with instant feedback, and characters who talk back out loud. Try it free for one week.
 
 **Keywords**:
-italian,spanish,french,hebrew,learn,language,lessons,vocabulary,grammar,speaking,travel,conversation
+italian,spanish,french,german,hebrew,learn,language,lessons,vocabulary,grammar,speaking,travel
 
 **Description**:
-Learn Italian, Spanish, French or Hebrew by speaking, at your own pace.
+Learn Italian, Spanish, French, German or Hebrew by speaking, at your own pace.
 
 NOE takes you from the basics to C1 with short lessons, exercises corrected on the spot, and spoken conversations with characters who answer you.
 
@@ -71,7 +71,7 @@ SHORT LESSONS, A REAL COURSE
 • Feedback explains the rule, not just the right answer
 
 SPEAK FROM DAY ONE
-• Characters with their own voice and personality: a barista in Rome, a friend in Barcelona, a teacher in Lyon…
+• Characters with their own voice and personality: a barista in Rome, a friend in Barcelona, a teacher in Lyon, a waiter in Munich…
 • You speak, they reply and gently correct you
 • A hands-free car mode: listen, repeat and answer without touching the screen
 
@@ -100,10 +100,10 @@ Privacy: https://noelang.app/confidentialite.html
 Ya está el curso completo hasta el C1: lecciones cortas corregidas al momento y personajes que te responden en voz alta. Prueba gratis durante una semana.
 
 **Palabras clave**:
-italiano,inglés,francés,hebreo,aprender,idioma,clases,vocabulario,gramática,hablar,viaje,charla
+italiano,inglés,francés,alemán,hebreo,aprender,idioma,clases,vocabulario,gramática,hablar,viaje
 
 **Descripción**:
-Aprende italiano, inglés, francés o hebreo hablando, a tu ritmo.
+Aprende italiano, inglés, francés, alemán o hebreo hablando, a tu ritmo.
 
 NOE te lleva desde lo básico hasta el nivel C1 con lecciones cortas, ejercicios corregidos al momento y conversaciones en voz alta con personajes que te responden.
 
@@ -113,7 +113,7 @@ LECCIONES CORTAS, UN CURSO DE VERDAD
 • Las correcciones explican la regla, no solo la respuesta correcta
 
 HABLA DESDE EL PRIMER DÍA
-• Personajes con su voz y su carácter: un camarero en Roma, una amiga en Marsella, una profesora en Boston…
+• Personajes con su voz y su carácter: un camarero en Roma, una amiga en Marsella, una profesora en Boston, un camarero en Múnich…
 • Tú hablas, ellos te responden y te corrigen con suavidad
 • Un modo coche, manos libres: escucha, repite y responde sin tocar la pantalla
 
@@ -134,9 +134,53 @@ Privacidad: https://noelang.app/confidentialite.html
 
 ---
 
+## Deutsch
+
+**Name** : NOE: Sprachen lernen
+
+**Untertitel** (30 max) : Sprechen lernen, Schritt für Schritt
+
+**Werbetext** :
+Der komplette Kurs bis C1 ist da: kurze Lektionen mit sofortiger Korrektur und Figuren, die dir laut antworten. Eine Woche kostenlos testen.
+
+**Schlüsselwörter** :
+italienisch,englisch,spanisch,französisch,hebräisch,lernen,sprache,kurs,vokabeln,grammatik,sprechen,reise
+
+**Beschreibung** :
+Lerne Italienisch, Englisch, Spanisch, Französisch oder Hebräisch – durch Sprechen, in deinem Tempo.
+
+NOE bringt dich von den Grundlagen bis zum Niveau C1: mit kurzen Lektionen, sofort korrigierten Übungen und Gesprächen mit Figuren, die dir laut antworten.
+
+KURZE LEKTIONEN, EIN ECHTER KURS
+• Ein kompletter Weg von den ersten Wörtern bis C1, aufgebaut, um solide Grundlagen zu legen, bevor es weitergeht
+• Jede Lektion erklärt einen Punkt mit Beispielen und lässt dich dann üben: Auswahl, Lückensätze, Übersetzungen, Dialoge
+• Die Korrekturen erklären die Regel, nicht nur die richtige Antwort
+
+SPRICH VOM ERSTEN TAG AN
+• Figuren mit eigener Stimme und eigenem Charakter: ein Barista in Rom, eine Freundin in Barcelona, eine Lehrerin in Boston …
+• Du sprichst, sie antworten und korrigieren dich behutsam
+• Ein Automodus, freihändig: zuhören, nachsprechen, antworten, ohne den Bildschirm zu berühren
+
+JEDEN TAG
+• Ein Vokabelheft und Wiederholungen zum richtigen Zeitpunkt, damit nichts verloren geht
+• Deine Tagesserie, dein Tagesziel und auf Wunsch eine tägliche Erinnerung
+• Lade Freunde ein und lernt gemeinsam
+
+ABONNEMENTS
+NOE bietet zwei Abos an, jeweils mit einer kostenlosen Probewoche:
+• Premium: alle Lektionen, der Automodus und bis zu 20 Minuten Gespräch pro Tag – 9,99 € pro Monat oder 89,99 € pro Jahr
+• Expert: alles aus Premium, bis zu 60 Minuten Gespräch pro Tag und die natürlichen Stimmen der Figuren – 19,99 € pro Monat oder 149,99 € pro Jahr
+
+Die Zahlung wird am Ende der Probezeit von deinem Apple-Account abgebucht. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums in den Einstellungen deines Apple-Accounts kündigst. Preise können je nach Land abweichen.
+
+Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Datenschutz: https://noelang.app/confidentialite.html
+
+---
+
 ## Remarques pour la vérification (App Review Notes, en anglais)
 
-NOE is a language-learning app (Italian, Spanish, English, French, Hebrew) for French, English and Spanish speakers.
+NOE is a language-learning app (Italian, Spanish, English, French, German, Hebrew) for French, English, Spanish and German speakers.
 
 Sign-in: please use the demo account provided above. It has full access, so every lesson, the spoken conversations and car mode can be tried.
 

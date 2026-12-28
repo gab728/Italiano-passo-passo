@@ -1,15 +1,16 @@
-// Écrans bruts pour les captures App Store (serveur de test lancé sur 8787) : node scripts/store/shoot.cjs <dossier> <fr|en|es>
+// Écrans bruts pour les captures App Store (serveur de test lancé sur 8787) : node scripts/store/shoot.cjs <dossier> <fr|en|es|de>
 const { chromium } = require("playwright");
 const fs = require("fs");
 const O = "http://127.0.0.1:8787", out = process.argv[2], L = process.argv[3] || "fr";
 fs.mkdirSync(out, { recursive: true });
 const src = fs.readFileSync("tests/native.cjs", "utf8");
 eval(src.slice(src.indexOf("const CAP ="), src.indexOf("(async () =>")).replace("const CAP", "global.CAP"));
-const LOC = { fr: "fr-FR", en: "en-US", es: "es-ES" }[L];
+const LOC = { fr: "fr-FR", en: "en-US", es: "es-ES", de: "de-DE" }[L];
 const T = {
   fr: { name: "Camille", note: "Parfait ! « Vorrei » est la façon polie de commander." },
   en: { name: "Emma", note: "Perfect! “Vorrei” is the polite way to order." },
   es: { name: "Lucía", note: "¡Perfecto! «Vorrei» es la forma educada de pedir." },
+  de: { name: "Lena", note: "Perfekt! „Vorrei“ ist die höfliche Art zu bestellen." },
 }[L];
 (async () => {
   const br = await chromium.launch();
@@ -25,7 +26,7 @@ const T = {
   await shot("a-accueil");
   // Inscription : italien, premières réponses, prénom, compte.
   await p.click(".g-cta"); await p.waitForSelector(".g-langs");
-  await p.click(".g-langs .g-choice:nth-child(" + ({ fr: 1, en: 2, es: 3 })[L] + ")"); await p.waitForTimeout(1200); await p.waitForSelector(".g-langs"); await p.click(".g-cta");
+  await p.click(".g-langs .g-choice:nth-child(" + ({ fr: 1, en: 2, es: 3, de: 4 })[L] + ")"); await p.waitForTimeout(1200); await p.waitForSelector(".g-langs"); await p.click(".g-cta");
   for (let i = 0; i < 8 && !(await p.isVisible("#g-name")); i++) { if (!(await p.$(".g-choice[aria-pressed=true]"))) { const c = await p.$(".g-choice"); if (c) await c.click(); } await p.click(".g-cta"); await p.waitForTimeout(150); }
   await p.fill("#g-name", T.name); await p.click(".g-cta");
   await p.fill("#g-email", "shot" + L + Date.now() + "@example.com"); await p.fill("#g-pass", "ciao2026!x"); await p.click(".g-cta");
