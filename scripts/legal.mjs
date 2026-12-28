@@ -1,11 +1,11 @@
 // Pages publiques demandées par l'App Store et Google Play : politique de confidentialité et aide.
-// Produit web/confidentialite.html et web/aide.html (français, anglais, espagnol), appelé par scripts/build.mjs.
+// Produit web/confidentialite.html et web/aide.html (français, anglais, espagnol, allemand, portugais), appelé par scripts/build.mjs.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const SITE = "https://gab728.github.io/Italiano-passo-passo/";
 const CONTACT = "bramigab@gmail.com";
-const UPDATED = { fr: "10 novembre 2026", en: "November 10, 2026", es: "10 de noviembre de 2026" };
+const UPDATED = { fr: "10 novembre 2026", en: "November 10, 2026", es: "10 de noviembre de 2026", de: "10. November 2026", pt: "10 de novembro de 2026" };
 const EDITOR = "GBH, SAS au capital de 1 000 €, 23 rue d'Anjou, 75008 Paris, France — RCS Paris 934 041 229";
 // Site de NOE (demandé par Apple : nom complet de la société éditrice et contact visibles).
 export const GBH_SITE = "https://noelang.app/";
@@ -122,6 +122,80 @@ const PRIVACY = {
       ["Cambios", `<p>Si esta política cambia, la nueva versión se publica en esta página con su fecha, y la app te avisa de cualquier cambio importante.</p>`],
     ],
   },
+  de: {
+    title: "Datenschutzerklärung",
+    intro: `NOE ist eine App, mit der du Sprachen lernst, indem du sprichst. Diese Seite erklärt, welche Daten wir verwenden, wozu und wie du sie löschen kannst. Kurz gesagt: Wir verwenden deine Daten nur, damit deine Lektionen funktionieren, wir verkaufen sie nie, und es gibt weder Werbung noch Tracking.`,
+    sections: [
+      ["Verantwortlicher", `<p>GBH, französische vereinfachte Aktiengesellschaft (SAS) mit einem Kapital von 1.000 €, 23 rue d'Anjou, 75008 Paris, Frankreich — Handelsregister Paris 934 041 229. Verantwortlich für die Veröffentlichung: Gabriel Brami, Präsident. Kontakt: <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`],
+      ["Die Daten, die wir verwenden", `<ul>
+<li><b>Dein Konto</b>: E-Mail-Adresse, Vorname, Passwort (verschlüsselt gespeichert; wir sehen es nie).</li>
+<li><b>Dein Lernen</b>: Muttersprache und Lernsprache, Fortschritt, Vokabelheft, Lernserien, Tagesziel, Einstellungen.</li>
+<li><b>Was du in den Übungen und Gesprächen schreibst und sagst</b>: wird gesendet, damit es korrigiert wird und die Figuren dir antworten können. Vollständige Gespräche werden nicht gespeichert. NOE behält nur eine kurze Zusammenfassung jedes Gesprächs und einige Dinge, die du erzählt hast (zum Beispiel deine Interessen), damit die Figuren sich beim nächsten Mal daran erinnern, sowie die Lektionen, die du selbst erstellst.</li>
+<li><b>Deine Stimme</b>: Wenn du sprichst, wird die Aufnahme gesendet, um sie in Text umzuwandeln, und danach nicht gespeichert.</li>
+<li><b>Dein Abo</b>: Tarif, Enddatum, Zahlungsstatus. Kartendaten werden direkt vom Zahlungsanbieter (Stripe, Apple oder Google) verarbeitet; wir sehen sie nie.</li>
+<li><b>Erinnerungen</b>, wenn du sie aktivierst: gewählte Uhrzeit, Zeitzone und die technische Benachrichtigungsadresse deines Telefons.</li>
+<li><b>Nutzungszähler</b> (Gesprächsminuten und Anfragen pro Tag), um die Limits jedes Tarifs anzuwenden.</li>
+<li><b>Mit Freunden</b>, wenn du diese Funktionen nutzt: Dein Vorname, deine Lernserie und deine Aktivität der Woche sind für die Mitglieder sichtbar, mit denen du verbunden bist.</li>
+</ul>`],
+      ["Wozu", `<ul>
+<li>Den Dienst bereitstellen: deine Lektionen, Korrekturen, Gespräche, dein Fortschritt auf allen deinen Geräten (Vertragserfüllung).</li>
+<li>Dein Abo verwalten (Vertragserfüllung).</li>
+<li>Dir Erinnerungen schicken, nur wenn du sie aktiviert hast (Einwilligung, die du jederzeit im Profil oder in den Einstellungen deines Telefons widerrufen kannst).</li>
+<li>Das Mikrofon nutzen, nur wenn du auf die Taste zum Sprechen tippst (auf dem Telefon erteilte Einwilligung).</li>
+<li>Den Dienst schützen und seine Kosten im Griff behalten: Nutzungslimits, Missbrauchsprävention (berechtigtes Interesse).</li>
+</ul>`],
+      ["Mit wem", `<p>Wir arbeiten mit Dienstleistern, die Daten in unserem Auftrag verarbeiten, ausschließlich für diese Zwecke:</p><ul>
+<li><b>Supabase</b>: Hosting der Konten und der Datenbank.</li>
+<li><b>Anthropic</b> (Claude): Vorbereitung der Lektionen, Korrekturen, Antworten der Figuren.</li>
+<li><b>OpenAI</b>: Umwandlung von Sprache in Text und synthetische Stimmen.</li>
+<li><b>ElevenLabs</b>: synthetische Stimmen.</li>
+<li><b>Stripe</b>, <b>Apple</b>, <b>Google</b>: Bezahlung der Abos und Benachrichtigungen.</li>
+<li><b>GitHub</b> (Hosting der Website) und <b>Google Fonts</b> (einige Schriftarten): Sie erhalten die IP-Adresse deines Geräts, wenn die App geöffnet wird.</li>
+</ul><p>Einige dieser Dienstleister haben ihren Sitz in den USA. Die Übermittlungen sind durch die Standardvertragsklauseln der Europäischen Kommission oder den Datenschutzrahmen EU–USA abgesichert.</p>`],
+      ["Wie lange", `<p>Solange dein Konto besteht. Du kannst es jederzeit in der App löschen: <b>Profil → Mein Konto und meine Daten löschen</b>. Alles wird sofort gelöscht: Konto, Fortschritt, Vokabelheft, erstellte Lektionen, und ein Web-Abo wird gekündigt (denk auch daran, ein über den App Store oder Google Play bezahltes Abo zu kündigen). Die technischen Sicherungskopien des Hosters werden spätestens nach 30 Tagen gelöscht.</p>`],
+      ["Deine Rechte", `<p>Du kannst Auskunft über deine Daten, ihre Berichtigung, Löschung oder Übertragung verlangen oder einer Verarbeitung widersprechen, indem du an <a href="mailto:${CONTACT}">${CONTACT}</a> schreibst. Wir antworten innerhalb eines Monats. Du kannst dich auch an deine Datenschutzaufsichtsbehörde wenden (in Frankreich die CNIL: <a href="https://www.cnil.fr">cnil.fr</a>).</p>`],
+      ["Kinder", `<p>Wenn du unter 15 bist, frag einen Elternteil um Erlaubnis, bevor du ein Konto erstellst.</p>`],
+      ["Cookies und Speicherung", `<p>NOE verwendet keine Werbe-Cookies und keine Reichweitenmessung. Die App speichert deine Sitzung und eine Kopie deines Fortschritts auf deinem Gerät, damit sie auch ohne Internet funktioniert.</p>`],
+      ["Änderungen", `<p>Wenn sich diese Erklärung ändert, wird die neue Fassung mit ihrem Datum auf dieser Seite veröffentlicht, und bei wichtigen Änderungen informieren wir dich in der App.</p>`],
+    ],
+  },
+  pt: {
+    title: "Política de privacidade",
+    intro: `NOE é um app para aprender idiomas falando. Esta página explica quais dados usamos, para quê e como apagá-los. Resumindo: só usamos seus dados para fazer suas aulas funcionarem, nunca os vendemos e não há anúncios nem rastreamento.`,
+    sections: [
+      ["Responsável", `<p>GBH, sociedade por ações simplificada (SAS) francesa com capital de 1.000 €, 23 rue d'Anjou, 75008 Paris, França — Registro Comercial de Paris 934 041 229. Diretor de publicação: Gabriel Brami, presidente. Contato: <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`],
+      ["Os dados que usamos", `<ul>
+<li><b>Sua conta</b>: endereço de e-mail, nome, senha (armazenada criptografada; nunca a vemos).</li>
+<li><b>Seu aprendizado</b>: língua materna e idioma que você aprende, progresso, caderno de palavras, sequências, meta diária, configurações.</li>
+<li><b>O que você escreve e fala nos exercícios e nas conversas</b>: é enviado para ser corrigido e para que os personagens respondam a você. As conversas completas não são guardadas. O NOE guarda apenas um breve resumo de cada conversa e algumas coisas que você compartilhou (por exemplo, seus interesses), para que os personagens se lembrem delas na próxima vez, além das lições que você mesmo cria.</li>
+<li><b>Sua voz</b>: quando você fala, a gravação é enviada para ser transcrita em texto e depois não é guardada.</li>
+<li><b>Sua assinatura</b>: plano, data de término, status do pagamento. Os dados do cartão são tratados diretamente pelo provedor de pagamento (Stripe, Apple ou Google); nunca os vemos.</li>
+<li><b>Os lembretes</b>, se você os ativar: horário escolhido, fuso horário e endereço técnico do seu celular para as notificações.</li>
+<li><b>Contadores de uso</b> (minutos de conversa e solicitações por dia), para aplicar os limites de cada plano.</li>
+<li><b>Com amigos</b>, se você usar esses recursos: seu nome, sua sequência e sua atividade da semana ficam visíveis para os membros com quem você está conectado.</li>
+</ul>`],
+      ["Para quê", `<ul>
+<li>Prestar o serviço: suas lições, correções, conversas e seu progresso em todos os seus dispositivos (execução do contrato).</li>
+<li>Gerenciar sua assinatura (execução do contrato).</li>
+<li>Enviar lembretes, só se você os tiver ativado (consentimento, que você pode retirar a qualquer momento no perfil ou nas configurações do celular).</li>
+<li>Usar o microfone, só quando você toca no botão para falar (consentimento dado no celular).</li>
+<li>Proteger o serviço e controlar seus custos: limites de uso e prevenção de abusos (interesse legítimo).</li>
+</ul>`],
+      ["Com quem", `<p>Contamos com provedores que tratam os dados em nosso nome, apenas para estas finalidades:</p><ul>
+<li><b>Supabase</b>: hospedagem das contas e do banco de dados.</li>
+<li><b>Anthropic</b> (Claude): preparação das lições, correções e respostas dos personagens.</li>
+<li><b>OpenAI</b>: transcrição da voz em texto e vozes sintéticas.</li>
+<li><b>ElevenLabs</b>: vozes sintéticas.</li>
+<li><b>Stripe</b>, <b>Apple</b>, <b>Google</b>: pagamento das assinaturas e notificações.</li>
+<li><b>GitHub</b> (hospedagem do site) e <b>Google Fonts</b> (algumas fontes): recebem o endereço IP do seu dispositivo quando o app é aberto.</li>
+</ul><p>Alguns desses provedores ficam nos Estados Unidos. As transferências são regidas pelas cláusulas contratuais-padrão da Comissão Europeia ou pelo Quadro de Privacidade de Dados UE–EUA.</p>`],
+      ["Por quanto tempo", `<p>Enquanto sua conta existir. Você pode excluí-la a qualquer momento no app: <b>Perfil → Excluir minha conta e meus dados</b>. Tudo é apagado imediatamente: conta, progresso, caderno, lições criadas e assinatura web cancelada (lembre-se também de cancelar a assinatura se ela for paga pela App Store ou pelo Google Play). Os backups técnicos do provedor de hospedagem são apagados em no máximo 30 dias.</p>`],
+      ["Seus direitos", `<p>Você pode pedir acesso aos seus dados, sua retificação, exclusão ou portabilidade, ou se opor a um tratamento, escrevendo para <a href="mailto:${CONTACT}">${CONTACT}</a>. Respondemos em até um mês. Você também pode recorrer à autoridade de proteção de dados (na França, a CNIL: <a href="https://www.cnil.fr">cnil.fr</a>).</p>`],
+      ["Crianças", `<p>Se você tem menos de 15 anos, peça autorização ao seu pai, mãe ou responsável antes de criar uma conta.</p>`],
+      ["Cookies e armazenamento", `<p>O NOE não usa cookies de publicidade nem medição de audiência. O app guarda no seu dispositivo sua sessão e uma cópia do seu progresso, para funcionar sem internet.</p>`],
+      ["Alterações", `<p>Se esta política mudar, a nova versão será publicada nesta página com a data, e o app avisará você sobre qualquer alteração importante.</p>`],
+    ],
+  },
 };
 
 const HELP = {
@@ -167,11 +241,39 @@ const HELP = {
       ["Privacidad", `<p>Consulta la <a href="confidentialite.html#es">política de privacidad</a>.</p>`],
     ],
   },
+  de: {
+    title: "Hilfe",
+    intro: `Eine Frage zu NOE? Hier findest du die Antworten auf die häufigsten. Für alles andere schreib uns an <a href="mailto:${CONTACT}">${CONTACT}</a>, wir antworten dir so schnell wie möglich.`,
+    sections: [
+      ["Ich kann mich nicht anmelden", `<p>Prüfe die E-Mail-Adresse, mit der du dich registriert hast. Passwort vergessen: Tippe auf dem Anmeldebildschirm auf „Passwort vergessen“ und folge dem Link, den du per E-Mail erhältst (schau auch im Spam-Ordner nach).</p>`],
+      ["Das Mikrofon funktioniert nicht", `<p>Erlaube NOE den Zugriff auf das Mikrofon: auf dem iPhone unter <b>Einstellungen → NOE → Mikrofon</b>; auf Android unter <b>Einstellungen → Apps → NOE → Berechtigungen → Mikrofon</b>. Im Browser erlaubst du das Mikrofon für die Website (Symbol links neben der Adresse).</p>`],
+      ["Ich höre die Stimmen nicht", `<p>Dreh die Lautstärke hoch und prüfe auf dem iPhone, dass der Stummmodus ausgeschaltet ist. Wenn die natürliche Stimme nicht verfügbar ist, verwendet die App die Stimme deines Telefons.</p>`],
+      ["Erinnerungen", `<p>Aktiviere sie unter <b>Profil → Erinnerungen</b> und wähle die Uhrzeit. Zum Abschalten: an derselben Stelle oder in den Benachrichtigungseinstellungen deines Telefons. Höchstens eine Erinnerung pro Tag, und keine mehr, sobald du geübt hast.</p>`],
+      ["Mein Abo", `<p>Im Web: <b>Profil → Mein Abo verwalten</b>, um den Tarif zu wechseln, die Karte zu aktualisieren oder zu kündigen. Abo in der iPhone-App abgeschlossen: <b>Einstellungen → [dein Name] → Abonnements</b>. Auf Android: <b>Google Play → Profil → Zahlungen und Abos</b>. Die Kündigung wird zum Ende des bezahlten Zeitraums wirksam.</p>`],
+      ["Mein Fortschritt ist verschwunden", `<p>Melde dich mit demselben Konto an: Dein Fortschritt wird online gespeichert und erscheint auf jedem Gerät wieder. Wenn du offline warst, wird er synchronisiert, sobald du wieder Netz hast.</p>`],
+      ["Mein Konto löschen", `<p><b>Profil → Mein Konto und meine Daten löschen</b>, dann bestätigen. Alles wird sofort gelöscht. Du kannst uns auch schreiben, um es zu beantragen.</p>`],
+      ["Datenschutz", `<p>Siehe die <a href="confidentialite.html#de">Datenschutzerklärung</a>.</p>`],
+    ],
+  },
+  pt: {
+    title: "Ajuda",
+    intro: `Uma dúvida sobre o NOE? As respostas às mais frequentes estão aqui. Para todo o resto, escreva para <a href="mailto:${CONTACT}">${CONTACT}</a>, responderemos o mais rápido possível.`,
+    sections: [
+      ["Não consigo entrar", `<p>Confira o e-mail que você usou no cadastro. Esqueceu a senha: na tela de login, toque em “Esqueci minha senha” e siga o link recebido por e-mail (veja também a pasta de spam).</p>`],
+      ["O microfone não funciona", `<p>Permita o microfone para o NOE: no iPhone, <b>Ajustes → NOE → Microfone</b>; no Android, <b>Configurações → Apps → NOE → Permissões → Microfone</b>. No navegador, permita o microfone para o site (ícone à esquerda do endereço).</p>`],
+      ["Não ouço as vozes", `<p>Aumente o volume e, no iPhone, verifique se o modo silencioso está desativado. Se a voz natural não estiver disponível, o app usa a voz do celular.</p>`],
+      ["Os lembretes", `<p>Ative-os em <b>Perfil → Lembretes</b> e escolha o horário. Para desativá-los: no mesmo lugar ou nas configurações de notificações do celular. No máximo um lembrete por dia, e nenhum depois que você já tiver praticado.</p>`],
+      ["Minha assinatura", `<p>Na web: <b>Perfil → Gerenciar minha assinatura</b> para mudar de plano, atualizar o cartão ou cancelar. Assinatura feita no app do iPhone: <b>Ajustes → [seu nome] → Assinaturas</b>. No Android: <b>Google Play → Perfil → Pagamentos e assinaturas</b>. O cancelamento vale a partir do fim do período pago.</p>`],
+      ["Meu progresso sumiu", `<p>Entre com a mesma conta: seu progresso fica salvo on-line e volta em cada dispositivo. Se você estava off-line, ele é sincronizado quando a conexão voltar.</p>`],
+      ["Excluir minha conta", `<p><b>Perfil → Excluir minha conta e meus dados</b> e confirme. Tudo é apagado imediatamente. Você também pode nos escrever para pedir.</p>`],
+      ["Privacidade", `<p>Consulte a <a href="confidentialite.html#pt">política de privacidade</a>.</p>`],
+    ],
+  },
 };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const LANGS = { fr: "Français", en: "English", es: "Español" };
-const LAST = { fr: "Dernière mise à jour", en: "Last updated", es: "Última actualización" };
+const LANGS = { fr: "Français", en: "English", es: "Español", de: "Deutsch", pt: "Português" };
+const LAST = { fr: "Dernière mise à jour", en: "Last updated", es: "Última actualización", de: "Zuletzt aktualisiert", pt: "Última atualização" };
 
 function page(doc, file, otherFile, otherLabel) {
   const body = Object.keys(LANGS).map((l) => `<section id="${l}" lang="${l}">
