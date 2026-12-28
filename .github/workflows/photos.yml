@@ -13,6 +13,10 @@ on:
         description: "Retélécharger même si la photo existe (1 = oui)"
         required: false
         default: ""
+      langs:
+        description: "Langues à traiter, séparées par des espaces (vide = toutes), ex. « de »"
+        required: false
+        default: ""
       branch:
         description: "Branche où enregistrer les photos"
         required: false
@@ -37,6 +41,7 @@ jobs:
       - name: Photos
         env:
           FORCE: ${{ inputs.force }}
+          LANGS: ${{ inputs.langs }}
         run: node scripts/fetch-photos.mjs ${{ inputs.keys }}
       - name: Enregistrer
         run: |

@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "El micrófono sirve para hablar con los personajes y la profesora, y para comprobar tu pronunciación.";
+"NSSpeechRecognitionUsageDescription" = "El reconocimiento de voz convierte lo que dices en texto para corregirte.";

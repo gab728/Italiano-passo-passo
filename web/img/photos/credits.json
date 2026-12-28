@@ -34,6 +34,20 @@
    "author": "Visitor7",
    "license": "CC BY-SA 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Lunch_Counter_(Roxy_Diner).jpg"
+  },
+  "de": {
+   "src": "img/photos/cafe-de.jpg",
+   "title": "File:Landtmann interior.jpg",
+   "author": "Joe Ross from Lansing, Michigan",
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Landtmann_interior.jpg"
+  },
+  "pt": {
+   "src": "img/photos/cafe-pt.jpg",
+   "title": "File:Brazilian real coins in a hand over a mosaic café table, São Paulo.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brazilian_real_coins_in_a_hand_over_a_mosaic_caf%C3%A9_table,_S%C3%A3o_Paulo.jpg"
   }
  },
  "ristorante": {
@@ -108,6 +122,13 @@
    "author": "Jazz Guy from New Jersey, United States",
    "license": "CC BY 2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Union_Square_Greenmarket,_New_York_City_(4027733522).jpg"
+  },
+  "de": {
+   "src": "img/photos/mercatino-de.jpg",
+   "title": "File:Bremen Hbf - Weihnachtsmarkt 2010.jpg",
+   "author": "JoachimKohler-HB",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bremen_Hbf_-_Weihnachtsmarkt_2010.jpg"
   }
  },
  "strada": {
@@ -145,6 +166,13 @@
    "author": "Danny Lyon",
    "license": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:BLOCK_OF_BROWNSTONE_RESIDENCES_IN_PARK_SLOPE_OF_BROOKLYN_NEW_YORK_CITY._BROOKLYN_REMAINS_ONE_OF_AMERICA%27S_BEST..._-_NARA_-_555920.jpg"
+  },
+  "de": {
+   "src": "img/photos/strada-de.jpg",
+   "title": "File:Mosbach - Altstadt - Marktplatz - Palmsches Haus - Südostfassade - Mittelteil.jpg",
+   "author": "Roman Eisele",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mosbach_-_Altstadt_-_Marktplatz_-_Palmsches_Haus_-_S%C3%BCdostfassade_-_Mittelteil.jpg"
   }
  },
  "negozio": {
@@ -182,6 +210,13 @@
    "author": "MainlyTwelve",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Uncommons_Storefront_2021.jpg"
+  },
+  "pt": {
+   "src": "img/photos/negozio-pt.jpg",
+   "title": "File:Empório de Doces candy store in Santana, São Paulo.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Emp%C3%B3rio_de_Doces_candy_store_in_Santana,_S%C3%A3o_Paulo.jpg"
   }
  },
  "ufficio": {
@@ -309,6 +344,13 @@
    "author": "Tim Evanson from Cleveland Heights, Ohio, USA",
    "license": "CC BY-SA 2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Front_porch_-_James_Bell_House_(34314947584).jpg"
+  },
+  "pt": {
+   "src": "img/photos/casa-pt.jpg",
+   "title": "File:Brazil paraty narrow street.jpg",
+   "author": "Florian Höfer",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brazil_paraty_narrow_street.jpg"
   }
  },
  "treno": {
@@ -346,6 +388,13 @@
    "author": "4300streetcar",
    "license": "CC BY 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Northbound_Amtrak_Acela_Express_approaching_Readville_March_2022.jpg"
+  },
+  "pt": {
+   "src": "img/photos/treno-pt.jpg",
+   "title": "File:Metro de São Paulo, Saúde Station, Brazil.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Metro_de_S%C3%A3o_Paulo,_Sa%C3%BAde_Station,_Brazil.jpg"
   }
  },
  "cucina": {
@@ -457,6 +506,13 @@
    "author": "Hugo Schneider",
    "license": "CC BY-SA 2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Metropolitan_Museum_of_Art_(The_Met)_-_Central_Park,_NYC.jpg"
+  },
+  "de": {
+   "src": "img/photos/cultura-de.jpg",
+   "title": "File:Philharmonie, Berlin, 170518, ako.jpg",
+   "author": "Ansgar Koreng",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Philharmonie,_Berlin,_170518,_ako.jpg"
   }
  },
  "amici": {
@@ -531,6 +587,13 @@
    "author": "DimiTalen",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:114_Mount_Vernon_Street,_Beacon_Hill,_Boston,_2007.jpg"
+  },
+  "pt": {
+   "src": "img/photos/generico-pt.jpg",
+   "title": "File:Ipanema and Leblon as seen from Morro Dois Irmãos, with Lagoa and Cantagalo in the background, Rio de Janeiro, Brazil.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ipanema_and_Leblon_as_seen_from_Morro_Dois_Irm%C3%A3os,_with_Lagoa_and_Cantagalo_in_the_background,_Rio_de_Janeiro,_Brazil.jpg"
   }
  },
  "mercato": {
@@ -568,6 +631,13 @@
    "author": "Dough4872",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Reading_Terminal_Market_interior_on_west_side.jpeg"
+  },
+  "de": {
+   "src": "img/photos/mercato-de.jpg",
+   "title": "File:München, Viktualienmarkt, Ladenzeile -- 2011 -- 1.jpg",
+   "author": "Dietmar Rabich",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen,_Viktualienmarkt,_Ladenzeile_--_2011_--_1.jpg"
   }
  }
 }

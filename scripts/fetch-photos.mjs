@@ -15,6 +15,7 @@ const W = 720;
 fs.mkdirSync(OUT, { recursive: true });
 const credits = fs.existsSync(CRED_F) ? JSON.parse(fs.readFileSync(CRED_F, "utf8")) : {};
 const only = process.argv.slice(2), force = !!process.env.FORCE;
+const langs = (process.env.LANGS || "").split(/[\s,]+/).filter(Boolean); // vide = toutes les langues
 
 const strip = (h) => String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const okLicense = (l) => l && !/\b(NC|ND)\b|fair use|non-free|copyright/i.test(l);
@@ -48,6 +49,7 @@ let n = 0, miss = [];
 for (const [key, byC] of Object.entries(LIST)) {
   if (only.length && !only.includes(key)) continue;
   for (const [c, spec] of Object.entries(byC)) {
+    if (langs.length && !langs.includes(c)) continue;
     const dest = key + "-" + c + ".jpg";
     if (!force && credits[key] && credits[key][c] && fs.existsSync(path.join(OUT, dest))) continue;
     if (credits[key] && credits[key][c]) used.delete(credits[key][c].title);
