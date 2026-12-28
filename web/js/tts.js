@@ -66,8 +66,21 @@ const TTS = (() => {
     woman: { voice: "coral", it: EN + "Natural, friendly tone, like a real conversation, clear pronunciation." },
     man: { voice: "ash", it: EN + "Natural, friendly tone, like a real conversation, clear pronunciation." },
   };
+  // Allemand langue apprise : allemand standard d'Allemagne.
+  const DE = "Sprich natürliches Hochdeutsch wie ein Muttersprachler aus Deutschland, mit neutralem Akzent. ";
+  const WHO_DE = {
+    giulia: { voice: "marin", it: DE + "Du bist Lena, 34 Jahre alt, Deutschlehrerin aus Berlin. Warme, lächelnde Stimme, natürlicher Gesprächston, deutliche Aussprache, ruhiges Tempo.",
+      fr: "Tu es Lena, prof d'allemand de Berlin qui parle très bien français avec un léger accent allemand. Voix chaleureuse et naturelle, ton complice." },
+    marco: { voice: "cedar", it: DE + "Du bist Stefan, der freundliche, gesprächige Besitzer eines Cafés in München. Lebhafter, lockerer Ton, leichter bayerischer Einschlag, natürliches, aber klares Tempo." },
+    sofia: { voice: "coral", it: DE + "Du bist Mia, 27 Jahre alt, aus Hamburg. Freundlicher, junger und spontaner Ton, du lächelst beim Sprechen, natürliches Tempo." },
+    rosa: { voice: "sage", it: DE + "Du bist Oma Hilde, eine liebevolle, ein bisschen theatralische Großmutter aus Freiburg. Reife, warme Stimme, langsames Tempo." },
+    narrator: { voice: "marin", it: DE + "Lies wie eine muttersprachliche Lehrerin für einen Lernenden: Hochdeutsch, klare und natürliche Aussprache, etwas langsames Tempo, warmer Ton.",
+      fr: "Lis comme une prof bienveillante, en français, avec une voix naturelle et posée." },
+    woman: { voice: "coral", it: DE + "Natürlicher, freundlicher Ton wie in einem echten Gespräch, deutliche Aussprache." },
+    man: { voice: "ash", it: DE + "Natürlicher, freundlicher Ton wie in einem echten Gespräch, deutliche Aussprache." },
+  };
   const WHO = {};
-  const setWho = () => { const id = typeof C === "function" ? C().id : "it", src = id === "he" ? WHO_HE : id === "es" ? WHO_ES : id === "fr" ? WHO_FR : id === "en" ? WHO_EN : WHO_IT; Object.keys(WHO).forEach((k) => delete WHO[k]); Object.assign(WHO, src); };
+  const setWho = () => { const id = typeof C === "function" ? C().id : "it", src = id === "he" ? WHO_HE : id === "es" ? WHO_ES : id === "fr" ? WHO_FR : id === "en" ? WHO_EN : id === "de" ? WHO_DE : WHO_IT; Object.keys(WHO).forEach((k) => delete WHO[k]); Object.assign(WHO, src); };
   setWho(); window.addEventListener("ipp-course", setWho);
   const pref = () => (typeof S !== "undefined" && S.vx) || {};
   let down = false, fails = 0;
@@ -249,8 +262,10 @@ const TTS = (() => {
   // Les boutons « Écouter » lisent surtout de l'italien, parfois une explication en français : on choisit la voix selon le texte.
   const FRW = /\b(le|les|des|est|une|du|au|aux|pour|avec|dans|vous|nous|pas|ce|cette|qui|que|sur|mais|ou|donc|être|avoir|c'est|il y a)\b/gi;
   const ITW = /\b(il|lo|gli|è|una|per|con|nel|della|del|non|sono|che|di|ho|hai|ha|siamo|questo|questa|anche|perché|molto)\b/gi;
+  const DEW = /\b(der|die|das|den|dem|ein|eine|einen|einem|ist|sind|und|nicht|ich|du|wir|ihr|sie|mit|für|auf|zu|von|bei|auch|ja|nein|wie|wo|habe|hast|hat|bin|bist|kein|keine|gern|heute|bitte|danke)\b/gi;
   const ESW = /\b(el|la|los|las|es|está|están|un|una|unos|por|para|con|en|del|de|no|muy|también|pero|yo|tú|soy|estoy|tengo|hay|qué|cómo|dónde)\b/gi;
   const looksFrFr = (t) => { const s = String(t || ""); if (HEB.test(s)) return false; if (C().id === "he") return /[a-zà-ÿ]/i.test(s);
+    if (C().id === "de") { if (/[äöüß]/i.test(s)) return false; if (/[çéèêôîœûàâëï]/i.test(s)) return true; return cnt(s, FRW) > cnt(s, DEW); }
     if (C().id === "es") { if (/[ñ¿¡]/.test(s)) return false; if (/[çêôîœûè]/i.test(s)) return true; return (s.replace(/\b(le|les|que)\b/gi, "").match(FRW) || []).length > (s.match(ESW) || []).length + 1; } if (C().id === "en") { if (/[çêôîœûèàâëï]/i.test(s)) return true; return cnt(s, FRW) > cnt(s, ENW); }
     if (/[çêôîœû]/i.test(s)) return true; return (s.match(FRW) || []).length > (s.match(ITW) || []).length + 1; };
   // Élève anglophone ou hispanophone : l'explication est dans sa langue, pas en français.
@@ -262,6 +277,7 @@ const TTS = (() => {
     const ui = window.I18N ? I18N.ui : "fr"; if (ui === "fr") return looksFrFr(t);
     const s = String(t || ""); if (HEB.test(s)) return false; if (C().id === "he") return /[a-zà-ÿ]/i.test(s);
     if (C().id === "en") return /[ñ¿¡áíóú]/i.test(s) || cnt(s, ESX) > cnt(s, ENW);
+    if (C().id === "de") { if (/[äöüß]/i.test(s)) return false; return ui === "en" ? cnt(s, ENW) > cnt(s, DEW) : /[ñ¿¡áíóú]/i.test(s) || cnt(s, ESX) > cnt(s, DEW); }
     if (C().id === "fr") return ui === "en" ? cnt(s, ENW) > cnt(s, FRW) : /[ñ¿¡áíóú]/i.test(s) || cnt(s, ESX) > cnt(s, FRW) + 1;
     if (ui === "en") return cnt(s, ENW) > cnt(s, C().id === "es" ? ESW : ITW) + 1;
     if (/[ñ¿¡áíóú]/i.test(s)) return true; if (/[àèìòù]/i.test(s)) return false;
@@ -335,7 +351,7 @@ const DLG = (() => {
       let v = old && k === "f" && !taken.has("sage") ? "sage" : old && k === "m" && !taken.has("onyx") ? "onyx" : null;
       while (!v || (taken.has(v) && used[k] < 8)) v = POOL[k][used[k]++ % POOL[k].length];
       taken.add(v);
-      const lc = C().id; who[n] = { voice: v, it: (lc === "he" ? BASE_HE : lc === "es" ? BASE_ES : lc === "fr" ? BASE_FR : lc === "en" ? BASE_EN : BASE_IT) + (old ? (lc === "he" || lc === "en" ? " Mature, warm voice, a little slower." : lc === "es" ? " Voz madura y cálida, ritmo un poco más lento." : lc === "fr" ? " Voix mûre et chaleureuse, rythme un peu plus lent." : " Voce matura e calda, ritmo un po' più lento.") : "") }; });
+      const lc = C().id; who[n] = { voice: v, it: (lc === "he" ? BASE_HE : lc === "es" ? BASE_ES : lc === "fr" ? BASE_FR : lc === "en" ? BASE_EN : lc === "de" ? BASE_DE : BASE_IT) + (old ? (lc === "he" || lc === "en" ? " Mature, warm voice, a little slower." : lc === "de" ? " Reife, warme Stimme, etwas langsamer." : lc === "es" ? " Voz madura y cálida, ritmo un poco más lento." : lc === "fr" ? " Voix mûre et chaleureuse, rythme un peu plus lent." : " Voce matura e calda, ritmo un po' più lento.") : "") }; });
     return who;
   }
   const lang = () => (typeof C === "function" && C().speech) || "it-IT";

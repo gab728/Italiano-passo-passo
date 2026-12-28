@@ -1,8 +1,9 @@
-# Traduire une leçon pour les élèves anglophones ou hispanophones
+# Traduire une leçon pour les élèves anglophones, hispanophones ou germanophones
 
 L'app apprend l'italien, l'hébreu et l'espagnol. Les leçons ont été écrites pour des francophones : explications,
 traductions, consignes et exercices sont en français. On les adapte pour des élèves dont la langue maternelle est
-l'anglais (`en`) ou l'espagnol (`es`). La langue étudiée (italien, hébreu, espagnol) ne change pas.
+l'anglais (`en`), l'espagnol (`es`) ou l'allemand (`de`). La langue étudiée (italien, hébreu, espagnol, anglais, allemand…) ne change pas.
+Le cours de français (`content/fr`) est l'exception : ses leçons ont été écrites en anglais, pour des anglophones ; on les adapte de l'anglais.
 
 ## Fichiers
 
@@ -46,9 +47,13 @@ Dans l'objet leçon :
   mots étudiés par d'autres plus utiles ; mets alors `"adapted": true` dans le fichier et garde exercices, vocabulaire et écrans cohérents.
 - Hispanophone qui apprend l'italien : beaucoup de points sont plus faciles pour lui que pour un francophone ; dis-le quand c'est vrai,
   et signale les vrais pièges espagnol/italien.
-- Ton : chaleureux, clair, tutoiement (`tú` en espagnol, « you » simple en anglais). Anglais : international, orthographe américaine.
-  Espagnol : neutre, compréhensible partout, avec « tú ».
-- Ne traduis jamais l'italien, l'hébreu ou l'espagnol étudiés. Ne change pas la grammaire enseignée ni le contenu des exercices.
+- Ton : chaleureux, clair, tutoiement (`tú` en espagnol, « you » simple en anglais, `du` en allemand). Anglais : international, orthographe américaine.
+  Espagnol : neutre, compréhensible partout, avec « tú ». Allemand : allemand standard d'Allemagne, naturel, orthographe réformée,
+  guillemets „…“, pas d'espace avant ! ? : ; ; pour un germanophone, compare avec l'allemand (genre des noms, cas, ordre des mots,
+  faux amis allemands : « also » anglais, « become », « Gift »…) et dis-lui ce qui est plus facile ou plus difficile pour lui que pour un
+  francophone (en anglais, beaucoup de mots germaniques et des structures proches de l'allemand l'aident ; en italien, en espagnol
+  ou en français, ce sont les genres, les articles et les temps du passé qui piègent un germanophone).
+- Ne traduis jamais la langue étudiée (italien, hébreu, espagnol, anglais, français, allemand). Ne change pas la grammaire enseignée ni le contenu des exercices.
 
 ## Vérifier
 

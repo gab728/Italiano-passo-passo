@@ -114,12 +114,14 @@ export function pick(r: Rem, plan: Plan, now = new Date()): string | null {
 }
 
 // Noms, profs et salutations, par langue apprise.
-const TEACHER: Record<string, string> = { it: "Giulia", es: "Lucía", he: "Noa", fr: "Camille", en: "Olivia" };
-const HELLO: Record<string, string> = { it: "Ciao", es: "Hola", he: "Shalom", fr: "Bonjour", en: "Hello" };
+const TEACHER: Record<string, string> = { it: "Giulia", es: "Lucía", he: "Noa", fr: "Camille", en: "Olivia", de: "Lena", pt: "Ana" };
+const HELLO: Record<string, string> = { it: "Ciao", es: "Hola", he: "Shalom", fr: "Bonjour", en: "Hello", de: "Hallo", pt: "Oi" };
 const LANG: Record<string, Record<string, string>> = {
-  fr: { it: "italien", es: "espagnol", he: "hébreu", fr: "français", en: "anglais" },
-  en: { it: "Italian", es: "Spanish", he: "Hebrew", fr: "French", en: "English" },
-  es: { it: "italiano", es: "español", he: "hebreo", fr: "francés", en: "inglés" },
+  fr: { it: "italien", es: "espagnol", he: "hébreu", fr: "français", en: "anglais", de: "allemand", pt: "portugais" },
+  en: { it: "Italian", es: "Spanish", he: "Hebrew", fr: "French", en: "English", de: "German", pt: "Portuguese" },
+  es: { it: "italiano", es: "español", he: "hebreo", fr: "francés", en: "inglés", de: "alemán", pt: "portugués" },
+  de: { it: "Italienisch", es: "Spanisch", he: "Hebräisch", fr: "Französisch", en: "Englisch", de: "Deutsch", pt: "Portugiesisch" },
+  pt: { it: "italiano", es: "espanhol", he: "hebraico", fr: "francês", en: "inglês", de: "alemão", pt: "português" },
 };
 type Msg = [string, string];
 // {p} prof, {l} langue, {dl} « d'italien » / « de français », {n} jours de série, {d} jours d'absence, {h} salutation, {who} prénom, {hh} heure
@@ -156,6 +158,17 @@ const T: Record<string, Record<string, Msg[]>> = {
     last: [["Hacemos una pausa en los recordatorios 💤", "No parecen ayudarte, así que paramos. {p} te espera cuando quieras."]],
     trial: [["Tu prueba Premium termina mañana", "No tienes que hacer nada para seguir. También puedes cancelar desde tu perfil en dos toques."]],
     test: [["Recordatorios activados 🔔", "{p} te avisará cada día a las {hh}:00, con una sonrisa."]],
+  },
+  de: {
+    first: [["{p} wartet auf deine erste Lektion 👋", "5 Minuten für deine ersten Wörter auf {l}. Los geht's?"], ["{h}{who}! 😊", "Deine erste {l}-Lektion ist bereit. Sie dauert nur 5 Minuten, versprochen."]],
+    daily: [["{p} hat dir eine Lektion vorbereitet ☕", "5 Minuten {l}, und dein Tag ist komplett. Legen wir los?"], ["Zeit für dein {l} 🌟", "Eine kurze Lektion jetzt, und für heute ist alles erledigt."], ["{h}{who}! 👋", "{p} hat eine kurze Lektion für dich. Höchstens 5 Minuten."]],
+    streak: [["Deine Serie von {n} Tagen 🔥", "Heute zählt sie auf dich. Eine Lektion reicht, um sie zu halten."], ["{n} Tage am Stück, super! 🔥", "Lass sie nicht entwischen: 5 Minuten, und deine Serie geht weiter."], ["{p} hält deine Serie warm 🔥", "{n} Tage! Heute eine kleine Lektion, und es werden {n1}."]],
+    saver: [["Letzter Aufruf für deine Serie 🚨", "Nur noch ein paar Stunden, um deine {n} Tage zu retten. {p} drückt dir die Daumen 🤞"], ["Deine Serie hängt am seidenen Faden 🔥", "Eine einzige Lektion vor Mitternacht, und deine {n} Tage sind gerettet."]],
+    miss: [["{p} fragt sich, wo du bist 👀", "Schon {d} Tage… Eine 5-Minuten-Lektion zum Wiedereinstieg?"], ["Dein {l} vermisst dich 🥺", "Komm kurz vorbei: Auch 5 Minuten zählen."], ["Weitermachen? 💪", "{d} Tage ohne {l}. Das Schwierigste ist, die App zu öffnen."]],
+    comeback: [["Wir vermissen dich! 💛", "{p} hat dir deinen Platz freigehalten. Wie wär's mit einer sanften Lektion zum Wiedereinstieg?"], ["Ein kleiner Gruß von {p} 👋", "Du musst nicht von vorn anfangen: eine kurze Lektion, und es geht weiter."], ["{h}{who}! 🌱", "Dein {l} wartet auf dich. Fangen wir ganz entspannt wieder an?"]],
+    last: [["Wir pausieren die Erinnerungen 💤", "Sie scheinen dir nicht zu helfen, also hören wir auf. {p} ist da, wann immer du willst."]],
+    trial: [["Dein Premium-Test endet morgen", "Du musst nichts tun, um weiterzumachen. Kündigen kannst du auch in deinem Profil, mit zwei Fingertipps."]],
+    test: [["Erinnerungen sind aktiviert 🔔", "{p} meldet sich jeden Tag um {hh}:00 Uhr, mit einem Lächeln."]],
   },
 };
 export function message(kind: string, r: Rem, opts: { variant?: number; since?: number } = {}): { title: string; body: string } {

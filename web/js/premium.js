@@ -61,7 +61,7 @@
   const storeApp = () => NAT() && !iapOn();
   // Petits éléments du billet (même langage que l'inscription : tuiles du panneau des départs, perforation, trajet).
   const MIC = window.PHI ? PHI("microphone") : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-  const CITY = { it: "ROMA", es: "MADRID", en: "LONDON", fr: "PARIS", he: "TEL AVIV" };
+  const CITY = { it: "ROMA", es: "MADRID", en: "LONDON", de: "BERLIN", pt: "RIO", fr: "PARIS", he: "TEL AVIV" };
   function tiles(s) { const f = txt("span", "pw-fl"); f.setAttribute("data-no-i18n", ""); f.setAttribute("aria-hidden", "true"); [...String(s).toLocaleUpperCase().slice(0, 12)].forEach((ch) => f.append(txt("i", ch === " " ? "sp" : null, ch === " " ? "" : ch))); return f; }
   const perf = () => txt("div", "pw-perf");
   const firstName = () => String((W.me && W.me.name) || (typeof S !== "undefined" && S.name) || (W.user && W.user.user_metadata && W.user.user_metadata.name) || "").trim().split(/\s+/)[0];

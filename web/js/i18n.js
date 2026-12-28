@@ -5,7 +5,7 @@
    La langue choisie est gardée sur l'appareil (avant la connexion) et dans la progression (S.ui). */
 (function () {
   "use strict";
-  const KEY = "ipp-ui", LANGS = ["fr", "en", "es"];
+  const KEY = "ipp-ui", LANGS = ["fr", "en", "es", "de"];
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   function guess() {
     // Appareil déjà utilisé avec l'app : on reste en français tant que rien n'est choisi.
@@ -14,8 +14,8 @@
     return LANGS.includes(n) ? n : "en";
   }
   let ui = LANGS.includes(get()) ? get() : guess();
-  const LOCALE = { fr: "fr-FR", en: "en-US", es: "es-ES" };
-  const NAME = { fr: "Français", en: "English", es: "Español" };
+  const LOCALE = { fr: "fr-FR", en: "en-US", es: "es-ES", de: "de-DE", pt: "pt-BR" };
+  const NAME = { fr: "Français", en: "English", es: "Español", de: "Deutsch", pt: "Português" };
   let exact = new Map(), pats = [], ready = Promise.resolve(), loaded = ui === "fr";
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function compile(dict) {

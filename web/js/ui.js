@@ -86,6 +86,8 @@
       ["en-u07-l1", "Je me débrouille", "Je parle au présent, je veux raconter (A2)"], ["en-u13-l1", "Je suis à l'aise", "Je raconte au passé, je veux nuancer (B1)"]],
     es: [["", "Je débute", "On commence par les bases, tout doucement"], ["es-u03-l1", "Je connais les bases", "Je me présente, je parle de mon quotidien"],
       ["es-u07-l1", "Je me débrouille", "Je parle au présent, je veux raconter (A2)"], ["es-u13-l1", "Je suis à l'aise", "Je raconte au passé, je veux nuancer (B1)"]],
+    de: [["", "Je débute", "On commence par les bases, tout doucement"], ["de-u03-l1", "Je connais les bases", "Je me présente, je parle de mon quotidien"],
+      ["de-u07-l1", "Je me débrouille", "Je parle au présent, je veux raconter (A2)"], ["de-u13-l1", "Je suis à l'aise", "Je raconte au passé, je veux nuancer (B1)"]],
     he: [["", "Je ne connais pas l'alphabet", "On commence par les lettres, tout doucement"], ["he-u03-l1", "Je lis un peu, avec les voyelles", "On reprend à la lecture sans voyelles"],
       ["he-u04-l1", "Je lis et je connais quelques mots", "On commence au niveau A1"], ["he-u08-l1", "Je me débrouille", "Je parle déjà au présent (A2)"]],
   };
@@ -382,7 +384,7 @@
     const c = el("article", "vy-ticket" + (isCur ? " cur" : ""));
     if (isCur) { const l = el("div", "vy-sit"); l.append(lino("wave", 60)); c.append(l); }
     const top = el("div", "vy-t-top");
-    const row = el("div", "vy-t-row"); row.append(txt("span", "vy-mono", (C().id === "it" ? "BIGLIETTO" : C().id === "es" ? "BILLETE" : C().id === "en" ? "TICKET" : "BILLET") + " · LEÇON " + k)); row.insertAdjacentHTML("beforeend", '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="4"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/></svg>');
+    const row = el("div", "vy-t-row"); row.append(txt("span", "vy-mono", (C().id === "it" ? "BIGLIETTO" : C().id === "es" ? "BILLETE" : C().id === "en" ? "TICKET" : C().id === "de" ? "FAHRKARTE" : "BILLET") + " · LEÇON " + k)); row.insertAdjacentHTML("beforeend", '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="4"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/></svg>');
     top.append(row, txt("h3", "vy-t-title", x.l.t));
     if (isS(x.l.g)) top.append(txt("span", "vy-t-sub", x.l.g));
     const p = m ? partOf(m, i) : null;
@@ -415,6 +417,7 @@
     it: ["Aosta", "Torino", "Milano", "Bergamo", "Verona", "Venezia", "Padova", "Ferrara", "Bologna", "Parma", "Genova", "Pisa", "Firenze", "Siena", "Perugia", "Assisi", "Roma", "Napoli", "Pompei", "Amalfi", "Matera", "Bari", "Lecce", "Cosenza", "Reggio Calabria", "Messina", "Palermo"],
     es: ["Barcelona", "Girona", "Zaragoza", "Pamplona", "San Sebastián", "Bilbao", "Santander", "Oviedo", "Santiago", "Salamanca", "Segovia", "Madrid", "Toledo", "Cuenca", "Valencia", "Alicante", "Murcia", "Almería", "Granada", "Córdoba", "Sevilla", "Cádiz", "Málaga", "Palma", "Tenerife", "Las Palmas"],
     en: ["London", "Brighton", "Oxford", "Bath", "Bristol", "Cardiff", "Birmingham", "Cambridge", "Norwich", "Nottingham", "Sheffield", "Liverpool", "Manchester", "Leeds", "York", "Durham", "Newcastle", "Edinburgh", "Glasgow", "Stirling", "Dundee", "Aberdeen", "Inverness", "Belfast", "Galway", "Dublin"],
+    de: ["Berlin", "Potsdam", "Leipzig", "Dresden", "Weimar", "Erfurt", "Kassel", "Hannover", "Bremen", "Hamburg", "Lübeck", "Münster", "Düsseldorf", "Köln", "Bonn", "Koblenz", "Frankfurt", "Heidelberg", "Stuttgart", "Freiburg", "Konstanz", "Ulm", "Augsburg", "München", "Salzburg", "Wien"],
     fr: ["Paris", "Lille", "Rouen", "Caen", "Rennes", "Brest", "Nantes", "Tours", "La Rochelle", "Bordeaux", "Biarritz", "Toulouse", "Carcassonne", "Montpellier", "Marseille", "Nice", "Avignon", "Lyon", "Annecy", "Grenoble", "Dijon", "Strasbourg", "Nancy", "Reims", "Orléans", "Versailles"],
     he: ["Tel Aviv", "Yafo", "Herzliya", "Netanya", "Césarée", "Haïfa", "Akko", "Nazareth", "Tibériade", "Safed", "Jérusalem", "Beer-Sheva", "Eilat"],
   };
@@ -1220,7 +1223,7 @@
     const st = el("div", "end-stars"); st.setAttribute("aria-label", stars + (stars > 1 ? " étoiles" : " étoile") + " sur 3");
     for (let k = 0; k < 3; k++) st.insertAdjacentHTML("beforeend", '<svg class="star s' + (k + 1) + (k < stars ? " on" : "") + '" width="' + (k === 1 ? 52 : 40) + '" height="' + (k === 1 ? 52 : 40) + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 2.9 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>');
     e.insertBefore(st, e.firstChild); e.insertBefore(hero, e.firstChild);
-    const h2 = e.querySelector("h2"); if (h2 && !e.querySelector(".end-bravo")) { const b = txt("p", "end-bravo", C().id === "he" ? (pct >= 85 ? "כָּל הַכָּבוֹד!" : pct >= 65 ? "יוֹפִי!" : "לְאַט לְאַט, מַמְשִׁיכִים!") : C().id === "es" ? (pct >= 85 ? "¡Muy bien!" : pct >= 65 ? "¡Bien hecho!" : "¡Ánimo, sigue así!") : C().id === "fr" ? (pct >= 85 ? "Excellent !" : pct >= 65 ? "Bien joué !" : "Courage, continue comme ça !") : C().id === "en" ? (pct >= 85 ? "Awesome!" : pct >= 65 ? "Nice work!" : "Keep going, you've got this!") : (pct >= 85 ? "Bravissimo !" : pct >= 65 ? "Bravo !" : "Ben fatto, continua !")); if (C().id === "fr" || C().id === "en") b.lang = C().id; h2.before(b); }
+    const h2 = e.querySelector("h2"); if (h2 && !e.querySelector(".end-bravo")) { const b = txt("p", "end-bravo", C().id === "he" ? (pct >= 85 ? "כָּל הַכָּבוֹד!" : pct >= 65 ? "יוֹפִי!" : "לְאַט לְאַט, מַמְשִׁיכִים!") : C().id === "es" ? (pct >= 85 ? "¡Muy bien!" : pct >= 65 ? "¡Bien hecho!" : "¡Ánimo, sigue así!") : C().id === "fr" ? (pct >= 85 ? "Excellent !" : pct >= 65 ? "Bien joué !" : "Courage, continue comme ça !") : C().id === "de" ? (pct >= 85 ? "Super gemacht!" : pct >= 65 ? "Gut gemacht!" : "Weiter so, du schaffst das!") : C().id === "en" ? (pct >= 85 ? "Awesome!" : pct >= 65 ? "Nice work!" : "Keep going, you've got this!") : (pct >= 85 ? "Bravissimo !" : pct >= 65 ? "Bravo !" : "Ben fatto, continua !")); if (C().id === "fr" || C().id === "en" || C().id === "de") b.lang = C().id; h2.before(b); }
     const tiles = el("div", "end-tiles rise");
     const tile = (v, label, cls) => { const t = el("div", "end-tile " + cls); t.append(txt("b", null, v), txt("span", null, label)); tiles.append(t); };
     if (Number.isFinite(pct)) tile(pct + " %", "de réussite", "t-ok");
@@ -1305,12 +1308,12 @@ const ln = legLine(ux, x.n); u.append(ln);
       S.ob = { why: Array.isArray(ob.why) ? ob.why.filter((x) => typeof x === "string").slice(0, 5) : [], lv: [0, 0.5, 1, 2].includes(ob.lv) ? ob.lv : 0, goal: [8, 12, 20, 30].includes(ob.goal) ? ob.goal : 20 };
       if (ob.g === "m" || ob.g === "f") S.ob.g = ob.g;
       // Langue choisie à l'inscription (le cours d'hébreu arrive avec le catalogue : l'accueil se redessine alors).
-      if (ob.course === "he" || ob.course === "it" || ob.course === "es" || ob.course === "fr" || ob.course === "en") {
+      if (["he", "it", "es", "fr", "en", "de", "pt"].includes(ob.course)) {
         S.course = ob.course;
-        if (ob.course === "es" || ob.course === "fr" || ob.course === "en") { S.ob.lvc = { [ob.course]: S.ob.lv }; S.ob.lv = 0; }
+        if (["es", "fr", "en", "de", "pt"].includes(ob.course)) { S.ob.lvc = { [ob.course]: S.ob.lv }; S.ob.lv = 0; }
         if (ob.course === "he") S.from = Object.assign({}, S.from || {}, { he: typeof ob.start === "string" && /^he-u\d\d-l\d+$/.test(ob.start) ? ob.start : "" });
       }
-      if (ob.ptest && ["it", "he", "es", "fr", "en"].includes(ob.ptest.c)) S.ptest = Object.assign({}, S.ptest || {}, { [ob.ptest.c]: { lv: String(ob.ptest.lv || "").slice(0, 10), t: day() } });
+      if (ob.ptest && ["it", "he", "es", "fr", "en", "de", "pt"].includes(ob.ptest.c)) S.ptest = Object.assign({}, S.ptest || {}, { [ob.ptest.c]: { lv: String(ob.ptest.lv || "").slice(0, 10), t: day() } });
       GOAL = S.ob.goal; save(); courseNow();
     }
     const nm = typeof ob.name === "string" ? ob.name.trim().slice(0, 40) : "";
@@ -1325,6 +1328,7 @@ const ln = legLine(ux, x.n); u.append(ln);
       Object.values(S.cw || {}).forEach((w) => { if (w) out.push(w.it || ""); });
       Object.values(window.PERSONAS || {}).forEach((p) => { if (p) out.push(p.open || "", p.quote || ""); });
       if (C().id === "fr") out.push("FAIT", "BILLET", ...(C().cheers || []), ...(typeof LXC === "function" ? [LXC().hi].concat(LXC().hello) : []), "répète", "suivant", "stop", "plus lentement");
+      if (C().id === "de") out.push("FAHRKARTE", ...(C().cheers || []), ...(typeof LXC === "function" ? [LXC().hi].concat(LXC().hello) : []), "nochmal", "weiter", "stopp", "langsamer", "Super gemacht!", "Gut gemacht!", "Weiter so, du schaffst das!");
       if (C().id === "en") out.push("DONE", "TICKET", ...(C().cheers || []), ...(typeof LXC === "function" ? [LXC().hi].concat(LXC().hello) : []), "repeat", "next", "stop", "slower", "Awesome!", "Nice work!", "Keep going, you've got this!");
     } catch (e) { /* rien */ }
     I18N.protect(out);

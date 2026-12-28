@@ -883,6 +883,8 @@ LX.fr={native:"Français",hi:"Bonjour !",hello:["Bonne nuit","Bonjour","Bon apr�
   fill:"bon, ben, euh, alors, du coup, en fait, tu vois",tutor:"Camille, professeure de français chaleureuse, patiente et drôle, de Lyon",fix:"je voudrais un café",form:"infinitif pour un verbe, nom avec son article au singulier comme « le café » (avec m. ou f. si l'article est élidé : « l'école (f.) »), adjectif au masculin singulier, expression telle quelle",frx:""};
 LX.en={native:"English",hi:"Hello!",hello:["Good night","Good morning","Good afternoon","Good evening"],land:"les États-Unis",inLand:"aux États-Unis",adj:"américaine",app:"English step by step",
   fill:"well, so, like, you know, I mean, actually, okay",tutor:"Olivia, professeure d'anglais chaleureuse, patiente et drôle, de Boston",fix:"I'd like a coffee",form:"infinitif sans « to » pour un verbe, nom au singulier sans article (avec son pluriel s'il est irrégulier : « child (pl. children) »), adjectif tel quel, expression telle quelle",frx:""};
+LX.de={native:"Deutsch",hi:"Hallo!",hello:["Gute Nacht","Guten Morgen","Guten Tag","Guten Abend"],land:"l'Allemagne",inLand:"en Allemagne",adj:"allemande",app:"Deutsch Schritt für Schritt",
+  fill:"also, na ja, halt, eben, ach so, genau, sag mal",tutor:"Lena, professeure d'allemand chaleureuse, patiente et drôle, de Berlin",fix:"ich hätte gern einen Kaffee",form:"infinitif pour un verbe, nom avec son article et son pluriel comme « der Kaffee » ou « das Haus (pl. die Häuser) », adjectif sans terminaison, expression telle quelle",frx:""};
 LX.es={native:"Español",hi:"¡Hola!",hello:["Buenas noches","Buenos días","Buenas tardes","Buenas tardes"],land:"l'Espagne",inLand:"en Espagne",adj:"espagnole",app:"Español paso a paso",
   fill:"pues, bueno, vale, venga, o sea, mira",tutor:"Lucía, professeure d'espagnol chaleureuse, patiente et drôle, de Madrid",fix:"quería un café",form:"infinitif pour un verbe, nom avec son article au singulier comme « el café », adjectif au masculin singulier, expression telle quelle",frx:""};
 const LXC=()=>LX[C().id]||LX.it;
@@ -1214,7 +1216,7 @@ function end(){const m=M[cur.mi],T=tally(),pct=T.n?Math.round(100*T.ok/T.n):100,
   S[m.id]={done:true,i:0,best:Math.max(pct,st.best||0)};save();
   const e=el("div","end");e.append(el("div","kind","Leçon terminée"));
   const h=el("h2");h.textContent=m.st;e.append(h);e.append(el("div","score",pct+" %"));
-  e.append(el("p",null,T.ok+" bonnes réponses sur "+T.n+". "+(pct>=85?(C().id==="it"?"Ottimo lavoro":C().id==="es"?"¡Buen trabajo!":"Très bien")+", tu maîtrises cette leçon.":pct>=65?"Bien joué. Un second passage fixerait les points encore fragiles.":"Cette leçon mérite un deuxième tour : relis les explications, puis recommence.")));
+  e.append(el("p",null,T.ok+" bonnes réponses sur "+T.n+". "+(pct>=85?(C().id==="it"?"Ottimo lavoro":C().id==="es"?"¡Buen trabajo!":C().id==="de"?"Sehr gut":"Très bien")+", tu maîtrises cette leçon.":pct>=65?"Bien joué. Un second passage fixerait les points encore fragiles.":"Cette leçon mérite un deuxième tour : relis les explications, puis recommence.")));
   const r=el("div","rowb"),mi=cur.mi,ss=slots(),pos=ss.findIndex(x=>x.mi===mi);
   if(AI&&m.scenario){const cv=btn("Mettre en pratique : conversation","primary");cv.onclick=()=>conv(mi);r.append(cv)}
   if(pos>=0){const nx=ss[pos+1];if(nx){const n=btn((nx.mi>=0?"Leçon suivante : ":"Préparer la suivante : ")+nx.l.t,AI&&m.scenario?"":"primary");n.onclick=()=>openSlot(nx);r.append(n)}}

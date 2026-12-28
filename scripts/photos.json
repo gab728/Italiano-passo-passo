@@ -23,6 +23,14 @@
   "en": {
    "files": [],
    "q": "diner counter interior United States"
+  },
+  "de": {
+   "files": [],
+   "q": "Café Kaffeehaus Germany interior"
+  },
+  "pt": {
+   "files": [],
+   "q": "padaria café Brazil"
   }
  },
  "ristorante": {
@@ -49,6 +57,14 @@
   "en": {
    "files": [],
    "q": "restaurant interior New York City"
+  },
+  "de": {
+   "files": [],
+   "q": "Gasthaus restaurant Germany"
+  },
+  "pt": {
+   "files": [],
+   "q": "restaurante Brazil"
   }
  },
  "mercatino": {
@@ -75,6 +91,14 @@
   "en": {
    "files": [],
    "q": "Union Square Greenmarket New York"
+  },
+  "de": {
+   "files": [],
+   "q": "Weihnachtsmarkt Germany"
+  },
+  "pt": {
+   "files": [],
+   "q": "feira de artesanato Brazil"
   }
  },
  "strada": {
@@ -101,6 +125,14 @@
   "en": {
    "files": [],
    "q": "Brooklyn brownstone street"
+  },
+  "de": {
+   "files": [],
+   "q": "Altstadt street Germany"
+  },
+  "pt": {
+   "files": [],
+   "q": "rua Rio de Janeiro"
   }
  },
  "negozio": {
@@ -125,6 +157,14 @@
   "en": {
    "files": [],
    "q": "storefronts Greenwich Village New York"
+  },
+  "de": {
+   "files": [],
+   "q": "Bäckerei shop Germany"
+  },
+  "pt": {
+   "files": [],
+   "q": "loja São Paulo street"
   }
  },
  "ufficio": {
@@ -151,6 +191,14 @@
   "en": {
    "files": [],
    "q": "open plan office interior modern desks"
+  },
+  "de": {
+   "files": [],
+   "q": "office Berlin"
+  },
+  "pt": {
+   "files": [],
+   "q": "office São Paulo"
   }
  },
  "ricordi": {
@@ -175,6 +223,14 @@
   "en": {
    "files": [],
    "q": "family photo album old photographs"
+  },
+  "de": {
+   "files": [],
+   "q": "old photographs album"
+  },
+  "pt": {
+   "files": [],
+   "q": "old photographs album"
   }
  },
  "festa": {
@@ -197,6 +253,14 @@
   "en": {
    "files": [],
    "q": "Fourth of July parade"
+  },
+  "de": {
+   "files": [],
+   "q": "Oktoberfest Munich"
+  },
+  "pt": {
+   "files": [],
+   "q": "Carnaval Rio de Janeiro"
   }
  },
  "casa": {
@@ -223,6 +287,14 @@
   "en": {
    "files": [],
    "q": "house front porch United States"
+  },
+  "de": {
+   "files": [],
+   "q": "Altbau apartment Berlin"
+  },
+  "pt": {
+   "files": [],
+   "q": "casa colonial Paraty"
   }
  },
  "treno": {
@@ -247,6 +319,14 @@
   "en": {
    "files": [],
    "q": "Amtrak Acela train"
+  },
+  "de": {
+   "files": [],
+   "q": "ICE train Deutsche Bahn station"
+  },
+  "pt": {
+   "files": [],
+   "q": "Metrô São Paulo station"
   }
  },
  "cucina": {
@@ -273,6 +353,14 @@
   "en": {
    "files": [],
    "q": "apple pie"
+  },
+  "de": {
+   "files": [],
+   "q": "German kitchen cooking"
+  },
+  "pt": {
+   "files": [],
+   "q": "cozinha brasileira feijoada"
   }
  },
  "viaggio": {
@@ -299,6 +387,14 @@
   "en": {
    "files": [],
    "q": "Golden Gate Bridge"
+  },
+  "de": {
+   "files": [],
+   "q": "Neuschwanstein Castle"
+  },
+  "pt": {
+   "files": [],
+   "q": "Pão de Açúcar Rio de Janeiro"
   }
  },
  "cultura": {
@@ -323,6 +419,14 @@
   "en": {
    "files": [],
    "q": "Metropolitan Museum of Art facade"
+  },
+  "de": {
+   "files": [],
+   "q": "Berlin Philharmonie"
+  },
+  "pt": {
+   "files": [],
+   "q": "Theatro Municipal São Paulo"
   }
  },
  "amici": {
@@ -347,6 +451,14 @@
   "en": {
    "files": [],
    "q": "Sheep Meadow Central Park summer"
+  },
+  "de": {
+   "files": [],
+   "q": "friends Biergarten Germany"
+  },
+  "pt": {
+   "files": [],
+   "q": "friends beach Copacabana"
   }
  },
  "generico": {
@@ -371,6 +483,14 @@
   "en": {
    "files": [],
    "q": "Beacon Hill Boston street"
+  },
+  "de": {
+   "files": [],
+   "q": "Brandenburg Gate Berlin"
+  },
+  "pt": {
+   "files": [],
+   "q": "Copacabana beach Rio de Janeiro"
   }
  },
  "mercato": {
@@ -397,6 +517,14 @@
   "en": {
    "files": [],
    "q": "Reading Terminal Market Philadelphia interior"
+  },
+  "de": {
+   "files": [],
+   "q": "Viktualienmarkt Munich"
+  },
+  "pt": {
+   "files": [],
+   "q": "Mercado Municipal São Paulo"
   }
  }
 }

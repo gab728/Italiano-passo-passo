@@ -279,7 +279,7 @@
 (function () {
   "use strict";
   // frh3 : nouvelle version des indices (les anciens traduisaient parfois toute la phrase).
-  const UI = () => (window.I18N && ["en", "es"].includes(I18N.ui) ? I18N.ui : "fr");
+  const UI = () => (window.I18N && ["en", "es", "de", "pt"].includes(I18N.ui) ? I18N.ui : "fr");
   const KEY = (id) => "ipp-frh3-" + id + (UI() !== "fr" ? "-" + UI() : "");
   const load = (id) => { try { return JSON.parse(localStorage.getItem(KEY(id)) || "{}") || {}; } catch (e) { return {}; } };
   const store = (id, v) => { try { localStorage.setItem(KEY(id), JSON.stringify(v)); } catch (e) { /* rien */ } };
@@ -295,9 +295,9 @@
     pending[m.id] = true;
     try {
       const list = todo.map((x, i) => (i + 1) + ". " + x[1] + "  →  mot attendu : " + answerOf(x)).join("\n");
-      const tl = C().id === "he" ? "hébreu" : C().id === "es" ? "espagnol" : C().id === "fr" ? "français" : C().id === "en" ? "anglais" : "italien";
-      const nl = { fr: "français", en: "anglais", es: "espagnol" }[UI()];
-      const ex = { fr: ["calme", "pouvoir", "au"], en: ["quiet", "can", "to the"], es: ["tranquilo", "poder", "al"] }[UI()];
+      const tl = C().id === "he" ? "hébreu" : C().id === "es" ? "espagnol" : C().id === "fr" ? "français" : C().id === "en" ? "anglais" : C().id === "de" ? "allemand" : C().id === "pt" ? "portugais" : "italien";
+      const nl = { fr: "français", en: "anglais", es: "espagnol", de: "allemand", pt: "portugais" }[UI()];
+      const ex = { fr: ["calme", "pouvoir", "au"], en: ["quiet", "can", "to the"], es: ["tranquilo", "poder", "al"], de: ["ruhig", "können", "zum"], pt: ["tranquilo", "poder", "ao"] }[UI()];
       const r = await AI("Pour chaque phrase d'exercice d'" + LN() + " ci-dessous, écris l'indice qui s'affichera entre parenthèses juste après le trou : la traduction en " + nl + " du SEUL mot attendu (pas des autres mots de la phrase), à sa forme de dictionnaire (verbe à l'infinitif, adjectif et nom au masculin singulier). L'élève retrouve ainsi le mot " + tl + " et le met à la bonne forme.\n" +
         "Règles :\n- Ne traduis jamais la phrase ni les autres mots : seulement le mot attendu. Un trou = un indice de 1 à 3 mots.\n- Plusieurs trous dans une phrase : un indice par trou, dans l'ordre, séparés par « / ».\n- Jamais le mot " + tl + " attendu ni une de ses formes. Pour une préposition ou un article, l'équivalent le plus proche en " + nl + ".\n" +
         "- Exemples : « Abito in una strada ___. » → mot attendu : tranquilla → \"" + ex[0] + "\" ; « Domani non ___ venire. » → mot attendu : posso → \"" + ex[1] + "\" ; « Vado ___ cinema. » → mot attendu : al → \"" + ex[2] + "\".\n\n" + list +

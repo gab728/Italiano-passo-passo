@@ -54,6 +54,22 @@ const PERSONA_SETS = {
       role: "la abuela Carmen, una abuela valenciana cariñosa y un poco teatral, que habla de cocina, de su familia y de Valencia",
       mission: "Apprends une recette avec Abuela Carmen." },
   },
+  de: {
+    giulia: { name: "Lena", sub: "Prof à Berlin", bg: "#E6E0FF", fg: "#4B32C9", img: "amici", tutor: true,
+      hello: "Conversation libre à ton niveau", mission: "" },
+    marco: { name: "Stefan", sub: "Café à Munich", bg: "#FFE3D6", fg: "#B33A14", img: "cafe",
+      open: "Grüß Gott! Was darf's sein?",
+      role: "Stefan, der freundliche und gesprächige Besitzer eines kleinen Cafés in Schwabing, in München, der Fußball, guten Kaffee, frische Brezen und Geschichten aus seinem Viertel liebt",
+      mission: "Commande au café, puis bavarde un peu avec Stefan." },
+    sofia: { name: "Mia", sub: "Amie à Hambourg", bg: "#DCE6FF", fg: "#2A44D6", img: "amici",
+      open: "Hey! Was machst du am Wochenende?",
+      role: "Mia, eine 27-jährige Freundin aus Hamburg, Grafikdesignerin, die gern ausgeht und Konzerte, Ausstellungen und Fahrradtouren an der Elbe liebt",
+      mission: "Organise ton week-end avec Mia." },
+    rosa: { name: "Oma Hilde", sub: "Cuisine en Forêt-Noire", bg: "#DDF3E6", fg: "#11804A", img: "cucina",
+      open: "Hallo, mein Schatz! Hast du schon gegessen? Heute backen wir zusammen eine echte Schwarzwälder Kirschtorte.",
+      role: "Oma Hilde, eine liebevolle und ein bisschen theatralische Großmutter aus Freiburg im Schwarzwald, die vom Kochen und Backen, von ihrer Familie und von ihrer Stadt erzählt",
+      mission: "Apprends une recette avec Oma Hilde." },
+  },
   it: {
     giulia: { name: "Giulia", sub: "Prof à Bologne", bg: "#E6E0FF", fg: "#4B32C9", img: "amici", tutor: true,
       hello: "Conversation libre à ton niveau", mission: "" },
@@ -119,6 +135,16 @@ const PERSONA_BIO = {
     rosa: { face: "carmen", who: "77 ans · cuisine à Valence", status: "La paella est sur le feu", quote: "Cariño, ¿has comido?", tags: ["Théâtrale", "Recettes", "Famille"],
       bio: "Abuela Carmen a élevé quatre enfants à Valence. Elle parle avec les mains, raconte sa famille et t'apprend ses recettes… à condition que tu manges.", voice: "Chaleureuse, lente" },
   },
+  de: {
+    giulia: { face: "lena", who: "34 ans · prof à Berlin", status: "Corrige tes fautes en douceur", quote: "Fehler sind ganz normal: So lernt man.", tags: ["Patiente", "Cinéphile", "À ton niveau"],
+      bio: "Lena enseigne l'allemand aux étrangers à Berlin depuis dix ans. Elle adore le cinéma, les balades le long de la Spree et les marchés aux puces du dimanche, et elle reformule tes phrases sans jamais te faire sentir que tu t'es trompé.", voice: "Voix posée, débit adapté à ton niveau" },
+    marco: { face: "stefan", who: "46 ans · café à Munich", status: "Au comptoir jusqu'à 15 h", quote: "Einen Kaffee und eine Breze? Kommt sofort!", tags: ["Parle vite", "Fan de foot", "Blagueur"],
+      bio: "Stefan tient un petit café à Schwabing depuis vingt ans. Il connaît tout le quartier, parle de foot à la moindre occasion et passe au « du » dès le deuxième café.", voice: "Bavarois, débit rapide" },
+    sofia: { face: "mia", who: "27 ans · graphiste à Hambourg", status: "Sort du studio à 19 h", quote: "Heute Abend gibt's ein Konzert am Hafen, kommst du mit?", tags: ["Sorties", "Expos", "Vélo"],
+      bio: "Mia est graphiste dans un studio de Hambourg. Toujours un concert, une expo ou une balade à vélo le long de l'Elbe à proposer : avec elle, on parle de sorties, de projets et de la vie en ville.", voice: "Jeune, spontanée, souriante" },
+    rosa: { face: "hilde", who: "77 ans · cuisine en Forêt-Noire", status: "Le gâteau est au four", quote: "Mein Schatz, hast du schon gegessen?", tags: ["Théâtrale", "Recettes", "Famille"],
+      bio: "Oma Hilde a élevé quatre enfants à Fribourg-en-Brisgau. Elle parle avec les mains, raconte sa famille et t'apprend ses recettes… à condition que tu manges.", voice: "Chaleureuse, lente" },
+  },
   it: {
     giulia: { face: "giulia", who: "34 ans · prof à Bologne", status: "Corrige tes fautes en douceur", quote: "Sbagliare va benissimo: è così che si impara.", tags: ["Patiente", "Cinéphile", "À ton niveau"],
       bio: "Giulia enseigne l'italien aux étrangers depuis dix ans. Elle adore le cinéma, les longues balades sous les arcades de Bologne, et elle reformule tes phrases sans jamais te faire sentir que tu t'es trompé.", voice: "Voix posée, débit adapté à ton niveau" },
@@ -164,7 +190,7 @@ function personaAvatar(p, size) {
   const a = el("span", "av"); a.setAttribute("aria-hidden", "true");
   a.style.background = p.bg; a.style.color = p.fg; if (size) { a.style.width = a.style.height = size + "px"; a.style.fontSize = Math.round(size * 0.55) + "px"; }
   if (p.face) { a.classList.add("face"); const i = document.createElement("img"); i.src = "img/personas/" + p.face + ".svg"; i.alt = ""; i.decoding = "async"; a.append(i); return a; }
-  a.textContent = p.name.replace(/^(Nonna|Savta|Abuela|Mamie|Grandma)\s+/, "").charAt(0); return a;
+  a.textContent = p.name.replace(/^(Nonna|Savta|Abuela|Mamie|Grandma|Oma|Vovó)\s+/, "").charAt(0); return a;
 }
 /* ---------- Mémoire des conversations ----------
    Chaque personnage se souvient de vos échanges (résumé, piste pour la prochaine fois), et tous partagent
@@ -246,7 +272,7 @@ function dmMissions(goal) {
   parts.forEach((p) => { const k = p.split(/\s+(?:et|and|y)\s+/i); if (parts.length < 3 && k.length === 2 && k.every((x) => x.split(" ").length >= 2)) out.push(...k); else out.push(p); });
   out = out.map((x) => x.charAt(0).toUpperCase() + x.slice(1));
   if (out.length > 3) { const n = out.length, a = Math.ceil(n / 3), b = Math.ceil((n - a) / 2); const g = [out.slice(0, a), out.slice(a, a + b), out.slice(a + b)];
-    out = g.filter((x) => x.length).map((x) => x.length === 1 ? x[0] : x.slice(0, -1).join(", ") + ({ en: " and ", es: " y " }[window.I18N && I18N.ui] || " et ") + x[x.length - 1].charAt(0).toLowerCase() + x[x.length - 1].slice(1)); }
+    out = g.filter((x) => x.length).map((x) => x.length === 1 ? x[0] : x.slice(0, -1).join(", ") + ({ en: " and ", es: " y ", de: " und ", pt: " e " }[window.I18N && I18N.ui] || " et ") + x[x.length - 1].charAt(0).toLowerCase() + x[x.length - 1].slice(1)); }
   return out.length >= 2 ? out : [];
 }
 // Après chaque réponse de l'élève : Claude dit, en une ligne de JSON, quelles missions sont accomplies (rien n'est jamais décoché).

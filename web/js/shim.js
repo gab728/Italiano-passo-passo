@@ -26,11 +26,15 @@
   const NATIVE = {
     en: "LEARNER'S LANGUAGE (this overrides everything below): the learner is a native English speaker and does not read French. The instructions below were written for French speakers. Wherever they ask for French — explanations, translations, glosses, hints, corrections, feedback, summaries, instructions to the learner, any text the learner reads that is not in the language being studied, including JSON fields whose names contain \"fr\" or \"_fr\" — write it in natural English instead, and compare with English (not French) when you explain. Lines that the instructions tag \"FR:\" keep that tag but contain English. Keep JSON field names, formats, lengths and the language being studied exactly as requested.",
     es: "IDIOMA DEL ALUMNO (esto prevalece sobre todo lo que sigue): el alumno es hispanohablante nativo y no lee francés. Las instrucciones siguientes se escribieron para francófonos. Siempre que pidan francés — explicaciones, traducciones, glosas, pistas, correcciones, comentarios, resúmenes, consignas para el alumno, cualquier texto que el alumno lea y que no esté en la lengua que estudia, incluidos los campos JSON cuyo nombre contenga \"fr\" o \"_fr\" — escríbelo en un español natural y neutro (tuteo), y compara con el español (no con el francés) cuando expliques. Las líneas que las instrucciones marcan con \"FR:\" conservan esa marca pero van en español. Conserva exactamente los nombres de los campos JSON, los formatos, las longitudes y la lengua estudiada.",
+    de: "SPRACHE DES LERNENDEN (das hat Vorrang vor allem, was folgt): Der Lernende ist deutscher Muttersprachler und liest kein Französisch. Die folgenden Anweisungen wurden für Französischsprachige geschrieben. Überall, wo sie Französisch verlangen — Erklärungen, Übersetzungen, Glossen, Hinweise, Korrekturen, Rückmeldungen, Zusammenfassungen, Anweisungen an den Lernenden, jeder Text, den der Lernende liest und der nicht in der gelernten Sprache ist, auch JSON-Felder, deren Name \"fr\" oder \"_fr\" enthält —, schreibe stattdessen natürliches Deutsch (duzen), und vergleiche beim Erklären mit dem Deutschen (nicht mit dem Französischen). Zeilen, die die Anweisungen mit \"FR:\" markieren, behalten diese Markierung, enthalten aber Deutsch. Behalte JSON-Feldnamen, Formate, Längen und die gelernte Sprache genau wie verlangt bei.",
+    pt: "IDIOMA DO ALUNO (isto prevalece sobre tudo o que vem a seguir): o aluno é falante nativo de português do Brasil e não lê francês. As instruções a seguir foram escritas para francófonos. Sempre que pedirem francês — explicações, traduções, glosas, dicas, correções, comentários, resumos, instruções para o aluno, qualquer texto que o aluno leia e que não esteja na língua estudada, inclusive campos JSON cujo nome contenha \"fr\" ou \"_fr\" —, escreva em português do Brasil natural (tratando o aluno por você), e compare com o português (não com o francês) ao explicar. As linhas que as instruções marcam com \"FR:\" mantêm essa marca, mas em português. Mantenha exatamente os nomes dos campos JSON, os formatos, os tamanhos e a língua estudada.",
   };
   // Quand le français est la langue apprise, « français » a deux sens dans les consignes : on dit lequel est lequel.
   const NATIVE_FR = {
     en: "HERE THE LANGUAGE BEING STUDIED IS FRENCH ITSELF. Because the instructions were written for French speakers learning another language, the word « français » has two meanings in them: (1) the studied language — sentences, dialogue lines, exercises, texts, words to learn, lines tagged \"IT:\", fields such as \"title\", \"text\", \"it\": write those in French (from France); (2) the learner's own language — explanations, translations (« traduction », « traduis en français »), glosses, notes, corrections, hints, feedback, lines tagged \"FR:\", JSON fields whose names end in \"_fr\" or are \"fr\": write those in English. « francophone » means the learner, an English speaker. Compare French with English when you explain.",
     es: "AQUÍ LA LENGUA QUE SE ESTUDIA ES EL PROPIO FRANCÉS. Como las instrucciones se escribieron para francófonos que aprenden otra lengua, la palabra « français » tiene dos sentidos: (1) la lengua estudiada — frases, réplicas, ejercicios, textos, palabras que aprender, líneas marcadas \"IT:\", campos como \"title\", \"text\", \"it\": escríbelos en francés (de Francia); (2) la lengua del alumno — explicaciones, traducciones (« traduction », « traduis en français »), glosas, notas, correcciones, pistas, comentarios, líneas marcadas \"FR:\", campos JSON cuyo nombre termina en \"_fr\" o es \"fr\": escríbelos en español. « francophone » designa al alumno, un hispanohablante. Compara el francés con el español cuando expliques.",
+    de: "HIER IST DIE GELERNTE SPRACHE FRANZÖSISCH SELBST. Da die Anweisungen für Französischsprachige geschrieben wurden, die eine andere Sprache lernen, hat das Wort « français » darin zwei Bedeutungen: (1) die gelernte Sprache — Sätze, Dialogzeilen, Übungen, Texte, zu lernende Wörter, mit \"IT:\" markierte Zeilen, Felder wie \"title\", \"text\", \"it\": schreibe sie auf Französisch (aus Frankreich); (2) die Sprache des Lernenden — Erklärungen, Übersetzungen (« traduction », « traduis en français »), Glossen, Notizen, Korrekturen, Hinweise, Rückmeldungen, mit \"FR:\" markierte Zeilen, JSON-Felder, deren Name auf \"_fr\" endet oder \"fr\" ist: schreibe sie auf Deutsch. « francophone » bezeichnet den Lernenden, einen Deutschsprachigen. Vergleiche beim Erklären das Französische mit dem Deutschen.",
+    pt: "AQUI A LÍNGUA ESTUDADA É O PRÓPRIO FRANCÊS. Como as instruções foram escritas para francófonos que aprendem outra língua, a palavra « français » tem dois sentidos: (1) a língua estudada — frases, falas, exercícios, textos, palavras a aprender, linhas marcadas \"IT:\", campos como \"title\", \"text\", \"it\": escreva-os em francês (da França); (2) a língua do aluno — explicações, traduções (« traduction », « traduis en français »), glosas, notas, correções, dicas, comentários, linhas marcadas \"FR:\", campos JSON cujo nome termina em \"_fr\" ou é \"fr\": escreva-os em português do Brasil. « francophone » designa o aluno, um falante de português. Compare o francês com o português ao explicar.",
   };
   const learningFr = () => { try { return typeof C === "function" && C().id === "fr"; } catch (e) { return false; } };
   const sysFor = (s) => { let n = NATIVE[UI()]; if (n && learningFr()) n += "\n" + NATIVE_FR[UI()]; return n ? n + (typeof s === "string" && s ? "\n\n" + s : "") : (typeof s === "string" ? s : undefined); };
@@ -338,7 +342,7 @@
   }
   let holdStart = RECOVERY;
   const OB = { ui: "", course: "", why: [], lv: 0, start: "", g: "", goal: 20, name: "" };
-  const LANGN = () => (OB.course === "he" ? "l'hébreu" : OB.course === "es" ? "l'espagnol" : OB.course === "fr" ? "le français" : OB.course === "en" ? "l'anglais" : "l'italien");
+  const LANGN = () => (OB.course === "he" ? "l'hébreu" : OB.course === "es" ? "l'espagnol" : OB.course === "fr" ? "le français" : OB.course === "en" ? "l'anglais" : OB.course === "de" ? "l'allemand" : OB.course === "pt" ? "le portugais" : "l'italien");
   const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   const field = (id, label, type, extra) => {
     const w = $("div", "g-field"), l = $("label", null, label); l.htmlFor = id;
@@ -373,7 +377,7 @@
     const pl = document.getElementById("lp-plane"); if (pl) { const w = $("div", "gb-plane"); w.append(pl.content.cloneNode(true)); brand.append(w); }
     art.append(brand);
     const bd = $("div", "g-board"), hd = $("div", "gb-hd"); hd.append($("span", null, "DÉPARTS"), $("span", "tb-live", "EMBARQUEMENT")); bd.append(hd);
-    [["it", "ROMA", "Ciao"], ["es", "MADRID", "¡Hola!"], ["en", "LONDON", "Hello"], ["fr", "PARIS", "Bonjour"], ["he", "TEL AVIV", "שָׁלוֹם"]].filter((r) => r[0] !== UI()).forEach(([id, city, hi], k) => {
+    [["it", "ROMA", "Ciao"], ["es", "MADRID", "¡Hola!"], ["en", "LONDON", "Hello"], ["de", "BERLIN", "Hallo"], ["fr", "PARIS", "Bonjour"], ["he", "TEL AVIV", "שָׁלוֹם"]].filter((r) => r[0] !== UI()).forEach(([id, city, hi], k) => {
       const row = $("div", "gb-row"), f = $("i", "flag flag-" + id), c = $("span", "flap"); c.setAttribute("data-no-i18n", "");
       [...city].forEach((ch, j) => { const t = $("i", ch === " " ? "sp" : "", ch === " " ? "" : ch); t.style.animationDelay = (0.25 + k * 0.18 + j * 0.045).toFixed(2) + "s"; c.append(t); });
       const g = $("span", "gb-hi", hi); g.setAttribute("data-no-i18n", ""); if (id === "he") { g.lang = "he"; g.dir = "rtl"; }
@@ -381,7 +385,7 @@
     });
     art.append(bd); box.append(art);
     const h = $("h1", "g-hello", "Ciao. ¡Hola! "); const sh = $("span", "g-he", "שָׁלוֹם."); sh.lang = "he"; sh.dir = "rtl"; h.append(sh); box.append(h);
-    box.append($("p", "g-lead", UI() === "fr" ? "L'italien, l'espagnol, l'anglais ou l'hébreu en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "es" ? "L'italien, l'anglais, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : "L'italien, l'espagnol, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute."))
+    box.append($("p", "g-lead", UI() === "fr" ? "L'italien, l'espagnol, l'anglais, l'allemand ou l'hébreu en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "es" ? "L'italien, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "de" ? "L'italien, l'espagnol, l'anglais, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : "L'italien, l'espagnol, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute."))
     const go = $("button", "g-cta", "Commencer"); go.type = "button"; go.onclick = () => stepNative();
     const have = $("button", "g-link", "J'ai déjà un compte"); have.type = "button"; have.onclick = () => login();
     box.append(go, have);
@@ -414,14 +418,14 @@
   const gPic = (n) => { const e = $("span", "picto g-lead"); e.setAttribute("aria-hidden", "true"); e.innerHTML = GPIC[n] || GPIC.voyage; return e; };
   const gTiles = (txt, cls) => { const f = $("span", "flap" + (cls ? " " + cls : "")); f.setAttribute("aria-hidden", "true"); f.setAttribute("data-no-i18n", ""); [...String(txt)].forEach((ch) => f.append($("i", ch === " " ? "sp" : "", ch === " " ? "" : ch))); return f; };
   const gBars = (n) => { const e = $("span", "g-bars g-lead"); e.setAttribute("aria-hidden", "true"); for (let k = 1; k <= 4; k++) e.append($("i", k <= n ? "on" : "")); return e; };
-  const GCITY = { it: "ROMA", es: "MADRID", en: "LONDON", fr: "PARIS", he: "TEL AVIV" };
+  const GCITY = { it: "ROMA", es: "MADRID", en: "LONDON", de: "BERLIN", pt: "RIO", fr: "PARIS", he: "TEL AVIV" };
   // Étape 1 : la langue de l'élève. L'app s'affiche aussitôt dans cette langue (français, anglais ou espagnol).
   function stepNative() {
     const box = frame({ back: welcome, step: 1, tag: "TA LANGUE" });
     const cur = OB.ui || (window.I18N ? I18N.ui : "fr");
     box.append($("h1", null, "Quelle est ta langue ?"), $("p", "g-sub", "L'app, les explications et les traductions seront dans cette langue."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button";
-    const list = choice(box, [["fr", "Français", "Je parle français", gFlag("fr")], ["en", "English", "I speak English", gFlag("en")], ["es", "Español", "Hablo español", gFlag("es")]], false, cur, (v) => {
+    const list = choice(box, [["fr", "Français", "Je parle français", gFlag("fr")], ["en", "English", "I speak English", gFlag("en")], ["es", "Español", "Hablo español", gFlag("es")], ["de", "Deutsch", "Ich spreche Deutsch", gFlag("de")]], false, cur, (v) => {
       OB.ui = v; if (OB.course === v) OB.course = "";
       if (window.I18N && I18N.ui !== v) I18N.use(v).then(stepNative);
     });
@@ -434,7 +438,7 @@
     const box = frame({ back: stepNative, step: 2, tag: "DESTINATION" });
     box.append($("h1", null, "Quelle langue veux-tu apprendre ?"), $("p", "g-sub", "Tu pourras en changer, ou apprendre les deux : chaque langue garde sa progression."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button"; go.disabled = !OB.course;
-    const list = choice(box, [["it", "Italien", "Ciao ! De zéro jusqu'au niveau B1", gFlag("it"), gTiles(GCITY.it, "g-tail")], ["es", "Espagnol", "¡Hola! De zéro jusqu'au niveau B1", gFlag("es"), gTiles(GCITY.es, "g-tail")], ["he", "Hébreu", "שָׁלוֹם ! On commence par l'alphabet", gFlag("he"), gTiles(GCITY.he, "g-tail")], ["fr", (window.T ? T("français") : "français").replace(/^./, (c) => c.toUpperCase()), "Bonjour ! De zéro jusqu'au niveau B1", gFlag("fr"), gTiles(GCITY.fr, "g-tail")], ["en", (window.T ? T("anglais") : "anglais").replace(/^./, (c) => c.toUpperCase()), "Hello! De zéro jusqu'au niveau B1", gFlag("en"), gTiles(GCITY.en, "g-tail")]].filter(([v]) => v !== (OB.ui || (window.I18N ? I18N.ui : "fr"))), false, OB.course, (v) => { OB.course = v; OB.why = []; go.disabled = false; });
+    const list = choice(box, [["it", "Italien", "Ciao ! De zéro jusqu'au niveau B1", gFlag("it"), gTiles(GCITY.it, "g-tail")], ["es", "Espagnol", "¡Hola! De zéro jusqu'au niveau B1", gFlag("es"), gTiles(GCITY.es, "g-tail")], ["he", "Hébreu", "שָׁלוֹם ! On commence par l'alphabet", gFlag("he"), gTiles(GCITY.he, "g-tail")], ["fr", (window.T ? T("français") : "français").replace(/^./, (c) => c.toUpperCase()), "Bonjour ! De zéro jusqu'au niveau B1", gFlag("fr"), gTiles(GCITY.fr, "g-tail")], ["en", (window.T ? T("anglais") : "anglais").replace(/^./, (c) => c.toUpperCase()), "Hello! De zéro jusqu'au niveau B1", gFlag("en"), gTiles(GCITY.en, "g-tail")], ["de", (window.T ? T("allemand") : "allemand").replace(/^./, (c) => c.toUpperCase()), "Hallo! De zéro jusqu'au niveau B1", gFlag("de"), gTiles(GCITY.de, "g-tail")]].filter(([v]) => v !== (OB.ui || (window.I18N ? I18N.ui : "fr"))), false, OB.course, (v) => { OB.course = v; OB.why = []; go.disabled = false; });
     list.classList.add("g-langs");
     go.onclick = stepWhy; box.append(go);
   }
@@ -442,7 +446,7 @@
     const box = frame({ back: stepLang, step: 3, tag: "MOTIF DU VOYAGE" });
     box.append($("h1", null, "Pourquoi " + LANGN() + " ?"), $("p", "g-sub", "Choisis tout ce qui compte pour toi. Les conversations s'en inspireront."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button"; go.disabled = !OB.why.length;
-    choice(box, [["voyage", OB.course === "he" ? "Voyager en Israël" : OB.course === "es" ? "Voyager en Espagne ou en Amérique latine" : OB.course === "fr" ? "Voyager en France ou dans un pays francophone" : OB.course === "en" ? "Voyager aux États-Unis ou au Royaume-Uni" : "Voyager en Italie", "", gPic("voyage")], ["proches", "Parler avec des amis ou de la famille", "", gPic("proches")], ["travail", "Pour le travail", "", gPic("travail")], ["culture", "La culture : cinéma, musique, cuisine", "", gPic("culture")], ["plaisir", "Pour le plaisir d'apprendre", "", gPic("plaisir")]], true, OB.why,
+    choice(box, [["voyage", OB.course === "he" ? "Voyager en Israël" : OB.course === "es" ? "Voyager en Espagne ou en Amérique latine" : OB.course === "fr" ? "Voyager en France ou dans un pays francophone" : OB.course === "en" ? "Voyager aux États-Unis ou au Royaume-Uni" : OB.course === "de" ? "Voyager en Allemagne, en Autriche ou en Suisse" : OB.course === "pt" ? "Voyager au Brésil ou au Portugal" : "Voyager en Italie", "", gPic("voyage")], ["proches", "Parler avec des amis ou de la famille", "", gPic("proches")], ["travail", "Pour le travail", "", gPic("travail")], ["culture", "La culture : cinéma, musique, cuisine", "", gPic("culture")], ["plaisir", "Pour le plaisir d'apprendre", "", gPic("plaisir")]], true, OB.why,
       (v) => { OB.why = OB.why.includes(v) ? OB.why.filter((x) => x !== v) : OB.why.concat(v); go.disabled = !OB.why.length; });
     go.onclick = stepLevel; box.append(go);
   }
@@ -495,6 +499,13 @@
       [["Ayer ___ al cine con mis amigos.", ["fui", "he ido", "iba", "voy"]], ["De pequeño, siempre ___ al fútbol.", ["jugaba", "jugué", "he jugado", "jugaré"]], ["¿El libro? Ya ___ he leído.", ["lo", "le", "la", "se"]]],
       [["Quiero que tú ___ conmigo.", ["vengas", "vienes", "vendrás", "venir"]], ["Si tuviera tiempo, ___ más.", ["viajaría", "viajo", "viajaré", "viajaba"]], ["No creo que ___ razón.", ["tenga", "tiene", "tendrá", "tener"]]],
     ],
+    // Allemand langue apprise : consignes en français (traduites pour les autres élèves) ; l'allemand n'est jamais traduit.
+    de: [
+      [["Ich ___ Franzose.", ["bin", "habe", "ist", "bist"]], ["« Je voudrais un café. »", ["Ich hätte gern einen Kaffee.", "Ich hätte gern ein Kaffee.", "Ich habe gern einen Kaffee.", "Ich hätte gern einem Kaffee."]], ["« Wie alt bist du? » veut dire…", ["Quel âge as-tu ?", "Combien en veux-tu ?", "Depuis combien de temps ?", "Où habites-tu ?"]]],
+      [["Morgen ___ ich nach Berlin.", ["fahre", "fahren", "fährst", "gefahren"]], ["Ich sehe ___ Mann dort.", ["den", "der", "dem", "des"]], ["Der Zug ___ um acht Uhr ___.", ["kommt · an", "ankommt · ab", "kommt · ab", "an · kommt"]]],
+      [["Gestern ___ wir ins Kino gegangen.", ["sind", "haben", "waren", "werden"]], ["Ich bleibe zu Hause, weil ___.", ["ich krank bin", "ich bin krank", "bin ich krank", "krank ich bin"]], ["Wenn ich mehr Zeit hätte, ___ ich mehr reisen.", ["würde", "werde", "wurde", "will"]]],
+      [["« Ich freue mich darauf » veut dire…", ["J'ai hâte", "Je suis content pour toi", "Je suis fier de moi", "Ça m'est égal"]], ["Das ist die Frau, ___ ich das Buch gegeben habe.", ["der", "die", "den", "dem"]], ["Trotz ___ Regens sind wir spazieren gegangen.", ["des", "dem", "der", "den"]]],
+    ],
     he: [
       [["Quelle lettre fait le son « sh » ?", ["שׁ", "ס", "צ", "ת"]], ["Comment se lit שָׁלוֹם ?", ["shalom", "salom", "lashon", "shulam"]], ["Quelle est la forme finale de מ (m) ?", ["ם", "ן", "ס", "ך"]]],
       [["Sans voyelles : que veut dire תודה ?", ["merci", "bonjour", "pardon", "oui"]], ["Sans voyelles : que veut dire בית ?", ["maison", "fille", "jour", "livre"]], ["Sans voyelles : que veut dire מים ?", ["eau", "jour", "mer", "ciel"]]],
@@ -511,11 +522,12 @@
     en: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
     it: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
     es: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
+    de: [[0, "Débutant", "On commence par les bases, tout doucement."], [0.5, "Bases (A1)", "Tu connais les bases : on démarre au début du niveau A1."], [1, "A2", "Tu te débrouilles : on démarre au niveau A2."], [2, "B1", "Tu es à l'aise : on démarre au niveau B1."], [2, "B1", "Excellent : on démarre au niveau B1, le plus avancé du parcours."]],
     he: [["", "L'alphabet", "On commence par les lettres, tout doucement."], ["he-u03-l1", "Lecture", "Tu connais les lettres : on reprend à la lecture sans voyelles."], ["he-u04-l1", "A1", "Tu lis : on démarre au niveau A1."], ["he-u08-l1", "A2", "Tu te débrouilles : on démarre au niveau A2."], ["he-u08-l1", "A2", "Excellent : on démarre au niveau A2."]],
   };
   function placement(course, onDone, onBack) {
     const blocks = PT[course];
-    if ((course === "fr" || course === "en") && window.I18N) blocks.forEach((bl) => bl.forEach(([q, opts]) => I18N.protect(/___/.test(q) ? [q].concat(opts) : /(means|veut dire)…$/.test(q) ? [] : opts))); let b = 0, k = 0, good = 0, passed = 0, qn = 0;
+    if ((course === "fr" || course === "en" || course === "de" || course === "pt") && window.I18N) blocks.forEach((bl) => bl.forEach(([q, opts]) => I18N.protect(/___/.test(q) ? [q].concat(opts) : /(means|veut dire)…$/.test(q) ? [] : opts))); let b = 0, k = 0, good = 0, passed = 0, qn = 0;
     const total = blocks.length * 3;
     function ask() {
       const [q, opts] = blocks[b][k];

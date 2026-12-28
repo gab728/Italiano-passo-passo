@@ -550,6 +550,8 @@ async function stt(req: Request, u: User): Promise<Response> {
     else if (lang === "es" && /gpt-4o|whisper/.test(model)) form.append("prompt", "Transcripción fiel en español, palabra por palabra.");
     else if (lang === "fr" && /gpt-4o|whisper/.test(model)) form.append("prompt", "Transcription fidèle en français, mot à mot.");
     else if (lang === "en" && /gpt-4o|whisper/.test(model)) form.append("prompt", "Faithful transcription in English, word for word.");
+    else if (lang === "de" && /gpt-4o|whisper/.test(model)) form.append("prompt", "Wortgetreue Transkription auf Deutsch, Wort für Wort.");
+    else if (lang === "pt" && /gpt-4o|whisper/.test(model)) form.append("prompt", "Transcrição fiel em português do Brasil, palavra por palavra.");
     form.append("temperature", "0");
     form.append("response_format", "json");
     try {
@@ -676,6 +678,9 @@ const LANG_VOICES: Record<string, { file: string; re: RegExp; prefer?: RegExp; a
   fx: { file: "tts/el-voices-fx-v1.json", api: "fr", re: /french|france|parisi/i, prefer: /france|parisi|standard|european|metropol/i, avoid: /canad|qu[eé]b|belg|swiss|suisse|africa|afric/i },
   // Anglais : les explications pour les élèves anglophones (voix américaines de préférence).
   en: { file: "tts/el-voices-en-v1.json", re: /americ|british|english|^us$|standard/i, prefer: /americ|standard|neutral|^us$/i, avoid: /scott|irish|indian|austral|southern/i },
+  // Allemand : voix d'Allemagne (accent standard) ; portugais : voix du Brésil.
+  de: { file: "tts/el-voices-de-v1.json", re: /german|germany|deutsch/i, prefer: /germany|standard|neutral|hochdeutsch|berlin/i, avoid: /austria|swiss|switzerland|bavaria|österr|schweiz/i },
+  pt: { file: "tts/el-voices-pt-v1.json", re: /portugu|brazil|brasil/i, prefer: /brazil|brasil|paulist|carioca|brazilian/i, avoid: /portugal|european|lisbo|angola|mozamb/i },
   es: { file: "tts/el-voices-es-v1.json", re: /spanish|spain|castil|peninsular|madrid|andalu/i, prefer: /spain|castil|peninsular|madrid|european|iberian/i, avoid: /mexic|latin|argent|colomb|chile|venez|caribb|peru|cuba/i },
 };
 const lvMap: Record<string, Record<string, string> | null> = {}, lvAt: Record<string, number> = {}, lvFail: Record<string, number> = {};
@@ -850,7 +855,13 @@ export const NEWS_FEEDS_EN: Record<string, string> = {
   une: NPR(1002), monde: NPR(1004), usa: NPR(1003), politique: NPR(1014), economie: NPR(1006), sante: NPR(1128),
   sciences: NPR(1007), tech: NPR(1019), planete: NPR(1025), culture: NPR(1008), sport: NPR(1055),
 };
-const FEEDS: Record<string, Record<string, string>> = { it: NEWS_FEEDS, he: NEWS_FEEDS_HE, es: NEWS_FEEDS_ES, fr: NEWS_FEEDS_FR, en: NEWS_FEEDS_EN };
+// Allemand : les rubriques de tagesschau.de (ARD, service public allemand).
+const TS = (p: string) => "https://www.tagesschau.de/" + p + "index~rss2.xml";
+export const NEWS_FEEDS_DE: Record<string, string> = {
+  une: TS(""), allemagne: TS("inland/"), politique: TS("inland/innenpolitik/"), monde: TS("ausland/"), europe: TS("ausland/europa/"),
+  economie: TS("wirtschaft/"), sciences: TS("wissen/"), sante: TS("wissen/gesundheit/"),
+};
+const FEEDS: Record<string, Record<string, string>> = { it: NEWS_FEEDS, he: NEWS_FEEDS_HE, es: NEWS_FEEDS_ES, fr: NEWS_FEEDS_FR, en: NEWS_FEEDS_EN, de: NEWS_FEEDS_DE };
 const unxml = (t: string) => t.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ")
   .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
   .replace(/\s+/g, " ").trim();
@@ -1118,7 +1129,7 @@ async function billing(req: Request, u: User): Promise<Response> {
       customer = c.id;
       await restJSON("subscriptions?on_conflict=user_id", { method: "POST", headers: { prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: u.id, customer, updated_at: new Date().toISOString() }) });
     }
-    const ui = ["fr", "en", "es"].includes(b.ui) ? b.ui : "auto";
+    const ui = ["fr", "en", "es", "de", "pt"].includes(b.ui) ? b.ui : "auto";
     const trial = !(p.sub && p.sub.trial_used) && pr.trial_days > 0;
     const sess = await stripe("checkout/sessions", {
       mode: "subscription", customer, client_reference_id: u.id, locale: ui, allow_promotion_codes: "true",
@@ -1239,7 +1250,7 @@ async function push(req: Request, u: User): Promise<Response> {
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.last || ""))) o.last_day = x.last;
     if (Number.isFinite(+x.streak)) o.streak = Math.max(0, Math.min(100000, Math.floor(+x.streak)));
     if (validTz(x.tz)) o.tz = String(x.tz);
-    if (["fr", "en", "es"].includes(x.ui)) o.ui = x.ui;
+    if (["fr", "en", "es", "de", "pt"].includes(x.ui)) o.ui = x.ui;
     if (/^[a-z]{2}$/.test(String(x.course || ""))) o.course = x.course;
     if (typeof x.name === "string") o.name = x.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60);
     if (Number.isInteger(x.hour) && x.hour >= 0 && x.hour <= 23) o.hour = x.hour;
