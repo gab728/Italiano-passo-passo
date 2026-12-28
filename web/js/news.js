@@ -101,7 +101,19 @@ const NEWS = (() => {
     { id: "g6", name: "tous les temps du niveau B1", allow: "les temps et structures du niveau B1, y compris le past perfect, le troisième conditionnel (if + past perfect, would have) et le discours indirect ; le passif seulement au présent et au prétérit, dans des phrases simples", words: 180, block: null },
   ];
   let MILESTONES_EN = ["en-u07-l1", "en-u10-l1", "en-u11-l1", "en-u16-l2", "en-u16-l3"];
+  // Allemand langue apprise : les rubriques de tagesschau.de (ARD). Étapes de grammaire (k1…k6) d'après le programme d'allemand.
+  const THEMES_DE = [["une", "À la une"], ["allemagne", "Allemagne"], ["politique", "Politique"], ["monde", "Monde"], ["europe", "Europe"], ["economie", "Économie"], ["sciences", "Sciences"], ["sante", "Santé"]];
+  const STAGES_DE = [
+    { id: "k1", name: "présent", allow: "le présent (verbes réguliers, verbes forts, verbes séparables), les modaux au présent, l'impératif, es gibt, le nominatif, l'accusatif et le datif, l'ordre des mots avec le verbe en 2e position. AUCUN passé (ni Perfekt ni Präteritum, sauf war et hatte s'ils sont indispensables), aucune subordonnée avec verbe final, aucun futur avec werden, aucun Konjunktiv ni passif", words: 90, block: /perfekt|pr[äa]teritum|plusquamperfekt|konjunktiv|passi[fv]|futur|subordonn|nebensatz/i },
+    { id: "k2", name: "présent et Perfekt", allow: "le présent, les modaux, war et hatte, le Perfekt (haben ou sein + participe passé), phrases principales avec le verbe en 2e position ; und, aber, oder, denn, deshalb. PAS de subordonnée avec verbe final (weil, dass, wenn), de Präteritum des autres verbes, de futur, de Konjunktiv ni de passif", words: 110, block: /pr[äa]teritum|plusquamperfekt|konjunktiv|passi[fv]|futur|relati/i },
+    { id: "k3", name: "jusqu'aux subordonnées", allow: "le présent, le Perfekt, war, hatte et les modaux au Präteritum, les subordonnées avec weil, dass, wenn, als, ob et les questions indirectes (verbe à la fin). PAS de Präteritum des autres verbes, de futur, de Konjunktiv, de relatives ni de passif", words: 130, block: /plusquamperfekt|konjunktiv|passi[fv]|relati/i },
+    { id: "k4", name: "jusqu'au futur et aux comparatifs", allow: "les temps précédents, werden et le futur, les verbes réfléchis, l'adjectif décliné, le comparatif et le superlatif, du solltest. PAS de relatives, de Präteritum des verbes courants, de génitif, de Konjunktiv II ni de passif", words: 150, block: /plusquamperfekt|konjunktiv|passi[fv]|relati|g[ée]nitif/i },
+    { id: "k5", name: "jusqu'au Präteritum et aux relatives", allow: "tous les temps de l'indicatif courants, Präteritum compris, les relatives (der, die, das), zu + infinitif et um… zu, les verbes à préposition (darauf, worauf), obwohl et trotzdem, le génitif simple. PAS de Konjunktiv II, de Plusquamperfekt, de discours indirect ni de passif", words: 170, block: /konjunktiv|plusquamperfekt|passi[fv]|discours (indirect|rapport)/i },
+    { id: "k6", name: "tous les temps du niveau B1", allow: "les temps et structures du niveau B1, y compris le Konjunktiv II (würde, hätte, wäre, könnte), le Plusquamperfekt et le discours rapporté avec dass ; le passif seulement au présent et au Präteritum, dans des phrases simples ; pas de Konjunktiv I", words: 180, block: null },
+  ];
+  let MILESTONES_DE = ["de-u07-l2", "de-u08-l2", "de-u11-l1", "de-u16-l1", "de-u17-l1"];
   const SRC = {
+    de: { mast: "Deine Zeitung", themes: THEMES_DE, stages: STAGES_DE, miles: MILESTONES_DE, badge: "tagesschau", from: "D'après un article de tagesschau.de", agency: "un article de tagesschau.de, le site d'information de la télévision publique allemande (ARD)", word: "Nachricht", daily: "Die Nachricht des Tages" },
     fr: { mast: "Ton journal", themes: THEMES_FR, stages: STAGES_FR, miles: MILESTONES_FR, badge: "Le Monde", from: "D'après un article du Monde", agency: "un article du quotidien Le Monde", word: "article", daily: "L'article du jour" },
     it: { mast: "Il tuo giornale", themes: THEMES_IT, stages: STAGES_IT, miles: MILESTONES_IT, badge: "ANSA", from: "D'après une dépêche ANSA", agency: "une dépêche de l'agence ANSA", word: "notizia", daily: "La notizia del giorno" },
     es: { mast: "Tu periódico", themes: THEMES_ES, stages: STAGES_ES, miles: MILESTONES_ES, badge: "El País", from: "D'après un article d'El País", agency: "un article du quotidien espagnol El País", word: "noticia", daily: "La noticia del día" },
@@ -109,7 +121,7 @@ const NEWS = (() => {
     he: { mast: "הָעִתּוֹן שֶׁלִּי", themes: THEMES_HE, stages: STAGES_HE, miles: MILESTONES_HE, badge: "ynet", from: "D'après un article de ynet", agency: "une brève du site d'information israélien ynet", word: "article", daily: "חֲדָשׁוֹת הַיּוֹם" },
   };
   let STAGES = STAGES_IT, MILESTONES = MILESTONES_IT, SR = SRC.it;
-  function setLang() { SR = SRC[C().id] || SRC.it; THEMES = SR.themes; NAME = Object.fromEntries(THEMES); STAGES = SR.stages; MILESTONES = SR.miles; if (window.I18N && (C().id === "fr" || C().id === "en")) I18N.protect([SR.mast, SR.daily]); }
+  function setLang() { SR = SRC[C().id] || SRC.it; THEMES = SR.themes; NAME = Object.fromEntries(THEMES); STAGES = SR.stages; MILESTONES = SR.miles; if (window.I18N && ["fr", "en", "de", "pt"].includes(C().id)) I18N.protect([SR.mast, SR.daily]); }
   setLang(); window.addEventListener("ipp-course", setLang);
   function stage() {
     const ss = slots(), k0 = fromN(ss), done = new Set(ss.filter((x) => isDone(x) || x.n < k0).map((x) => String(x.l.id)));
