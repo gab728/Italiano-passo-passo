@@ -1,6 +1,6 @@
 {
   "name": "noe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "NOE : app web et applications mobiles (Android, iOS) construites avec Capacitor à partir du dossier web/.",
   "scripts": {
