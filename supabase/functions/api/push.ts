@@ -170,6 +170,17 @@ const T: Record<string, Record<string, Msg[]>> = {
     trial: [["Dein Premium-Test endet morgen", "Du musst nichts tun, um weiterzumachen. Kündigen kannst du auch in deinem Profil, mit zwei Fingertipps."]],
     test: [["Erinnerungen sind aktiviert 🔔", "{p} meldet sich jeden Tag um {hh}:00 Uhr, mit einem Lächeln."]],
   },
+  pt: {
+    first: [["{p} está esperando você para a primeira lição 👋", "5 minutos para dizer suas primeiras palavras em {l}. Vamos começar?"], ["{h}{who}! 😊", "Sua primeira lição de {l} está pronta. São só 5 minutos, prometo."]],
+    daily: [["{p} preparou uma lição para você ☕", "5 minutos de {l} e o seu dia está completo. Bora?"], ["Hora do seu {l} 🌟", "Uma lição rapidinha agora e pronto por hoje."], ["{h}{who}! 👋", "{p} tem uma lição rápida para você. 5 minutos, no máximo."]],
+    streak: [["Sua sequência de {n} dias 🔥", "Hoje ela conta com você. Uma lição basta para mantê-la."], ["{n} dias seguidos, que demais! 🔥", "Não deixe escapar: 5 minutos e sua sequência continua."], ["{p} está guardando sua sequência 🔥", "{n} dias! Uma lição hoje para chegar a {n1}."]],
+    saver: [["Última chamada para sua sequência 🚨", "Faltam poucas horas para salvar seus {n} dias. {p} está torcendo 🤞"], ["Sua sequência está por um fio 🔥", "Uma lição antes da meia-noite e seus {n} dias estão salvos."]],
+    miss: [["{p} está se perguntando onde você está 👀", "Já são {d} dias… Uma lição de 5 minutos para retomar?"], ["Seu {l} está com saudade 🥺", "Volte um pouquinho: até 5 minutos contam."], ["Vamos retomar? 💪", "{d} dias sem {l}. O mais difícil é abrir o app."]],
+    comeback: [["Que saudade! 💛", "{p} guardou o seu lugar. Que tal uma lição tranquila para voltar?"], ["Um oi da {p} 👋", "Não precisa começar do zero: uma lição curta e você está de volta."], ["{h}{who}! 🌱", "Seu {l} está esperando você. Vamos voltar devagarinho?"]],
+    last: [["Vamos dar uma pausa nos lembretes 💤", "Eles não parecem ajudar, então vamos parar. {p} vai estar aqui quando você quiser."]],
+    trial: [["Seu teste Premium termina amanhã", "Você não precisa fazer nada para continuar. Também pode cancelar no seu perfil, com dois toques."]],
+    test: [["Lembretes ativados 🔔", "{p} vai avisar você todo dia às {hh}h, com um sorriso."]],
+  },
 };
 export function message(kind: string, r: Rem, opts: { variant?: number; since?: number } = {}): { title: string; body: string } {
   const ui = T[r.ui] ? r.ui : "fr", c = TEACHER[r.course] ? r.course : "it";

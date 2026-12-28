@@ -1,12 +1,12 @@
 // Vérifie les traductions des leçons (content/<cours>/i18n/<langue>/<id>.json) par rapport à l'original français :
 // même structure, la langue étudiée intacte (mots en <em>, vocabulaire, réponses, phrases à traduire, dialogues), le reste traduit.
-//   node tests/check-i18n.mjs [en|es] [cours] [id…]
+//   node tests/check-i18n.mjs [en|es|de|pt] [cours] [id…]
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [uiArg, courseArg, ...ids] = process.argv.slice(2);
-const UIS = uiArg ? [uiArg] : ["en", "es"], COURSES = courseArg ? [courseArg] : ["it", "he", "es", "fr", "en"];
+const UIS = uiArg ? [uiArg] : ["en", "es", "de", "pt"], COURSES = courseArg ? [courseArg] : ["it", "he", "es", "fr", "en", "de", "pt"];
 const isS = (x) => typeof x === "string" && x.trim().length > 0;
 const OKTAG = /^(h2|h3|p|em|b|strong|i|sup|br|div|span|table|tbody|thead|tr|th|td|ul|ol|li)$/i;
 const FRW = courseArg === "fr" ? /\b(lesson|lessons|translation|answer|because|always|with)\b/gi : /\b(des|une|est|avec|dans|pour|sont|cette|leçon|leçons|mots|exemple|comme|aussi|toujours|quand|parce|réponse|traduction|français)\b/gi;

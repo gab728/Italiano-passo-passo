@@ -63,7 +63,7 @@ const catJSON = JSON.stringify(frCat);
 // en français), et chaque langue a son catalogue, avec les leçons et les programmes traduits (content/<cours>/i18n/<langue>/), le
 // français servant de secours. Un hispanophone n'a pas de cours d'espagnol. Les dix leçons embarquées de l'italien voyagent dans un
 // pseudo-cours « _builtin ».
-const UIS = ["en", "es", "de"];
+const UIS = ["en", "es", "de", "pt"];
 mkdirSync(join(WEB, "i18n"), { recursive: true });
 const uiFiles = [];
 const readJ = (p) => JSON.parse(readFileSync(p, "utf8"));

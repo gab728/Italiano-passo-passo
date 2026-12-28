@@ -385,7 +385,7 @@
     });
     art.append(bd); box.append(art);
     const h = $("h1", "g-hello", "Ciao. ¡Hola! "); const sh = $("span", "g-he", "שָׁלוֹם."); sh.lang = "he"; sh.dir = "rtl"; h.append(sh); box.append(h);
-    box.append($("p", "g-lead", UI() === "fr" ? "L'italien, l'espagnol, l'anglais, l'allemand ou l'hébreu en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "es" ? "L'italien, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "de" ? "L'italien, l'espagnol, l'anglais, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : "L'italien, l'espagnol, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute."))
+    box.append($("p", "g-lead", UI() === "fr" ? "L'italien, l'espagnol, l'anglais, l'allemand ou l'hébreu en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "es" ? "L'italien, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "de" ? "L'italien, l'espagnol, l'anglais, le portugais, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : UI() === "pt" ? "L'italien, l'espagnol, l'anglais, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute." : "L'italien, l'espagnol, l'allemand, l'hébreu ou le français en parlant, à ton rythme : des leçons courtes, et des personnages qui te répondent à voix haute."))
     const go = $("button", "g-cta", "Commencer"); go.type = "button"; go.onclick = () => stepNative();
     const have = $("button", "g-link", "J'ai déjà un compte"); have.type = "button"; have.onclick = () => login();
     box.append(go, have);
@@ -425,7 +425,7 @@
     const cur = OB.ui || (window.I18N ? I18N.ui : "fr");
     box.append($("h1", null, "Quelle est ta langue ?"), $("p", "g-sub", "L'app, les explications et les traductions seront dans cette langue."));
     const go = $("button", "g-cta", "Continuer"); go.type = "button";
-    const list = choice(box, [["fr", "Français", "Je parle français", gFlag("fr")], ["en", "English", "I speak English", gFlag("en")], ["es", "Español", "Hablo español", gFlag("es")], ["de", "Deutsch", "Ich spreche Deutsch", gFlag("de")]], false, cur, (v) => {
+    const list = choice(box, [["fr", "Français", "Je parle français", gFlag("fr")], ["en", "English", "I speak English", gFlag("en")], ["es", "Español", "Hablo español", gFlag("es")], ["de", "Deutsch", "Ich spreche Deutsch", gFlag("de")], ["pt", "Português", "Eu falo português", gFlag("pt")]], false, cur, (v) => {
       OB.ui = v; if (OB.course === v) OB.course = "";
       if (window.I18N && I18N.ui !== v) I18N.use(v).then(stepNative);
     });

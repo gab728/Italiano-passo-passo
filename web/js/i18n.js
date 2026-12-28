@@ -5,7 +5,7 @@
    La langue choisie est gardée sur l'appareil (avant la connexion) et dans la progression (S.ui). */
 (function () {
   "use strict";
-  const KEY = "ipp-ui", LANGS = ["fr", "en", "es", "de"];
+  const KEY = "ipp-ui", LANGS = ["fr", "en", "es", "de", "pt"];
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   function guess() {
     // Appareil déjà utilisé avec l'app : on reste en français tant que rien n'est choisi.
