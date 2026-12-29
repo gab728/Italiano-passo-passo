@@ -2120,13 +2120,13 @@ button.pg2-stat { cursor: pointer; }
 .pw-perf::before, .pw-perf::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--notch); }
 .pw-perf::before { left: -26px; } .pw-perf::after { right: -26px; }
 .pw-route-w { padding: 0; } .pw-route-w > .pw-perf { margin-bottom: 0; }
-.pw-route { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 16px 13px; }
+.pw-route { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 14px 16px 13px; }
 .pw-route::before { content: ""; position: absolute; left: 27px; right: 50%; top: 23px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #FFD84A 0 10px, transparent 10px 16px); }
 .pw-route::after { content: ""; position: absolute; left: 50%; right: 27px; top: 23px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #44579E 0 10px, transparent 10px 16px); }
 .pw-stop { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3px; }
-.pw-stop:nth-child(2) { align-items: center; text-align: center; } .pw-stop:nth-child(3) { align-items: flex-end; text-align: right; }
+.pw-stop:nth-child(2) { align-items: flex-end; text-align: right; }
 .pw-stop i { width: 22px; height: 22px; border-radius: 50%; background: #081029; border: 4px solid #FFD84A; }
-.pw-stop:nth-child(2) i { border-color: #93A6DE; } .pw-stop:nth-child(3) i { border-color: #44579E; }
+.pw-stop:nth-child(2) i { border-color: #44579E; }
 .pw-stop b { font-size: 11.5px; font-weight: 750; color: #fff; margin-top: 4px; } .pw-stop span { font-size: 10.5px; font-weight: 650; color: #93A6DE; }
 .pw-tk .pw-feat { margin: 0 !important; }
 
@@ -2250,3 +2250,10 @@ button.pg2-stat { cursor: pointer; }
 .tabbar button.two-ic svg + svg { display: none; }
 .tabbar button.two-ic.on svg { display: none; } .tabbar button.two-ic.on svg + svg { display: block; }
 .acc-av { box-shadow: 0 0 0 1px var(--line); }
+
+/* Carte « Je te fais signe chaque jour ? » : le prof propose, un seul toucher pour accepter */
+.rm-card .rm-face { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--soft, #EEF1FA); }
+.rm-card .rm-t small { display: block; }
+.rm-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.rm-change { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 700; padding: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rm-change[hidden] { display: none; }

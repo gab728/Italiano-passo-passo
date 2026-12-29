@@ -163,10 +163,12 @@ const MOCKS = `
   await q.evaluate(() => { speak = () => {}; go(current().mi); cur.i = cur.q.length; show(); });
   await q.waitForSelector(".end .rm-card");
   ok(/Je te fais signe chaque jour/.test(await q.textContent(".rm-card")), "fin de leçon : « Je te fais signe chaque jour ? »");
-  await q.waitForTimeout(900); await q.evaluate(() => document.querySelector(".rm-card").scrollIntoView({ block: "center" })); await q.screenshot({ path: "tests/shot-reminder-card.png" });
-  ok(await q.evaluate(() => { const c = document.querySelector(".rm-card"); return c.getBoundingClientRect().height < 90 && !c.querySelector(".rm-more:not([hidden])") && S.rm && S.rm.later === day(); }), "un bandeau d'une ligne, proposé au plus une fois par semaine");
-  await q.click(".rm-card .rm-open");
-  ok(await q.evaluate(() => { const cs = [...document.querySelectorAll(".rm-card .chip")]; return cs.length === 5 && new Set(cs.map((c) => Math.round(c.getBoundingClientRect().top))).size === 1; }), "« Activer » : les cinq heures tiennent sur une seule rangée");
+  await q.waitForTimeout(900); await q.evaluate(() => document.querySelector(".rm-card").scrollIntoView({ block: "start" })); await q.waitForTimeout(600); await q.screenshot({ path: "tests/shot-reminder-card.png" });
+  ok(await q.evaluate(() => { const c = document.querySelector(".rm-card"); const f = c.querySelector(".rm-face");
+    return !!f && /giulia/.test(f.src) && /Giulia t'envoie un petit mot chaque jour/.test(c.textContent) && !!c.querySelector(".rm-yes:not([hidden])") && c.querySelector(".rm-more").hidden && S.rm && S.rm.later === day() && S.rm.asks === 1; }),
+    "Giulia propose le rappel, un seul toucher pour accepter, proposé au plus tous les trois jours");
+  await q.click(".rm-card .rm-change");
+  ok(await q.evaluate(() => { const cs = [...document.querySelectorAll(".rm-card .chip")]; return cs.length === 5 && new Set(cs.map((c) => Math.round(c.getBoundingClientRect().top))).size === 1; }), "« Changer l'heure » : cinq heures sur une seule rangée");
   await q.click(".rm-card .chip:has-text('21 h')");
   await q.click(".rm-card .rm-yes");
   await q.waitForSelector(".rm-done");
@@ -174,7 +176,7 @@ const MOCKS = `
   const tb = await get("/__tables");
   const me = await q.evaluate(() => WEBAUTH.user.id);
   const rem = tb.reminders.find((r) => r.user_id === me), dev = tb.push_subs.filter((r) => r.user_id === me);
-  ok(rem && rem.enabled && rem.hour === 21 && rem.streak >= 1 && rem.course === "it" && rem.name === "Pablo" && dev.length === 1, "serveur : téléphone abonné, 21 h, série, langue et prénom connus");
+  ok(rem && rem.enabled && rem.hour === 21 && rem.streak >= 1 && rem.course === "it" && rem.name === "Pablo" && !!rem.next && dev.length === 1, "serveur : téléphone abonné, 21 h, série, langue, prénom et prochaine leçon connus");
   ok(await q.evaluate(() => window.__appKey === 65), "clé VAPID du serveur transmise au téléphone");
   await q.evaluate(() => UI.go("settings")); await q.waitForSelector(".rm-set");
   ok(/Chaque jour à 21 h/.test(await q.textContent(".rm-set")), "profil : « Chaque jour à 21 h, seulement si tu n'as pas encore pratiqué »");

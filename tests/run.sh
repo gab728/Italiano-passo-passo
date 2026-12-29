@@ -11,6 +11,7 @@ node tests/check-es.mjs > /tmp/ipp-check-es.log || { cat /tmp/ipp-check-es.log; 
 node tests/check-fr.mjs > /tmp/ipp-check-fr.log || { cat /tmp/ipp-check-fr.log; exit 1; }
 node tests/check-en.mjs > /tmp/ipp-check-en.log || { cat /tmp/ipp-check-en.log; exit 1; }
 node tests/check-de.mjs > /tmp/ipp-check-de.log || { cat /tmp/ipp-check-de.log; exit 1; }
+node --experimental-strip-types --no-warnings tests/push.mjs > /tmp/ipp-push.log || { cat /tmp/ipp-push.log; exit 1; }
 node tests/check-it.mjs > /tmp/ipp-check-it.log || { grep ERREUR /tmp/ipp-check-it.log; exit 1; }
 node tests/check-i18n.mjs > /tmp/ipp-check-i18n.log || { grep ERREUR /tmp/ipp-check-i18n.log; exit 1; }
 node tests/check-complet.mjs > /tmp/ipp-check-complet.log || { grep ERREUR /tmp/ipp-check-complet.log; exit 1; }

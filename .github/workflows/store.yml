@@ -11,6 +11,10 @@ on:
         description: "Numéro de build (vide = le plus récent prêt)"
         required: false
         default: ""
+      replace:
+        description: "Version déjà envoyée : la retirer de la vérification pour changer de build"
+        type: boolean
+        default: false
       submit:
         description: "Envoyer en vérification à Apple"
         type: boolean
@@ -32,6 +36,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           BUILD: ${{ inputs.build }}
           SUBMIT: ${{ inputs.submit }}
+          REPLACE: ${{ inputs.replace }}
         run: |
           export ASC_KEY_P8="$(echo "$ASC_KEY_P8_BASE64" | base64 -d)"
           node scripts/store/asc.mjs

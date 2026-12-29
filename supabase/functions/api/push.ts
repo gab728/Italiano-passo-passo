@@ -74,9 +74,12 @@ export async function sendPush(sub: PushSub, message: unknown, v: Vapid, subject
 
 // ---------- Les rappels : quel message, à quel moment ----------
 // Un rappel par jour au plus à l'heure choisie, plus « dernier appel » à 21 h quand une série est en danger, et l'avis de fin d'essai.
-// Après une absence, les rappels s'espacent (jours 1, 2, 3, 5, 7, 14), puis un dernier message au 30e jour, et on se tait.
+// Après une absence, les rappels s'espacent (jours 1, 2, 3, 5, 7, 10, 14, 21), puis un dernier message au 30e jour, et on se tait
+// (comme Duolingo : « ces rappels n'ont pas l'air de t'aider »). Les messages parlent avec la voix du prof de la langue apprise,
+// et, quand l'app les donne, citent un mot déjà appris (« Tu te souviens de « ciao » ? ») ou la prochaine leçon.
 export type Rem = { enabled: boolean; hour: number; tz: string; ui: string; course: string; name?: string | null; last_day?: string | null;
-  streak: number; paused: boolean; sent_day?: string | null; sent: string; created_at?: string };
+  streak: number; paused: boolean; sent_day?: string | null; sent: string; created_at?: string;
+  word?: string | null; next?: string | null };  // word : « mot|traduction » déjà appris ; next : titre de la prochaine leçon
 export type Plan = { trialing?: boolean; trial_end?: string | null };
 export function localNow(tz: string, now = new Date()): { day: string; hour: number; minute: number } {
   let f: Intl.DateTimeFormat;
@@ -87,6 +90,7 @@ export function localNow(tz: string, now = new Date()): { day: string; hour: num
 }
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
 const SAVER_HOUR = 21;
+const COMEBACK = [5, 7, 10, 14, 21];
 export function pick(r: Rem, plan: Plan, now = new Date()): string | null {
   if (!r.enabled) return null;
   const t = localNow(r.tz, now);
@@ -105,7 +109,7 @@ export function pick(r: Rem, plan: Plan, now = new Date()): string | null {
     if (!r.last_day) return since >= 1 && since <= 3 ? "first" : null;
     if (since === 1) return r.streak >= 2 ? "streak" : "daily";
     if (since === 2 || since === 3) return "miss";
-    if ([5, 7, 14].includes(since)) return "comeback";
+    if (COMEBACK.includes(since)) return "comeback";
     if (since === 30) return "last";
     return null;
   }
@@ -127,56 +131,56 @@ type Msg = [string, string];
 // {p} prof, {l} langue, {dl} « d'italien » / « de français », {n} jours de série, {d} jours d'absence, {h} salutation, {who} prénom, {hh} heure
 const T: Record<string, Record<string, Msg[]>> = {
   fr: {
-    first: [["{p} t'attend pour ta première leçon 👋", "5 minutes pour dire tes premiers mots {dl}. On commence ?"], ["{h}{who} ! 😊", "Ta première leçon {dl} est prête. Elle prend 5 minutes, promis."]],
-    daily: [["{p} a préparé ta leçon ☕", "5 minutes {dl} et ta journée est complète. On y va ?"], ["C'est l'heure de ton {l} 🌟", "Une petite leçon maintenant, et c'est bouclé pour aujourd'hui."], ["{h}{who} ! 👋", "{p} t'attend pour une leçon express. 5 minutes, pas plus."]],
-    streak: [["Ta série de {n} jours 🔥", "Elle compte sur toi aujourd'hui. Une leçon suffit pour la garder."], ["{n} jours d'affilée, bravo ! 🔥", "Ne la laisse pas filer : 5 minutes et ta série continue."], ["{p} garde ta série au chaud 🔥", "{n} jours ! Une petite leçon aujourd'hui pour passer à {n1}."]],
-    saver: [["Dernier appel pour ta série 🚨", "Plus que quelques heures pour sauver tes {n} jours. {p} croise les doigts 🤞"], ["Ta série tient à un fil 🔥", "Une seule leçon avant minuit, et tes {n} jours sont sauvés."]],
-    miss: [["{p} se demande où tu es 👀", "Ça fait {d} jours… Une leçon de 5 minutes pour reprendre ?"], ["Ton {l} s'ennuie de toi 🥺", "Reviens faire un tour : même 5 minutes, ça compte."], ["On reprend ? 💪", "{d} jours sans {l}. Le plus dur, c'est d'ouvrir l'app."]],
-    comeback: [["Tu nous manques ! 💛", "{p} a gardé ta place. Une leçon toute douce pour revenir ?"], ["Petit coucou de {p} 👋", "Pas besoin de tout reprendre : une leçon courte et on repart."], ["{h}{who} ! 🌱", "Ton {l} n'attend que toi. On redémarre en douceur ?"]],
+    first: [["{p} t'attend pour ta première leçon 👋", "5 minutes pour dire tes premiers mots {dl}. On commence ?"], ["Ton aventure {dl} commence ici ✨", "{p} a tout préparé. Il ne manque plus que toi."], ["{h}{who} ! 😊", "Ta première leçon {dl} est prête. Elle prend 5 minutes, promis."]],
+    daily: [["{p} a préparé ta leçon ☕", "5 minutes {dl} et ta journée est complète. On y va ?"], ["« {next} » t'attend 📖", "{p} a préparé ta prochaine leçon. 5 minutes et c'est fait."], ["C'est l'heure de ton {l} 🌟", "Une petite leçon maintenant, et c'est bouclé pour aujourd'hui."], ["Tu te souviens de « {w} » ? 🤔", "Ça veut dire « {wt} ». {p} a d'autres mots pour toi aujourd'hui."], ["{h}{who} ! 👋", "{p} t'attend pour une leçon express. 5 minutes, pas plus."], ["Ta pause {l} ☕", "Le temps d'un café, une leçon avec {p}. Tu vas voir, ça passe vite."]],
+    streak: [["Ta série de {n} jours 🔥", "Elle compte sur toi aujourd'hui. Une leçon suffit pour la garder."], ["{n} jours de suite, quelle régularité ! 🔥", "{p} est fière de toi. On continue aujourd'hui ?"], ["{n} jours d'affilée, bravo ! 🔥", "Ne la laisse pas filer : 5 minutes et ta série continue."], ["{p} garde ta série au chaud 🔥", "{n} jours ! Une petite leçon aujourd'hui pour passer à {n1}."]],
+    saver: [["Dernier appel pour ta série 🚨", "Plus que quelques heures pour sauver tes {n} jours. {p} croise les doigts 🤞"], ["{p} garde un œil sur ta série 👀", "Il reste un peu de temps aujourd'hui : une leçon et tes {n} jours sont sauvés."], ["Ta série tient à un fil 🔥", "Une seule leçon avant minuit, et tes {n} jours sont sauvés."]],
+    miss: [["{p} se demande où tu es 👀", "Ça fait {d} jours… Une leçon de 5 minutes pour reprendre ?"], ["{p} t'a gardé un café ☕", "Il refroidit un peu, mais il t'attend. 5 minutes {dl} ?"], ["Ton {l} s'ennuie de toi 🥺", "Reviens faire un tour : même 5 minutes, ça compte."], ["« {w} », ça te dit encore quelque chose ? 😉", "C'est « {wt} ». Une petite leçon pour rafraîchir le reste ?"], ["On reprend ? 💪", "{d} jours sans {l}. Le plus dur, c'est d'ouvrir l'app."]],
+    comeback: [["Tu nous manques ! 💛", "{p} a gardé ta place. Une leçon toute douce pour revenir ?"], ["« {next} » t'attend toujours 📖", "On reprend là où tu en étais, tout en douceur."], ["Petit coucou de {p} 👋", "Pas besoin de tout reprendre : une leçon courte et on repart."], ["Un petit mot de {p} 💌", "Pas de pression : quand tu veux, ta leçon t'attend. Même 5 minutes, ça compte."], ["{h}{who} ! 🌱", "Ton {l} n'attend que toi. On redémarre en douceur ?"], ["Tu te souviens de « {w} » ? 🌱", "« {wt} » ! Tu n'as pas tout oublié, promis. Une leçon pour le prouver ?"]],
     last: [["On fait une pause dans les rappels 💤", "Ils n'ont pas l'air de t'aider, alors on arrête. {p} t'attend quand tu veux."]],
     trial: [["Ton essai Premium se termine demain", "Rien à faire pour continuer. Tu peux aussi annuler depuis ton profil, en deux touches."]],
     test: [["Les rappels sont activés 🔔", "{p} te fera signe chaque jour à {hh} h, avec le sourire."]],
   },
   en: {
-    first: [["{p} is waiting for your first lesson 👋", "5 minutes to say your first words in {l}. Ready?"], ["{h}{who}! 😊", "Your first {l} lesson is ready. It only takes 5 minutes, promise."]],
-    daily: [["{p} made you a lesson ☕", "5 minutes of {l} and your day is complete. Shall we?"], ["Time for your {l} 🌟", "One quick lesson now, and today is done."], ["{h}{who}! 👋", "{p} has a quick lesson for you. 5 minutes, tops."]],
-    streak: [["Your {n}-day streak 🔥", "It's counting on you today. One lesson keeps it alive."], ["{n} days in a row, nice! 🔥", "Don't let it slip: 5 minutes and your streak lives on."], ["{p} is keeping your streak warm 🔥", "{n} days! One little lesson today to make it {n1}."]],
-    saver: [["Last call for your streak 🚨", "Just a few hours left to save your {n} days. {p} has her fingers crossed 🤞"], ["Your streak is hanging by a thread 🔥", "One lesson before midnight and your {n} days are safe."]],
-    miss: [["{p} is wondering where you are 👀", "It's been {d} days… A 5-minute lesson to get back on track?"], ["Your {l} misses you 🥺", "Come back for a bit: even 5 minutes counts."], ["Ready to pick it up? 💪", "{d} days without {l}. The hardest part is opening the app."]],
-    comeback: [["We miss you! 💛", "{p} saved your spot. How about a gentle lesson to come back?"], ["A little hello from {p} 👋", "No need to start over: one short lesson and you're back."], ["{h}{who}! 🌱", "Your {l} is waiting for you. Let's restart gently?"]],
+    first: [["{p} is waiting for your first lesson 👋", "5 minutes to say your first words in {l}. Ready?"], ["Your {l} adventure starts here ✨", "{p} has everything ready. All that's missing is you."], ["{h}{who}! 😊", "Your first {l} lesson is ready. It only takes 5 minutes, promise."]],
+    daily: [["{p} made you a lesson ☕", "5 minutes of {l} and your day is complete. Shall we?"], ["“{next}” is waiting for you 📖", "{p} prepared your next lesson. 5 minutes and it's done."], ["Time for your {l} 🌟", "One quick lesson now, and today is done."], ["Remember “{w}”? 🤔", "It means “{wt}”. {p} has more words for you today."], ["{h}{who}! 👋", "{p} has a quick lesson for you. 5 minutes, tops."], ["Your {l} break ☕", "Just long enough for a coffee: one lesson with {p}. It'll fly by."]],
+    streak: [["Your {n}-day streak 🔥", "It's counting on you today. One lesson keeps it alive."], ["{n} days straight, so consistent! 🔥", "{p} is proud of you. Keep it going today?"], ["{n} days in a row, nice! 🔥", "Don't let it slip: 5 minutes and your streak lives on."], ["{p} is keeping your streak warm 🔥", "{n} days! One little lesson today to make it {n1}."]],
+    saver: [["Last call for your streak 🚨", "Just a few hours left to save your {n} days. {p} has her fingers crossed 🤞"], ["{p} is keeping an eye on your streak 👀", "There's still time today: one lesson and your {n} days are safe."], ["Your streak is hanging by a thread 🔥", "One lesson before midnight and your {n} days are safe."]],
+    miss: [["{p} is wondering where you are 👀", "It's been {d} days… A 5-minute lesson to get back on track?"], ["{p} saved you a coffee ☕", "It's getting a bit cold, but it's still waiting. 5 minutes of {l}?"], ["Your {l} misses you 🥺", "Come back for a bit: even 5 minutes counts."], ["“{w}”… ring a bell? 😉", "It means “{wt}”. A quick lesson to refresh the rest?"], ["Ready to pick it up? 💪", "{d} days without {l}. The hardest part is opening the app."]],
+    comeback: [["We miss you! 💛", "{p} saved your spot. How about a gentle lesson to come back?"], ["“{next}” is still waiting 📖", "Pick up right where you left off, nice and easy."], ["A little hello from {p} 👋", "No need to start over: one short lesson and you're back."], ["A little note from {p} 💌", "No pressure: whenever you're ready, your lesson is here. Even 5 minutes counts."], ["{h}{who}! 🌱", "Your {l} is waiting for you. Let's restart gently?"], ["Remember “{w}”? 🌱", "“{wt}”! You haven't forgotten everything, promise. One lesson to prove it?"]],
     last: [["Let's pause the reminders 💤", "They don't seem to be helping, so we'll stop. {p} will be here whenever you're ready."]],
     trial: [["Your Premium trial ends tomorrow", "Nothing to do to keep going. You can also cancel from your profile in two taps."]],
     test: [["Reminders are on 🔔", "{p} will check in every day at {hh}:00, with a smile."]],
   },
   es: {
-    first: [["{p} te espera para tu primera lección 👋", "5 minutos para decir tus primeras palabras en {l}. ¿Empezamos?"], ["{h}{who}! 😊", "Tu primera lección de {l} está lista. Son 5 minutos, prometido."]],
-    daily: [["{p} te ha preparado una lección ☕", "5 minutos de {l} y tu día está completo. ¿Vamos?"], ["Es la hora de tu {l} 🌟", "Una lección cortita ahora y listo por hoy."], ["{h}{who}! 👋", "{p} te espera para una lección exprés. 5 minutos, no más."]],
-    streak: [["Tu racha de {n} días 🔥", "Hoy cuenta contigo. Una lección basta para mantenerla."], ["¡{n} días seguidos, genial! 🔥", "No la dejes escapar: 5 minutos y tu racha sigue."], ["{p} te guarda la racha 🔥", "¡{n} días! Una lección hoy para llegar a {n1}."]],
-    saver: [["Última llamada para tu racha 🚨", "Quedan pocas horas para salvar tus {n} días. {p} cruza los dedos 🤞"], ["Tu racha pende de un hilo 🔥", "Una sola lección antes de medianoche y tus {n} días están a salvo."]],
-    miss: [["{p} se pregunta dónde estás 👀", "Ya son {d} días… ¿Una lección de 5 minutos para retomar?"], ["Tu {l} te echa de menos 🥺", "Vuelve un ratito: incluso 5 minutos cuentan."], ["¿Retomamos? 💪", "{d} días sin {l}. Lo más difícil es abrir la app."]],
-    comeback: [["¡Te echamos de menos! 💛", "{p} te ha guardado el sitio. ¿Una lección suave para volver?"], ["Un saludito de {p} 👋", "No hace falta empezar de cero: una lección corta y seguimos."], ["{h}{who}! 🌱", "Tu {l} te espera. ¿Volvemos poco a poco?"]],
+    first: [["{p} te espera para tu primera lección 👋", "5 minutos para decir tus primeras palabras en {l}. ¿Empezamos?"], ["Tu aventura en {l} empieza aquí ✨", "{p} lo tiene todo listo. Solo faltas tú."], ["{h}{who}! 😊", "Tu primera lección de {l} está lista. Son 5 minutos, prometido."]],
+    daily: [["{p} te ha preparado una lección ☕", "5 minutos de {l} y tu día está completo. ¿Vamos?"], ["«{next}» te espera 📖", "{p} te ha preparado la próxima lección. 5 minutos y listo."], ["Es la hora de tu {l} 🌟", "Una lección cortita ahora y listo por hoy."], ["¿Te acuerdas de «{w}»? 🤔", "Significa «{wt}». {p} tiene más palabras para ti hoy."], ["{h}{who}! 👋", "{p} te espera para una lección exprés. 5 minutos, no más."], ["Tu pausa de {l} ☕", "Lo que dura un café: una lección con {p}. Se pasa volando."]],
+    streak: [["Tu racha de {n} días 🔥", "Hoy cuenta contigo. Una lección basta para mantenerla."], ["¡{n} días seguidos, qué constancia! 🔥", "{p} está orgullosa de ti. ¿Seguimos hoy?"], ["¡{n} días seguidos, genial! 🔥", "No la dejes escapar: 5 minutos y tu racha sigue."], ["{p} te guarda la racha 🔥", "¡{n} días! Una lección hoy para llegar a {n1}."]],
+    saver: [["Última llamada para tu racha 🚨", "Quedan pocas horas para salvar tus {n} días. {p} cruza los dedos 🤞"], ["{p} vigila tu racha 👀", "Aún queda tiempo hoy: una lección y tus {n} días están a salvo."], ["Tu racha pende de un hilo 🔥", "Una sola lección antes de medianoche y tus {n} días están a salvo."]],
+    miss: [["{p} se pregunta dónde estás 👀", "Ya son {d} días… ¿Una lección de 5 minutos para retomar?"], ["{p} te ha guardado un café ☕", "Se está enfriando un poco, pero te espera. ¿5 minutos de {l}?"], ["Tu {l} te echa de menos 🥺", "Vuelve un ratito: incluso 5 minutos cuentan."], ["«{w}»… ¿te suena? 😉", "Significa «{wt}». ¿Una lección cortita para refrescar el resto?"], ["¿Retomamos? 💪", "{d} días sin {l}. Lo más difícil es abrir la app."]],
+    comeback: [["¡Te echamos de menos! 💛", "{p} te ha guardado el sitio. ¿Una lección suave para volver?"], ["«{next}» sigue esperándote 📖", "Retoma donde lo dejaste, con calma."], ["Un saludito de {p} 👋", "No hace falta empezar de cero: una lección corta y seguimos."], ["Una notita de {p} 💌", "Sin presión: cuando quieras, tu lección te espera. Incluso 5 minutos cuentan."], ["{h}{who}! 🌱", "Tu {l} te espera. ¿Volvemos poco a poco?"], ["¿Te acuerdas de «{w}»? 🌱", "¡«{wt}»! No lo has olvidado todo, prometido. ¿Una lección para demostrarlo?"]],
     last: [["Hacemos una pausa en los recordatorios 💤", "No parecen ayudarte, así que paramos. {p} te espera cuando quieras."]],
     trial: [["Tu prueba Premium termina mañana", "No tienes que hacer nada para seguir. También puedes cancelar desde tu perfil en dos toques."]],
     test: [["Recordatorios activados 🔔", "{p} te avisará cada día a las {hh}:00, con una sonrisa."]],
   },
   de: {
-    first: [["{p} wartet auf deine erste Lektion 👋", "5 Minuten für deine ersten Wörter auf {l}. Los geht's?"], ["{h}{who}! 😊", "Deine erste {l}-Lektion ist bereit. Sie dauert nur 5 Minuten, versprochen."]],
-    daily: [["{p} hat dir eine Lektion vorbereitet ☕", "5 Minuten {l}, und dein Tag ist komplett. Legen wir los?"], ["Zeit für dein {l} 🌟", "Eine kurze Lektion jetzt, und für heute ist alles erledigt."], ["{h}{who}! 👋", "{p} hat eine kurze Lektion für dich. Höchstens 5 Minuten."]],
-    streak: [["Deine Serie von {n} Tagen 🔥", "Heute zählt sie auf dich. Eine Lektion reicht, um sie zu halten."], ["{n} Tage am Stück, super! 🔥", "Lass sie nicht entwischen: 5 Minuten, und deine Serie geht weiter."], ["{p} hält deine Serie warm 🔥", "{n} Tage! Heute eine kleine Lektion, und es werden {n1}."]],
-    saver: [["Letzter Aufruf für deine Serie 🚨", "Nur noch ein paar Stunden, um deine {n} Tage zu retten. {p} drückt dir die Daumen 🤞"], ["Deine Serie hängt am seidenen Faden 🔥", "Eine einzige Lektion vor Mitternacht, und deine {n} Tage sind gerettet."]],
-    miss: [["{p} fragt sich, wo du bist 👀", "Schon {d} Tage… Eine 5-Minuten-Lektion zum Wiedereinstieg?"], ["Dein {l} vermisst dich 🥺", "Komm kurz vorbei: Auch 5 Minuten zählen."], ["Weitermachen? 💪", "{d} Tage ohne {l}. Das Schwierigste ist, die App zu öffnen."]],
-    comeback: [["Wir vermissen dich! 💛", "{p} hat dir deinen Platz freigehalten. Wie wär's mit einer sanften Lektion zum Wiedereinstieg?"], ["Ein kleiner Gruß von {p} 👋", "Du musst nicht von vorn anfangen: eine kurze Lektion, und es geht weiter."], ["{h}{who}! 🌱", "Dein {l} wartet auf dich. Fangen wir ganz entspannt wieder an?"]],
+    first: [["{p} wartet auf deine erste Lektion 👋", "5 Minuten für deine ersten Wörter auf {l}. Los geht's?"], ["Dein {l}-Abenteuer beginnt hier ✨", "{p} hat alles vorbereitet. Jetzt fehlst nur noch du."], ["{h}{who}! 😊", "Deine erste {l}-Lektion ist bereit. Sie dauert nur 5 Minuten, versprochen."]],
+    daily: [["{p} hat dir eine Lektion vorbereitet ☕", "5 Minuten {l}, und dein Tag ist komplett. Legen wir los?"], ["„{next}“ wartet auf dich 📖", "{p} hat deine nächste Lektion vorbereitet. 5 Minuten, und sie ist geschafft."], ["Zeit für dein {l} 🌟", "Eine kurze Lektion jetzt, und für heute ist alles erledigt."], ["Erinnerst du dich an „{w}“? 🤔", "Das heißt „{wt}“. {p} hat heute noch mehr Wörter für dich."], ["{h}{who}! 👋", "{p} hat eine kurze Lektion für dich. Höchstens 5 Minuten."], ["Deine {l}-Pause ☕", "So lange wie ein Kaffee: eine Lektion mit {p}. Die Zeit vergeht wie im Flug."]],
+    streak: [["Deine Serie von {n} Tagen 🔥", "Heute zählt sie auf dich. Eine Lektion reicht, um sie zu halten."], ["{n} Tage am Stück, wie regelmäßig! 🔥", "{p} ist stolz auf dich. Machen wir heute weiter?"], ["{n} Tage am Stück, super! 🔥", "Lass sie nicht entwischen: 5 Minuten, und deine Serie geht weiter."], ["{p} hält deine Serie warm 🔥", "{n} Tage! Heute eine kleine Lektion, und es werden {n1}."]],
+    saver: [["Letzter Aufruf für deine Serie 🚨", "Nur noch ein paar Stunden, um deine {n} Tage zu retten. {p} drückt dir die Daumen 🤞"], ["{p} behält deine Serie im Auge 👀", "Heute bleibt noch Zeit: eine Lektion, und deine {n} Tage sind sicher."], ["Deine Serie hängt am seidenen Faden 🔥", "Eine einzige Lektion vor Mitternacht, und deine {n} Tage sind gerettet."]],
+    miss: [["{p} fragt sich, wo du bist 👀", "Schon {d} Tage… Eine 5-Minuten-Lektion zum Wiedereinstieg?"], ["{p} hat dir einen Kaffee aufgehoben ☕", "Er wird langsam kalt, aber er wartet noch. 5 Minuten {l}?"], ["Dein {l} vermisst dich 🥺", "Komm kurz vorbei: Auch 5 Minuten zählen."], ["„{w}“ – klingelt da was? 😉", "Das heißt „{wt}“. Eine kurze Lektion, um den Rest aufzufrischen?"], ["Weitermachen? 💪", "{d} Tage ohne {l}. Das Schwierigste ist, die App zu öffnen."]],
+    comeback: [["Wir vermissen dich! 💛", "{p} hat dir deinen Platz freigehalten. Wie wär's mit einer sanften Lektion zum Wiedereinstieg?"], ["„{next}“ wartet immer noch 📖", "Mach ganz entspannt dort weiter, wo du aufgehört hast."], ["Ein kleiner Gruß von {p} 👋", "Du musst nicht von vorn anfangen: eine kurze Lektion, und es geht weiter."], ["Eine kleine Nachricht von {p} 💌", "Kein Druck: Wann immer du willst, wartet deine Lektion. Auch 5 Minuten zählen."], ["{h}{who}! 🌱", "Dein {l} wartet auf dich. Fangen wir ganz entspannt wieder an?"], ["Erinnerst du dich an „{w}“? 🌱", "„{wt}“! Du hast nicht alles vergessen, versprochen. Eine Lektion, um es zu beweisen?"]],
     last: [["Wir pausieren die Erinnerungen 💤", "Sie scheinen dir nicht zu helfen, also hören wir auf. {p} ist da, wann immer du willst."]],
     trial: [["Dein Premium-Test endet morgen", "Du musst nichts tun, um weiterzumachen. Kündigen kannst du auch in deinem Profil, mit zwei Fingertipps."]],
     test: [["Erinnerungen sind aktiviert 🔔", "{p} meldet sich jeden Tag um {hh}:00 Uhr, mit einem Lächeln."]],
   },
   pt: {
-    first: [["{p} está esperando você para a primeira lição 👋", "5 minutos para dizer suas primeiras palavras em {l}. Vamos começar?"], ["{h}{who}! 😊", "Sua primeira lição de {l} está pronta. São só 5 minutos, prometo."]],
-    daily: [["{p} preparou uma lição para você ☕", "5 minutos de {l} e o seu dia está completo. Bora?"], ["Hora do seu {l} 🌟", "Uma lição rapidinha agora e pronto por hoje."], ["{h}{who}! 👋", "{p} tem uma lição rápida para você. 5 minutos, no máximo."]],
-    streak: [["Sua sequência de {n} dias 🔥", "Hoje ela conta com você. Uma lição basta para mantê-la."], ["{n} dias seguidos, que demais! 🔥", "Não deixe escapar: 5 minutos e sua sequência continua."], ["{p} está guardando sua sequência 🔥", "{n} dias! Uma lição hoje para chegar a {n1}."]],
-    saver: [["Última chamada para sua sequência 🚨", "Faltam poucas horas para salvar seus {n} dias. {p} está torcendo 🤞"], ["Sua sequência está por um fio 🔥", "Uma lição antes da meia-noite e seus {n} dias estão salvos."]],
-    miss: [["{p} está se perguntando onde você está 👀", "Já são {d} dias… Uma lição de 5 minutos para retomar?"], ["Seu {l} está com saudade 🥺", "Volte um pouquinho: até 5 minutos contam."], ["Vamos retomar? 💪", "{d} dias sem {l}. O mais difícil é abrir o app."]],
-    comeback: [["Que saudade! 💛", "{p} guardou o seu lugar. Que tal uma lição tranquila para voltar?"], ["Um oi da {p} 👋", "Não precisa começar do zero: uma lição curta e você está de volta."], ["{h}{who}! 🌱", "Seu {l} está esperando você. Vamos voltar devagarinho?"]],
+    first: [["{p} está esperando você para a primeira lição 👋", "5 minutos para dizer suas primeiras palavras em {l}. Vamos começar?"], ["Sua aventura em {l} começa aqui ✨", "{p} já preparou tudo. Só falta você."], ["{h}{who}! 😊", "Sua primeira lição de {l} está pronta. São só 5 minutos, prometo."]],
+    daily: [["{p} preparou uma lição para você ☕", "5 minutos de {l} e o seu dia está completo. Bora?"], ["“{next}” está esperando você 📖", "{p} preparou sua próxima lição. 5 minutos e pronto."], ["Hora do seu {l} 🌟", "Uma lição rapidinha agora e pronto por hoje."], ["Lembra de “{w}”? 🤔", "Quer dizer “{wt}”. {p} tem mais palavras para você hoje."], ["{h}{who}! 👋", "{p} tem uma lição rápida para você. 5 minutos, no máximo."], ["Sua pausa de {l} ☕", "O tempo de um cafezinho: uma lição com {p}. Passa voando."]],
+    streak: [["Sua sequência de {n} dias 🔥", "Hoje ela conta com você. Uma lição basta para mantê-la."], ["{n} dias seguidos, que constância! 🔥", "{p} está orgulhosa de você. Vamos continuar hoje?"], ["{n} dias seguidos, que demais! 🔥", "Não deixe escapar: 5 minutos e sua sequência continua."], ["{p} está guardando sua sequência 🔥", "{n} dias! Uma lição hoje para chegar a {n1}."]],
+    saver: [["Última chamada para sua sequência 🚨", "Faltam poucas horas para salvar seus {n} dias. {p} está torcendo 🤞"], ["{p} está de olho na sua sequência 👀", "Ainda dá tempo hoje: uma lição e seus {n} dias estão salvos."], ["Sua sequência está por um fio 🔥", "Uma lição antes da meia-noite e seus {n} dias estão salvos."]],
+    miss: [["{p} está se perguntando onde você está 👀", "Já são {d} dias… Uma lição de 5 minutos para retomar?"], ["{p} guardou um cafezinho para você ☕", "Está esfriando um pouco, mas ainda espera por você. 5 minutos de {l}?"], ["Seu {l} está com saudade 🥺", "Volte um pouquinho: até 5 minutos contam."], ["“{w}”… lembra? 😉", "Quer dizer “{wt}”. Uma lição rapidinha para refrescar o resto?"], ["Vamos retomar? 💪", "{d} dias sem {l}. O mais difícil é abrir o app."]],
+    comeback: [["Que saudade! 💛", "{p} guardou o seu lugar. Que tal uma lição tranquila para voltar?"], ["“{next}” ainda está esperando 📖", "Continue de onde parou, com calma."], ["Um oi da {p} 👋", "Não precisa começar do zero: uma lição curta e você está de volta."], ["Um recadinho da {p} 💌", "Sem pressão: quando quiser, sua lição está aqui. Até 5 minutos contam."], ["{h}{who}! 🌱", "Seu {l} está esperando você. Vamos voltar devagarinho?"], ["Lembra de “{w}”? 🌱", "“{wt}”! Você não esqueceu tudo, prometo. Uma lição para provar?"]],
     last: [["Vamos dar uma pausa nos lembretes 💤", "Eles não parecem ajudar, então vamos parar. {p} vai estar aqui quando você quiser."]],
     trial: [["Seu teste Premium termina amanhã", "Você não precisa fazer nada para continuar. Também pode cancelar no seu perfil, com dois toques."]],
     test: [["Lembretes ativados 🔔", "{p} vai avisar você todo dia às {hh}h, com um sorriso."]],
@@ -184,7 +188,9 @@ const T: Record<string, Record<string, Msg[]>> = {
 };
 export function message(kind: string, r: Rem, opts: { variant?: number; since?: number } = {}): { title: string; body: string } {
   const ui = T[r.ui] ? r.ui : "fr", c = TEACHER[r.course] ? r.course : "it";
-  const list = T[ui][kind] || T[ui].daily;
+  const [w, wt] = String(r.word || "").split("|"), next = String(r.next || "").trim();
+  const usable = (m: Msg) => (!/\{w\}|\{wt\}/.test(m.join(" ")) || (!!w && !!wt)) && (!/\{next\}/.test(m.join(" ")) || !!next);
+  const list = (T[ui][kind] || T[ui].daily).filter(usable);
   const [a, b] = list[(opts.variant ?? 0) % list.length];
   const l = LANG[ui][c], first = String(r.name || "").trim().split(/\s+/)[0] || "";
   const t = localNow(r.tz);
@@ -193,6 +199,7 @@ export function message(kind: string, r: Rem, opts: { variant?: number; since?: 
   const fill = (s: string) => s
     .replace(/\{p\}/g, TEACHER[c]).replace(/\{dl\}/g, (/^[aeiouéèhê]/i.test(l) ? "d'" : "de ") + l).replace(/\{l\}/g, l)
     .replace(/\{n1\}/g, String((r.streak || 0) + 1)).replace(/\{n\}/g, String(r.streak || 0)).replace(/\{d\}/g, String(since))
+    .replace(/\{wt\}/g, wt || "").replace(/\{w\}/g, w || "").replace(/\{next\}/g, next)
     .replace(/\{hh\}/g, String(r.hour)).replace(/\{h\}/g, hello).replace(/\{who\}/g, first ? " " + first : "")
     .replace(/\s+([!?])/g, ui === "fr" ? " $1" : "$1");
   return { title: fill(a), body: fill(b) };
@@ -202,7 +209,7 @@ export function message(kind: string, r: Rem, opts: { variant?: number; since?: 
 // à l'heure dite. Le téléphone demande ici les rappels des prochains jours, en supposant que l'élève ne s'entraîne pas
 // d'ici là ; dès qu'il s'entraîne, l'app reprogramme tout (les rappels du jour disparaissent).
 //   d : jour (0 = aujourd'hui), hour : heure locale, kind : type de rappel (mêmes règles que pick).
-export function upcoming(r: Rem, days = 10, now = new Date()): { d: number; hour: number; kind: string; title: string; body: string }[] {
+export function upcoming(r: Rem, days = 31, now = new Date()): { d: number; hour: number; kind: string; title: string; body: string }[] {
   const t = localNow(r.tz, now), out: { d: number; hour: number; kind: string; title: string; body: string }[] = [];
   const add = (day: string, n: number) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   if (r.paused) return out;
@@ -214,7 +221,7 @@ export function upcoming(r: Rem, days = 10, now = new Date()): { d: number; hour
     if (!r.last_day) kind = since <= 3 ? "first" : null;
     else if (since === 1) kind = r.streak >= 2 ? "streak" : "daily";
     else if (since === 2 || since === 3) kind = "miss";
-    else if ([5, 7, 14].includes(since)) kind = "comeback";
+    else if (COMEBACK.includes(since)) kind = "comeback";
     else if (since === 30) kind = "last";
     if (kind) out.push({ d, hour: r.hour, kind, ...message(kind, r, { variant: d, since }) });
     if (r.last_day && since === 1 && r.streak >= 3 && r.hour !== SAVER_HOUR) out.push({ d, hour: SAVER_HOUR, kind: "saver", ...message("saver", r, { variant: d, since }) });

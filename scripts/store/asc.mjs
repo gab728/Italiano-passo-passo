@@ -6,8 +6,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 
 const APP = "6837946015", API = "https://api.appstoreconnect.apple.com";
-const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, VERSION = "1.0.1", BUILD = "", SUBMIT = "" } = process.env;
-const submit = SUBMIT === "1" || SUBMIT === "true";
+const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, VERSION = "1.0.1", BUILD = "", SUBMIT = "", REPLACE = "" } = process.env;
+const submit = SUBMIT === "1" || SUBMIT === "true", replace = REPLACE === "1" || REPLACE === "true";
 if (!ASC_KEY_ID || !ASC_ISSUER_ID || !ASC_KEY_P8) throw new Error("clé App Store Connect manquante");
 
 const b64u = (b) => Buffer.from(b).toString("base64url");
@@ -69,6 +69,18 @@ if (!ver) {
   log("version " + VERSION + " créée");
 }
 const vid = ver.id;
+// Version en attente de vérification : avec REPLACE=1, on retire l'envoi (pour changer de build), puis on reprend.
+if (replace && ["WAITING_FOR_REVIEW", "READY_FOR_REVIEW"].includes(ver.attributes.appStoreState)) {
+  const subs = (await api("GET", `/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&limit=20`)).data
+    .filter((x) => ["WAITING_FOR_REVIEW", "READY_FOR_REVIEW"].includes(x.attributes.state));
+  for (const x of subs) await api("PATCH", `/v1/reviewSubmissions/${x.id}`, { data: { type: "reviewSubmissions", id: x.id, attributes: { canceled: true } } });
+  log("envoi en vérification retiré (" + subs.length + ")");
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 6000));
+    ver = (await api("GET", `/v1/appStoreVersions/${vid}`)).data;
+    if (!["WAITING_FOR_REVIEW", "READY_FOR_REVIEW"].includes(ver.attributes.appStoreState)) break;
+  }
+}
 const editable = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"].includes(ver.attributes.appStoreState || "PREPARE_FOR_SUBMISSION");
 log("version " + VERSION + " : " + (ver.attributes.appStoreState || "nouvelle") + (editable ? "" : " (non modifiable)"));
 if (!editable) process.exit(0);

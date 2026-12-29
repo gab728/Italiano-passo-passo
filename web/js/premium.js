@@ -171,7 +171,7 @@
         subEl.textContent = ended ? "Choisis ton billet pour continuer ton voyage." : td ? "{0} jours offerts pour essayer. Annulable à tout moment.".replace("{0}", String(td)) : sel === "expert" ? "Pour parler une heure par jour. Annulable à tout moment." : "Annulable à tout moment.";
         tkName.textContent = sel === "expert" ? "Billet Expert" : "Billet Premium"; tkPill.textContent = td ? "{0} jours offerts".replace("{0}", String(td)) : ""; tkPill.hidden = !td;
         route.replaceChildren(); route.hidden = !td; tk.classList.toggle("no-route", !td);
-        if (td) { const r = txt("div", "pw-route"); [["Aujourd'hui", "Tout est ouvert"], ["Jour {0}".replace("{0}", String(Math.max(1, td - 2))), "Rappel"], ["Jour {0}".replace("{0}", String(td)), (plan === "yearly" ? "{0} / an" : "{0} / mois").replace("{0}", pr)]].forEach(([b, s]) => { const st = txt("div", "pw-stop"); st.append(txt("i"), txt("b", null, b), txt("span", null, s)); r.append(st); }); route.append(perf(), r); }
+        if (td) { const r = txt("div", "pw-route"); [["Aujourd'hui", "Tout est ouvert"], ["Jour {0}".replace("{0}", String(td)), (plan === "yearly" ? "{0} / an" : "{0} / mois").replace("{0}", pr)]].forEach(([b, s]) => { const st = txt("div", "pw-stop"); st.append(txt("i"), txt("b", null, b), txt("span", null, s)); r.append(st); }); route.append(perf(), r); }
       }
       if (iap) go.disabled = offerErr || !storeOf(sel, plan);
       if (iap && offerErr) { then.textContent = "L'App Store ou Google Play ne répond pas pour l'instant. Réessaie dans un moment."; thenRow.classList.add("err"); go.textContent = sel === "expert" ? "Choisir Expert" : "Choisir Premium"; return; }
@@ -358,7 +358,7 @@
     standalone: () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true,
     needsInstall: () => !NR() && RM.ios() && !RM.standalone(),
     on: () => !!(S.rm && S.rm.on),
-    hour: () => (S.rm && Number.isInteger(S.rm.hour) ? S.rm.hour : 19),
+    hour: () => (S.rm && Number.isInteger(S.rm.hour) ? S.rm.hour : (() => { const h = new Date().getHours(); return h >= 7 && h <= 22 ? h : 19; })()),
     async reg() {
       let r = await navigator.serviceWorker.getRegistration();
       if (!r) r = await navigator.serviceWorker.register("sw.js");
@@ -367,7 +367,21 @@
     state() {
       const d = S.d || {}; let last = -1; Object.keys(d).forEach((k) => { if (d[k] > 0 && +k > last) last = +k; });
       let tz = "Europe/Paris"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) { /* rien */ }
-      return { last: last >= 0 ? new Date(last * 864e5).toISOString().slice(0, 10) : undefined, streak: streak(), tz, ui: ui(), course: C().id, name: ((W.me && W.me.name) || "").split(/\s+/)[0] };
+      return { last: last >= 0 ? new Date(last * 864e5).toISOString().slice(0, 10) : undefined, streak: streak(), tz, ui: ui(), course: C().id, name: ((W.me && W.me.name) || "").split(/\s+/)[0],
+        word: RM.word(), next: RM.next() };
+    },
+    // Un mot déjà vu (le même toute la journée), cité dans les rappels : « Tu te souviens de « ciao » ? ».
+    word() {
+      try {
+        const seen = (typeof words === "function" ? words() : []).filter((w) => S.v && S.v[w.key] && w.it && w.fr && w.it.length <= 40 && w.fr.length <= 50 && !/[<>|]/.test(w.it + w.fr));
+        if (!seen.length) return null;
+        const w = seen[((day() % seen.length) + seen.length) % seen.length]; return [w.it, w.fr];
+      } catch (e) { return null; }
+    },
+    // Titre de la prochaine leçon du programme (dans la langue de l'app).
+    next() {
+      try { const x = (typeof slots === "function" ? slots() : []).find((y) => !(typeof isDone === "function" && isDone(y))); return x && x.l && x.l.t ? String(x.l.t).slice(0, 90) : ""; }
+      catch (e) { return ""; }
     },
     async enable(hour) {
       if (NR()) {
@@ -408,34 +422,42 @@
   const hourLabel = (h) => (ui() === "en" ? (h % 12 || 12) + (h < 12 ? " a.m." : " p.m.") : h + " h");
   function hourChips(cur, onPick) {
     const g = txt("div", "chips rm-hours");
-    HOURS.forEach((h) => { const c = txt("button", "chip" + (h === cur ? " sel" : ""), hourLabel(h)); c.type = "button"; c.setAttribute("aria-pressed", String(h === cur)); c.onclick = () => { g.querySelectorAll(".chip").forEach((b) => { b.classList.remove("sel"); b.setAttribute("aria-pressed", "false"); }); c.classList.add("sel"); c.setAttribute("aria-pressed", "true"); onPick(h); }; g.append(c); });
+    (HOURS.includes(cur) ? HOURS : HOURS.filter((h) => h !== 18).concat(cur).sort((x, y) => x - y)).forEach((h) => { const c = txt("button", "chip" + (h === cur ? " sel" : ""), hourLabel(h)); c.type = "button"; c.setAttribute("aria-pressed", String(h === cur)); c.onclick = () => { g.querySelectorAll(".chip").forEach((b) => { b.classList.remove("sel"); b.setAttribute("aria-pressed", "false"); }); c.classList.add("sel"); c.setAttribute("aria-pressed", "true"); onPick(h); }; g.append(c); });
     return g;
   }
   const deniedNote = "Les notifications sont bloquées pour cette app : autorise-les dans les réglages du téléphone ou du navigateur, puis réessaie.";
   const installNote = "Sur iPhone, ajoute d'abord l'app à ton écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil ») : les rappels marchent ensuite.";
-  // Bandeau de fin de leçon : « Je te fais signe chaque jour ? », après une première séance, puis pas plus d'une fois par semaine.
+  // Carte de fin de leçon (comme Duolingo après la première leçon) : le prof propose de faire signe chaque jour, à l'heure
+  // où l'élève vient de pratiquer ; un seul toucher pour accepter, « Changer l'heure » pour en choisir une autre.
+  // Refusée : reproposée trois jours plus tard, quatre fois au plus.
   function remCard() {
     if (RM.on() || !(RM.supported() || RM.needsInstall())) return null;
     if (!Object.values(S.d || {}).some((n) => n > 0)) return null;
-    const later = (S.rm && S.rm.later) || -99; if (day() - later < 7) return null;
+    const rm = S.rm || {}, later = rm.later || -99; if (day() - later < 3 || (rm.asks || 0) >= 4) return null;
     if (RM.supported() && RM.perm() === "denied") return null;
-    // Un bandeau d'une ligne ; l'heure ne se choisit qu'après « Choisir l'heure », sur une seule rangée.
-    const c = txt("section", "card rm-card"), top = txt("div", "rm-top"); top.append(window.PICTO ? PICTO("bell", "rm-bell") : txt("span", "rm-bell"));
-    const t = txt("div", "rm-t"); t.append(txt("b", null, "Je te fais signe chaque jour ?"));
-    const snooze = () => { S.rm = Object.assign({}, S.rm || {}, { later: day() }); save(); c.remove(); };
-    const x = txt("button", "rm-x"); x.type = "button"; x.setAttribute("aria-label", "Plus tard"); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = snooze;
+    S.rm = Object.assign({}, rm, { later: day(), asks: (rm.asks || 0) + 1 }); save();
+    const P = (window.PERSONAS && PERSONAS.giulia) || {}, who = P.name || "";
+    const c = txt("section", "card rm-card"), top = txt("div", "rm-top");
+    if (P.face) { const f = txt("img", "rm-face"); f.src = "img/personas/" + P.face + ".svg"; f.alt = ""; top.append(f); }
+    else top.append(window.PICTO ? PICTO("bell", "rm-bell") : txt("span", "rm-bell"));
+    const t = txt("div", "rm-t"); top.append(t);
+    const x = txt("button", "rm-x"); x.type = "button"; x.setAttribute("aria-label", "Plus tard"); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = () => c.remove();
+    top.append(x); c.append(top);
+    if (RM.needsInstall()) { t.append(txt("b", null, "Je te fais signe chaque jour ?"), txt("small", "muted", installNote)); return c; }
     let hour = RM.hour();
-    if (RM.needsInstall()) { t.append(txt("small", "muted", installNote)); top.append(t, x); c.append(top); return c; }
+    const line = txt("small", "muted");
+    const say = () => { line.textContent = "{0} t'envoie un petit mot chaque jour à {1} pour garder ta série 🔥, et rien si tu as déjà pratiqué.".replace("{0}", who || "NOE").replace("{1}", hourLabel(hour)); };
+    t.append(txt("b", null, "Je te fais signe chaque jour ?"), line); say();
     const more = txt("div", "rm-more"); more.hidden = true;
-    const open = btn("Activer", "dark rm-open", () => { more.hidden = false; open.hidden = true; c.classList.add("open"); });
-    top.append(t, open, x); c.append(top);
+    more.append(hourChips(hour, (h) => { hour = h; say(); }));
     const yes = btn("Oui, rappelle-moi", "dark rm-yes", async () => {
       yes.disabled = true; const r = await RM.enable(hour).catch(() => "error");
       if (r === "ok") { const ok = txt("div", "rm-top"); ok.append(window.PICTO ? PICTO("check", "rm-bell ok") : txt("span", "rm-bell"), txt("b", "rm-done", "C'est noté ! On te fait signe chaque jour à {0}.".replace("{0}", hourLabel(hour)))); c.replaceChildren(ok); setTimeout(() => c.remove(), 4000); }
       else { yes.disabled = false; speakNote(r === "denied" ? deniedNote : "Les rappels ne s'activent pas sur ce téléphone pour l'instant."); }
     });
-    more.append(hourChips(hour, (h) => { hour = h; }), yes, txt("small", "muted rm-note", "Un petit rappel à l'heure de ton choix pour garder ta série, et rien si tu as déjà pratiqué."));
-    c.append(more); return c;
+    const change = txt("button", "rm-change", "Changer l'heure"); change.type = "button"; change.onclick = () => { more.hidden = false; change.hidden = true; };
+    const acts = txt("div", "rm-acts"); acts.append(yes, change);
+    c.append(more, acts); return c;
   }
   // Carte du profil : réglage des rappels.
   function remSettings() {
@@ -526,7 +548,7 @@
     talkBanner(root) { const c = talkCard(false); if (c) root.append(c); },
     homeCards(root) { streakOffer(); },
     // Le rappel n'est plus sur l'accueil : il se propose à la fin d'une leçon, au plus une fois par semaine (et se règle dans le profil).
-    endCard() { const r = remCard(); if (r) { r.classList.add("rm-end"); S.rm = Object.assign({}, S.rm || {}, { later: day() }); save(); } return r; },
+    endCard() { const r = remCard(); if (r) r.classList.add("rm-end"); return r; },
     profileTop(root) { const p = planCard(); if (p) root.append(p); },
     profileSettings(root) { root.append(remSettings()); },
   };

@@ -1229,7 +1229,7 @@ const pushHostOk = (e: unknown) => {
       || (!!env("PUSH_TEST_HOST") && h === env("PUSH_TEST_HOST")); } catch { return false; }
 };
 const pushSubject = () => env("PUSH_SUBJECT") || "mailto:" + (owners()[0] || "contact@example.com");
-const REM_COLS = "user_id,enabled,hour,tz,ui,course,name,last_day,streak,paused,sent_day,sent,test_day,test_n,created_at";
+const REM_COLS = "user_id,enabled,hour,tz,ui,course,name,last_day,streak,paused,sent_day,sent,test_day,test_n,created_at,word,next";
 const validTz = (tz: unknown) => { try { new Intl.DateTimeFormat("en", { timeZone: String(tz) }); return /^[A-Za-z_+\-/0-9]{1,60}$/.test(String(tz)); } catch { return false; } };
 async function remOf(uid: string): Promise<Rem | null> { const rows = await restJSON("reminders?user_id=eq." + uid + "&select=" + REM_COLS); return rows && rows[0] || null; }
 async function setRem(uid: string, patch: Json) {
@@ -1260,6 +1260,11 @@ async function push(req: Request, u: User): Promise<Response> {
     if (/^[a-z]{2}$/.test(String(x.course || ""))) o.course = x.course;
     if (typeof x.name === "string") o.name = x.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60);
     if (Number.isInteger(x.hour) && x.hour >= 0 && x.hour <= 23) o.hour = x.hour;
+    // Un mot déjà appris (cité dans un rappel : « Tu te souviens de « ciao » ? ») et le titre de la prochaine leçon.
+    const clean = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>|]/g, "").replace(/\s+/g, " ").trim().slice(0, n) : "";
+    if (Array.isArray(x.word) && clean(x.word[0], 50) && clean(x.word[1], 60)) o.word = clean(x.word[0], 50) + "|" + clean(x.word[1], 60);
+    else if (x.word === null) o.word = null;
+    if (typeof x.next === "string") o.next = clean(x.next, 90) || null;
     return o;
   };
   if (act === "subscribe") {
@@ -1290,8 +1295,8 @@ async function push(req: Request, u: User): Promise<Response> {
   if (act === "upcoming") {
     const o = state(b) as any, hour = Number.isInteger(+b.hour) && +b.hour >= 0 && +b.hour <= 23 ? +b.hour : 19;
     const r: Rem = { enabled: true, hour, tz: o.tz || "Europe/Paris", ui: o.ui || "fr", course: o.course || "it", name: o.name || null,
-      last_day: o.last_day || null, streak: o.streak || 0, paused: false, sent: "" };
-    return json(req, { items: upcoming(r, 10), test: message("test", r) });
+      last_day: o.last_day || null, streak: o.streak || 0, paused: false, sent: "", word: o.word || null, next: o.next || null };
+    return json(req, { items: upcoming(r, 31), test: message("test", r) });
   }
   if (act === "get") {
     const r = await remOf(u.id), subs = await restJSON("push_subs?user_id=eq." + u.id + "&select=endpoint") || [];
