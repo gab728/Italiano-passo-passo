@@ -108,9 +108,13 @@ for (const [loc, f] of Object.entries(fiche)) {
       attributes: { locale: loc, name: f.name, subtitle: f.subtitle, privacyPolicyUrl: iref && iref.attributes.privacyPolicyUrl },
       relationships: { appInfo: { data: { type: "appInfos", id: info.id } } } } });
     log(loc + " : nom « " + f.name + " » et sous-titre ajoutés");
-  } else if ((cur.attributes.subtitle || "") !== f.subtitle) {
-    await api("PATCH", `/v1/appInfoLocalizations/${cur.id}`, { data: { type: "appInfoLocalizations", id: cur.id, attributes: { subtitle: f.subtitle } } });
-    log(loc + " : sous-titre mis à jour");
+  } else {
+    const attrs = {};
+    if ((cur.attributes.subtitle || "") !== f.subtitle) attrs.subtitle = f.subtitle;
+    if (f.name && cur.attributes.name !== f.name) attrs.name = f.name;
+    if (!cur.attributes.privacyPolicyUrl && iref && iref.attributes.privacyPolicyUrl) attrs.privacyPolicyUrl = iref.attributes.privacyPolicyUrl;
+    if (Object.keys(attrs).length) await api("PATCH", `/v1/appInfoLocalizations/${cur.id}`, { data: { type: "appInfoLocalizations", id: cur.id, attributes: attrs } });
+    log(loc + " : fiche de l'app " + (Object.keys(attrs).length ? "mise à jour (" + Object.keys(attrs).join(", ") + ")" : "déjà à jour") + " — nom « " + (attrs.name || cur.attributes.name) + " »");
   }
 }
 
