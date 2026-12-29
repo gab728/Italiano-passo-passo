@@ -1,0 +1,37 @@
+name: Fiche App Store
+# Prépare une nouvelle version sur l'App Store (textes, nouveautés, captures, build) et, si demandé, l'envoie en vérification.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (ex. 1.0.1)"
+        required: true
+        default: "1.0.1"
+      build:
+        description: "Numéro de build (vide = le plus récent prêt)"
+        required: false
+        default: ""
+      submit:
+        description: "Envoyer en vérification à Apple"
+        type: boolean
+        default: false
+
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+          SUBMIT: ${{ inputs.submit }}
+        run: |
+          export ASC_KEY_P8="$(echo "$ASC_KEY_P8_BASE64" | base64 -d)"
+          node scripts/store/asc.mjs

@@ -138,13 +138,13 @@ Privacidad: https://noelang.app/confidentialite.html
 
 **Name** : NOE: Sprachen lernen
 
-**Untertitel** (30 max) : Sprechen lernen, Schritt für Schritt
+**Untertitel** (30 max) : Lektionen und echte Gespräche
 
 **Werbetext** :
 Der komplette Kurs bis C1 ist da: kurze Lektionen mit sofortiger Korrektur und Figuren, die dir laut antworten. Eine Woche kostenlos testen.
 
 **Schlüsselwörter** :
-italienisch,englisch,spanisch,französisch,hebräisch,lernen,sprache,kurs,vokabeln,grammatik,sprechen,reise
+italienisch,englisch,spanisch,französisch,hebräisch,lernen,sprache,kurs,vokabeln,grammatik,sprechen
 
 **Beschreibung** :
 Lerne Italienisch, Englisch, Spanisch, Französisch oder Hebräisch – durch Sprechen, in deinem Tempo.
