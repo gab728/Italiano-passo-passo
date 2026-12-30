@@ -1,8 +1,8 @@
-# Traduire une leçon pour les élèves anglophones, hispanophones ou germanophones
+# Traduire une leçon pour les élèves anglophones, hispanophones, germanophones ou lusophones (Brésil)
 
 L'app apprend l'italien, l'hébreu et l'espagnol. Les leçons ont été écrites pour des francophones : explications,
 traductions, consignes et exercices sont en français. On les adapte pour des élèves dont la langue maternelle est
-l'anglais (`en`), l'espagnol (`es`) ou l'allemand (`de`). La langue étudiée (italien, hébreu, espagnol, anglais, allemand…) ne change pas.
+l'anglais (`en`), l'espagnol (`es`), l'allemand (`de`) ou le portugais du Brésil (`pt`). La langue étudiée (italien, hébreu, espagnol, anglais, allemand…) ne change pas.
 Le cours de français (`content/fr`) est l'exception : ses leçons ont été écrites en anglais, pour des anglophones ; on les adapte de l'anglais.
 
 ## Fichiers
@@ -54,6 +54,26 @@ Dans l'objet leçon :
   francophone (en anglais, beaucoup de mots germaniques et des structures proches de l'allemand l'aident ; en italien, en espagnol
   ou en français, ce sont les genres, les articles et les temps du passé qui piègent un germanophone).
 - Ne traduis jamais la langue étudiée (italien, hébreu, espagnol, anglais, français, allemand). Ne change pas la grammaire enseignée ni le contenu des exercices.
+
+## Élèves brésiliens (`pt`) et cours de portugais
+
+- Traduire vers le portugais du Brésil (`pt`) : portugais standard du Brésil, naturel et chaleureux, avec `você` (jamais tu conjugué à la 2e personne),
+  orthographe de l'Accord de 1990, accents, tilde et cédille exacts, guillemets “…”, pas d'espace avant ! ? : ;. Termes de l'app : « lição », « exercício »,
+  « vocabulário », « resposta », « frase », « o verbo », « o presente », « o pretérito perfeito ». Pour un Brésilien, compare avec le portugais :
+  - il apprend l'espagnol : tout est proche, dis-lui ce qui est facile, mais insiste sur les faux amis (exquisito ≠ esquisito, embarazada = grávida,
+    polvo = poeira, borracha = bêbada, oficina = escritório, rato = momento, salsa = molho, cena = jantar…), les diphtongues ie / ue, ser / estar
+    (pas de ficar en espagnol), les articles contractés limités (al, del), la prononciation de j, ll, z, et l'accent tonique écrit ;
+  - il apprend l'italien : proche aussi (genre souvent identique), pièges des doubles consonnes, des articles (il, lo, gli), des pronoms et des passés ;
+  - il apprend l'anglais, l'allemand ou l'hébreu : compare avec la structure du portugais (pas de genre en anglais, cas et ordre des mots en allemand,
+    écriture et racines en hébreu) ;
+  - il apprend le français (cours écrit en anglais : adapte de l'anglais) : nasales, e muet, liaisons, passé composé avec avoir / être, faux amis
+    (assister, propina…).
+- Adapter le cours de portugais (`content/pt`, écrit pour des francophones) pour des anglophones, hispanophones ou germanophones : la langue étudiée est
+  le portugais du Brésil, tout ce qui est en `<em>` reste identique. Compare avec la langue de l'élève : pour un hispanophone, le portugais est très proche,
+  dis-lui ce qui est facile et insiste sur les faux amis (esquisito, grávida, polvo, borracha, escritório, cena / jantar…), les voyelles nasales et ouvertes,
+  ficar, les contractions (no, na, do, da, pelo, num) et la prononciation (t / d devant [i], r aspiré, -l final) ; la prononciation entre crochets
+  « à la française » se réécrit pour l'élève (pour un anglophone : « não [nown] », « cidade [see-DAH-jee] », « leite [LAY-chee] » ; pour un hispanophone
+  et un germanophone, avec leurs propres habitudes) ; un germanophone a l'avantage des voyelles ouvertes / fermées, mais pas des nasales ni des genres.
 
 ## Vérifier
 
