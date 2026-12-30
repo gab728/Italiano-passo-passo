@@ -44,7 +44,7 @@ for (const id of files) {
   if (!Array.isArray(c.vocab) || c.vocab.length < 12 || c.vocab.length > 24) E(id, "vocab : 12 à 24 paires");
   (c.vocab || []).forEach((v) => { if (!Array.isArray(v) || !isS(v[0]) || !isS(v[1])) E(id, "vocab mal formé"); });
   // Le mot portugais ne contient que du portugais (une remarque française va dans la traduction)
-  (c.vocab || []).forEach((v) => { if (Array.isArray(v) && /\b(sans|fém|masc|adjectif|infinitif|participe|invariable|familier|seulement|devant|aussi|ou bien)\b|\+\s*(adjectif|infinitif|nom|verbe)\b/i.test(String(v[0]))) E(id, "vocab : remarque française dans le mot portugais « " + v[0] + " » (la mettre dans la traduction)"); });
+  (c.vocab || []).forEach((v) => { if (Array.isArray(v) && /\b(sans|fém|masc|adjectif|infinitif|participe|gérondif|invariable|familier|seulement|devant|aussi|ou bien)\b|\+\s*(adjectif|infinitif|nom|verbe)\b/i.test(String(v[0]))) E(id, "vocab : remarque française dans le mot portugais « " + v[0] + " » (la mettre dans la traduction)"); });
   const ex = Array.isArray(c.ex) ? c.ex : []; const n = { m: 0, f: 0, o: 0, p: 0 };
   if (ex.length < 16 || ex.length > 28) E(id, "ex : 16 à 28 exercices (" + ex.length + ")");
   ex.forEach((x, i) => {
