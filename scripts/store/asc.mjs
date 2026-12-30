@@ -43,12 +43,21 @@ for (const part of md.split(/^## /m).slice(1)) {
     if (lab) f[lab[1]] = (m[2].trim() ? m[2].trim() : m[3].trim());
   }
 }
-const WHATS_NEW = {
+const WHATS_NEW_BY_VERSION = {
+  "1.0.2": {
+    "fr-FR": "Ton prof peut maintenant te faire signe chaque jour, à l'heure qui te va : un petit mot sympa, un mot à réviser ou ta prochaine leçon, et rien si tu as déjà pratiqué. Corrections et améliorations.",
+    "en-US": "Your teacher can now give you a nudge every day, at the time that suits you: a friendly note, a word to review or your next lesson, and nothing if you've already practiced. Fixes and improvements.",
+    "es-ES": "Tu profesora ya puede avisarte cada día, a la hora que prefieras: un mensaje simpático, una palabra para repasar o tu próxima lección, y nada si ya has practicado. Correcciones y mejoras.",
+    "de-DE": "Deine Lehrerin erinnert dich jetzt jeden Tag zu deiner Wunschzeit: mit einer netten Nachricht, einem Wort zum Wiederholen oder deiner nächsten Lektion – und gar nicht, wenn du schon geübt hast. Fehlerbehebungen und Verbesserungen.",
+  },
+};
+const WHATS_NEW_101 = {
   "fr-FR": "Nouveau : le cours d'allemand, du débutant au C1, avec ses personnages et ses conversations à voix haute. L'app est aussi disponible en allemand. Corrections et améliorations.",
   "en-US": "New: a German course, from beginner to C1, with its own characters and spoken conversations. The app is now also available in German. Fixes and improvements.",
   "es-ES": "Novedad: curso de alemán, de principiante a C1, con sus propios personajes y conversaciones en voz alta. La app ya está disponible también en alemán. Correcciones y mejoras.",
   "de-DE": "Neu: NOE gibt es jetzt auf Deutsch – lerne Italienisch, Englisch, Spanisch, Französisch oder Hebräisch mit Figuren, die dir laut antworten. Fehlerbehebungen und Verbesserungen.",
 };
+const WHATS_NEW = WHATS_NEW_BY_VERSION[VERSION] || WHATS_NEW_101;
 for (const [loc, f] of Object.entries(fiche)) {
   for (const k of ["subtitle", "promotionalText", "keywords", "description"]) if (!f[k]) throw new Error("fiche " + loc + " : " + k + " manquant");
   if (f.keywords.length > 100) throw new Error("fiche " + loc + " : mots-clés trop longs (" + f.keywords.length + ")");
