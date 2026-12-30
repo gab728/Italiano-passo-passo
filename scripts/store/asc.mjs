@@ -178,14 +178,14 @@ for (const loc of Object.keys(fiche)) {
 // --- Build ---
 const bq = `/v1/builds?filter[app]=${APP}&filter[preReleaseVersion.version]=${VERSION}&sort=-uploadedDate&limit=20` + (BUILD ? `&filter[version]=${BUILD}` : "");
 // Après l'envoi sur TestFlight, Apple met plusieurs minutes à traiter le build : on l'attend au lieu d'échouer
-// (30 min s'il est en traitement, 10 min si le build demandé n'apparaît pas encore dans la liste).
+// (45 min : pendant ce traitement, l'API peut ne pas lister du tout le build ; 18 min constatées pour le build 46).
 const WAIT = 30e3, t0 = Date.now();
 let all, builds;
 for (;;) {
   all = (await api("GET", bq)).data;
   log("builds " + VERSION + " envoyés : " + (all.map((b) => b.attributes.version + " " + b.attributes.processingState).join(", ") || "aucun"));
   builds = all.filter((b) => b.attributes.processingState === "VALID" && !b.attributes.expired);
-  const max = all.some((b) => b.attributes.processingState === "PROCESSING") ? 30 * 60e3 : BUILD && !all.length ? 10 * 60e3 : 0;
+  const max = all.some((b) => b.attributes.processingState === "PROCESSING") || (BUILD && !all.length) ? 45 * 60e3 : 0;
   if (builds.length || Date.now() - t0 >= max) break;
   log("build pas encore prêt chez Apple, nouvel essai dans 30 s");
   await new Promise((r) => setTimeout(r, WAIT));
