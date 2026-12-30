@@ -28,7 +28,7 @@ L'objet leçon :
   affirmation, négation, question. Des tableaux complets aussi pour les articles et les contractions (o, a, os, as × em, de, a, por), les possessifs,
   les démonstratifs et les pronoms (oral et écrit). Pour la prononciation, donne une aide simple entre crochets à la française quand c'est utile :
   syllabe accentuée en majuscules, nasales avec un tilde (« não [NÃ-ou] », « mãe [MÃ-ï] »), « cidade [ssi-DA-dji] », « leite [LÉÏ-tchi] », « Rio [HI-ou] »,
-  « Brasil [bra-ZIOU] », « obrigado [o-bri-GA-dou] » ; « é » des crochets = é fermé, « è » = è ouvert ; jamais d'alphabet phonétique seul. Écrans riches comme dans les modèles.
+  « Brasil [bra-ZIOU] », « obrigado [o-bri-GA-dou] » ; « é » des crochets = é fermé, « è » = è ouvert ; pour le o accentué, toujours « ô » = o fermé et « ó » = o ouvert (« avô [a-VÔ] », « avó [a-VÓ] », « acordo [a-KÔR-dou] » le nom, « acordo [a-KÓR-dou] » le verbe), jamais un o nu quand les deux existent ; jamais d'alphabet phonétique seul. Écrans riches comme dans les modèles.
 - `vocab` : 14 à 20 paires `["portugais", "traduction française"]`, avec ces conventions, à respecter partout :
   - noms TOUJOURS avec leur article défini : `"o ônibus"`, `"a viagem"`, `"o dia"` (l'article montre le genre, souvent différent du français) ;
     le pluriel entre parenthèses quand il n'est pas le simple ajout de -s ou -es : tous les noms en -ão (`"a mão (pl. as mãos)"`, `"o pão (pl. os pães)"`,
@@ -66,7 +66,7 @@ L'objet leçon :
   Você entre amis, en famille, entre collègues ; o senhor / a senhora avec une personne âgée ou dans un cadre formel ; sans changement en cours de dialogue.
   Accords selon le personnage : une femme dit `obrigada`, `cansada`, `Estou pronta`.
 - `dq` : 3 questions `["m", question en français sur le dialogue, [bonne, 3 distracteurs], explication citant la réplique]`.
-- `scenario` : `{"title": titre français, "role": description EN PORTUGAIS du personnage joué par Claude (qui il est, où, comment il parle, s'il emploie você ou o senhor / a senhora avec l'élève),
+- `scenario` : `{"title": titre français, "role": description EN PORTUGAIS du personnage joué par Claude (qui il est, où, comment il parle, s'il emploie você ou o senhor / a senhora avec l'élève ; l'élève y est toujours « a pessoa » ou « o/a estudante », jamais « ele » ni « ela », car on ne connaît pas son genre),
   "goal": ce que l'élève doit faire, en français, "focus": le point de langue, en français, "open": première réplique du personnage, en portugais}`.
 
 ## Règles de langue (essentielles)
