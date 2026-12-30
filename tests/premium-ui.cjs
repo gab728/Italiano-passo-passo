@@ -45,13 +45,34 @@ const MOCKS = `
     await p.fill("#g-email", name.toLowerCase() + Date.now() + "@example.com"); await p.fill("#g-pass", "ciao2026!"); await p.click(".g-cta");
     await p.waitForSelector(".feed-hd", { timeout: 15000 });
     await p.waitForFunction(() => window.PREM && PREM.plan && PREM.plan.billing === true, null, { timeout: 8000 });
-    // Sans formule gratuite : l'écran « Choisis ton billet », sans sortie.
-    if (keep) await p.waitForSelector(".pw-onb.in", { timeout: 6000 });
   }
 
-  console.log("1. Sans formule gratuite : un nouvel élève ne voit que l'offre");
+  console.log("1. Sans formule gratuite : découverte de l'unité 1, puis l'offre");
   const p = await newPage();
-  await signup(p, "Marta", true);
+  await signup(p, "Marta");
+  await p.waitForTimeout(2500);
+  ok(!(await p.$(".pw")), "après l'inscription : pas d'offre, on découvre l'app d'abord");
+  const ids0 = await p.evaluate(() => { const ss = slots().filter((x) => x.mi >= 0); return { u1: ss.filter((x) => x.un === 1).map((x) => x.mi), later: ss.filter((x) => x.un > 1).slice(0, 1).map((x) => x.mi) }; });
+  await p.evaluate((mi) => { home(); go(mi); }, ids0.u1[0]);
+  ok(await p.isVisible(".lesson") && !(await p.$(".pw")), "une leçon de l'unité 1 s'ouvre librement");
+  await p.evaluate((mi) => { home(); go(mi); }, ids0.u1[ids0.u1.length - 1]);
+  ok(await p.isVisible(".lesson") && !(await p.$(".pw")), "toute l'unité 1 est ouverte");
+  await p.evaluate(() => { home(); S.pw = Object.assign({}, S.pw, { disc: null }); }); 
+  ok(await p.evaluate(() => PREM.endCard() === null), "fin de la première leçon : pas de bandeau de rappel cette fois…");
+  await p.waitForSelector(".pw.in", { timeout: 4000 });
+  const dsc = await p.evaluate(() => ({ h: document.querySelector(".pw-h").textContent, sub: document.querySelector(".pw-sub").textContent, tiers: document.querySelectorAll(".pw-tier").length, x: !!document.querySelector(".pw-x") }));
+  ok(/Bravo pour ta première leçon/.test(dsc.h) && /unité 1 reste ouverte/.test(dsc.sub) && dsc.tiers === 2 && dsc.x, "… mais l'offre d'essai, qu'on peut fermer : « " + dsc.h + " »");
+  await p.click(".pw-x"); await p.waitForTimeout(300);
+  ok(!(await p.$(".pw")) && await p.evaluate(() => PREM.endCard() !== undefined && !document.querySelector(".pw")), "une seule fois : la leçon suivante ne la remontre pas");
+  await p.evaluate((mi) => { home(); go(mi); }, ids0.later[0]);
+  await p.waitForSelector(".pw.in", { timeout: 4000 });
+  const un2 = await p.evaluate(() => ({ h: document.querySelector(".pw-h").textContent, lesson: !!document.querySelector(".lesson:not([hidden])") && view === "lesson" }));
+  ok(/La suite t'attend/.test(un2.h) && !un2.lesson, "unité 2 : la leçon ne s'ouvre pas, l'offre s'affiche (« " + un2.h + " »)");
+  await p.click(".pw-x"); await p.waitForTimeout(300);
+  ok(!(await p.$(".pw")), "on peut la fermer et refaire l'unité 1");
+  // L'écran « Choisis ton billet » (aperçu du propriétaire, Réglages) reste le même.
+  await p.evaluate(() => PREM.paywall("onb", { onb: true, lock: true }));
+  await p.waitForSelector(".pw-onb.in", { timeout: 4000 });
   const ob = await p.evaluate(() => ({ h: document.querySelector(".pw-onb .pw-h").textContent, tiers: [...document.querySelectorAll(".pw-onb .pw-tier")].map((b) => b.textContent), tk: document.querySelector(".pw-onb .pw-tk").textContent,
     cta: document.querySelector(".pw-onb .pw-cta").textContent, then: document.querySelector(".pw-onb .pw-then-row").textContent, per: [...document.querySelectorAll(".pw-onb .pw-per-b")].map((b) => b.textContent + (b.classList.contains("sel") ? "*" : "")).join("|"), later: !!document.querySelector(".pw-onb .pw-later:not([hidden])"), x: !!document.querySelector(".pw-onb .pw-x"), acc: (document.querySelector(".pw-onb .pw-acc") || {}).textContent || "" }));
   ok(/Choisis ton billet, Marta/.test(ob.h), "après l'inscription : « Choisis ton billet, Marta »");
@@ -66,10 +87,8 @@ const MOCKS = `
   await p.screenshot({ path: "tests/shot-onb-offer.png" });
   await p.click(".pw-onb .pw-acc button:has-text('Mon compte')"); await p.waitForTimeout(500);
   ok(!(await p.$(".pw-onb")) && await p.evaluate(() => view === "account"), "« Mon compte » reste accessible (suppression du compte comprise)");
-  await p.evaluate(() => UI.go("feed")); await p.waitForTimeout(500);
-  await p.evaluate(() => { locked0 = 0; }).catch(() => {});
-  await p.waitForSelector(".pw-onb.in", { timeout: 4000 }).catch(() => {});
-  ok(!!(await p.$(".pw-onb.in")), "en revenant dans l'app, l'offre revient");
+  await p.evaluate(() => UI.go("feed")); await p.waitForTimeout(2000);
+  ok(!(await p.$(".pw")), "en revenant dans l'app : pas d'offre imposée");
 
   console.log("1b. Formule gratuite rouverte (réglage FREE_PLAN)");
   await fetch(O + "/__freeplan?on=1");

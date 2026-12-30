@@ -54,6 +54,8 @@
     review: ["Ton essai gratuit est fait", "Avec Premium, les révisions sur mesure et la correction de tes traductions, chaque jour.", "spark"],
     streak: ["7 jours d'affilée, chapeau !", "Pour fêter ça, essaie Premium : tout est débloqué pendant l'essai.", "flame"],
     profile: ["Choisis ta formule", "Toutes les leçons et des conversations à voix haute, dans toutes les langues."],
+    discover: ["Bravo pour ta première leçon ! 🎉", "Toute l'unité 1 reste ouverte pour découvrir NOE. Pour la suite du cours et les conversations, essaie Premium.", "star"],
+    unit: ["La suite t'attend 🚀", "L'unité 1 est offerte. Pour continuer le cours, avec toutes les leçons, les conversations et le mode voiture, passe à Premium.", "star"],
   };
   let open = null;
   function close() { if (!open) return; const o = open; open = null; o.classList.remove("in"); setTimeout(() => o.remove(), 200); document.body.classList.remove("pw-open"); }
@@ -100,7 +102,7 @@
     const perBtns = ["monthly", "yearly"].map((id) => { const b = txt("button", "pw-per-b"); b.type = "button"; b.dataset.plan = id; b.setAttribute("role", "radio"); b.append(txt("span", null, id === "yearly" ? "Annuel" : "Mensuel")); if (id === "yearly") b.append(txt("em", "pw-per-save")); b.onclick = () => { plan = id; draw(); }; per.append(b); return b; });
     // Les formules en cases : nom, prix par mois, minutes de conversation par jour.
     const tiers = txt("div", "pw-tiers" + (onb ? " two" : "")); tiers.setAttribute("role", "radiogroup"); tiers.setAttribute("aria-label", "Formules");
-    const list = onb ? ["premium", "expert"] : upgrade ? ["premium", "expert"] : ["free", "premium", "expert"];
+    const list = onb || upgrade || hardLock() ? ["premium", "expert"] : ["free", "premium", "expert"];
     const tierBtns = list.map((tr) => {
       const cur = tr === t0, b = txt(cur ? "div" : "button", "pw-tier" + (cur ? " cur" : "")); b.dataset.tier = tr;
       if (!cur) { b.type = "button"; b.setAttribute("role", "radio"); b.onclick = () => { sel = tr; draw(); }; }
@@ -261,6 +263,7 @@
     if (m && gated()) {
       const key = String(m.id), st = S[key] || {}, x = slots().find((y) => y.mi === mi), fl = (S.fq || {}).lesson || {};
       const free = (x && x.un === 1) || st.i || st.done || (fl.p === today() && (fl.ids || []).includes(key));
+      if (!free && hardLock()) { paywall("unit"); return; }
       if (!free) {
         if (count("lesson", today()) >= FREE.lessons) { paywall("lesson"); return; }
         add("lesson", today(), { ids: ((fl.p === today() && fl.ids) || []).concat(key) });
@@ -533,22 +536,22 @@
   function preview() {
     paywall("onb", { onb: true, lock: true, preview: true, onLater: () => setTimeout(() => paywall("talk", { preview: true, who: "Sofia" }), 250) });
   }
-  // Sans formule gratuite (réglage FREE_PLAN du serveur, coupé par défaut) : un compte sans abonnement ne voit que l'offre,
-  // « Choisis ton billet » (essai gratuit, ou abonnement si l'essai est déjà pris). Les membres offerts et le créateur passent.
+  // Sans formule gratuite (réglage FREE_PLAN du serveur, coupé par défaut) : découverte. Un compte sans abonnement fait librement
+  // l'unité 1 (et quelques minutes de conversation) ; l'essai est proposé à la fin de la première leçon, puis demandé pour
+  // ouvrir une leçon de l'unité 2. Les membres offerts et le créateur passent.
   let locked = 0;
   const hardLock = () => billing() && !PLAN.free_plan && tier() === "free" && !PLAN.founder && !PLAN.owner;
-  function lockCheck() {
-    if (!hardLock() || open || (typeof view !== "undefined" && view === "account" && Date.now() - locked < 10 * 60 * 1000)) return false;
-    // Dans l'app, on attend que l'App Store ou Google Play soit prêt (prix du store), quelques secondes au plus.
-    if (NAT() && NATIVE.iapSetup && !iapOn() && Date.now() - (lockCheck.t0 || (lockCheck.t0 = Date.now())) < 4000) return false;
-    return paywall("lock", { onb: true, lock: true });
-  }
+  function lockCheck() { return false; } // plus de verrou à l'ouverture : découverte de l'unité 1
+
   window.PREM = {
     get plan() { return PLAN; }, premium, billing, paywall, refresh, portal, RM, report, gateNews, gateReview, lockCheck, celebrate, preview,
     talkBanner(root) { const c = talkCard(false); if (c) root.append(c); },
     homeCards(root) { streakOffer(); },
     // Le rappel n'est plus sur l'accueil : il se propose à la fin d'une leçon, au plus une fois par semaine (et se règle dans le profil).
-    endCard() { const r = remCard(); if (r) r.classList.add("rm-end"); return r; },
+    endCard() {
+      if (hardLock() && !(S.pw || {}).disc) { S.pw = Object.assign({}, S.pw || {}, { disc: today() }); save(); setTimeout(() => paywall("discover"), 1400); return null; }
+      const r = remCard(); if (r) r.classList.add("rm-end"); return r;
+    },
     profileTop(root) { const p = planCard(); if (p) root.append(p); },
     profileSettings(root) { root.append(remSettings()); },
   };
@@ -568,8 +571,7 @@
     try {
       await refresh();
       await landing();
-      lockCheck(); setInterval(lockCheck, 1500);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden && billing()) refresh().then(lockCheck); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && billing()) refresh(); });
       const q = new URLSearchParams(location.search), g = q.get("go");
       if (g) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* rien */ } follow(g); }
       report(true);
