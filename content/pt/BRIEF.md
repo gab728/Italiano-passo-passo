@@ -40,6 +40,7 @@ L'objet leçon :
     `"gostar de"`, `"precisar de"`, verbe pronominal `"lembrar-se de"` ; quand la leçon porte sur un temps, la forme irrégulière de eu à ce temps :
     perfeito `"fazer – fiz"`, `"ir – fui"`, imperfeito `"ser – era"`, futur `"dizer – direi"`, subjonctif `"ter – tenha"`, participe `"escrever – escrito"` ;
   - expressions telles quelles (`"Eu queria…"`, `"estar com fome"`).
+  - le premier élément ne contient QUE du portugais : toute remarque en français (« sans article », « + infinitif », « invariable », « fém. ») va dans la traduction (`["acabar de", "venir de (+ infinitif)"]`).
 - `ex` : 18 à 24 exercices, du plus facile au plus difficile, au moins 6 « m », 6 « f », 3 « o », 1 « p » :
   - `["m", question, [bonne réponse, distracteur, distracteur, distracteur], explication]` — la bonne réponse est TOUJOURS la première ;
     4 réponses distinctes ; aucun distracteur ne doit pouvoir être juste (attention à ser / estar / ficar, por / para, perfeito / imperfeito,
