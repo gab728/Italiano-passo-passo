@@ -177,7 +177,9 @@ for (const loc of Object.keys(fiche)) {
 
 // --- Build ---
 const bq = `/v1/builds?filter[app]=${APP}&filter[preReleaseVersion.version]=${VERSION}&sort=-uploadedDate&limit=20` + (BUILD ? `&filter[version]=${BUILD}` : "");
-const builds = (await api("GET", bq)).data.filter((b) => b.attributes.processingState === "VALID" && !b.attributes.expired);
+const all = (await api("GET", bq)).data;
+log("builds " + VERSION + " envoyés : " + (all.map((b) => b.attributes.version + " " + b.attributes.processingState).join(", ") || "aucun"));
+const builds = all.filter((b) => b.attributes.processingState === "VALID" && !b.attributes.expired);
 log("builds " + VERSION + " valides : " + builds.map((b) => b.attributes.version).join(", "));
 if (!builds.length) throw new Error("aucun build " + VERSION + (BUILD ? " (" + BUILD + ")" : "") + " prêt");
 const build = builds[0];
