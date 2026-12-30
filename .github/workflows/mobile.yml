@@ -16,6 +16,7 @@ on:
       - "web/**"
       - "src/**"
       - "scripts/**"
+      - "!scripts/store/**" # outils de la fiche App Store : ils ne changent pas l'app
       - "i18n/**"
       - "content/**"
       - "android/**"
@@ -28,9 +29,9 @@ on:
   workflow_dispatch:
     inputs:
       mac:
-        description: "Machine macOS pour l'iPhone (si macos-26 est saturée : macos-15)"
+        description: "Machine macOS pour l'iPhone (macos-15-intel, ou macos-26 si elle est disponible)"
         required: false
-        default: "macos-26"
+        default: "macos-15-intel"
 
 permissions:
   contents: write
@@ -115,7 +116,9 @@ jobs:
           gh release upload android-test out/noe.apk --clobber
 
   ios:
-    runs-on: ${{ inputs.mac || 'macos-26' }}
+    # Les machines Apple silicon (macos-26, macos-15) sont souvent saturées : GitHub abandonne alors au bout de 15 minutes
+    # (« The job was not acquired by Runner »). macos-15-intel a aussi Xcode 26 ; GitHub la garde jusqu'en août 2027.
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
