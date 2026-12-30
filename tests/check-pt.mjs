@@ -43,6 +43,8 @@ for (const id of files) {
   });
   if (!Array.isArray(c.vocab) || c.vocab.length < 12 || c.vocab.length > 24) E(id, "vocab : 12 à 24 paires");
   (c.vocab || []).forEach((v) => { if (!Array.isArray(v) || !isS(v[0]) || !isS(v[1])) E(id, "vocab mal formé"); });
+  // Le mot portugais ne contient que du portugais (une remarque française va dans la traduction)
+  (c.vocab || []).forEach((v) => { if (Array.isArray(v) && /\b(sans|fém|masc|adjectif|infinitif|participe|invariable|familier|seulement|devant|aussi|ou bien)\b|\+\s*(adjectif|infinitif|nom|verbe)\b/i.test(String(v[0]))) E(id, "vocab : remarque française dans le mot portugais « " + v[0] + " » (la mettre dans la traduction)"); });
   const ex = Array.isArray(c.ex) ? c.ex : []; const n = { m: 0, f: 0, o: 0, p: 0 };
   if (ex.length < 16 || ex.length > 28) E(id, "ex : 16 à 28 exercices (" + ex.length + ")");
   ex.forEach((x, i) => {
@@ -67,6 +69,7 @@ for (const id of files) {
   (c.dlg || []).forEach((l, i) => { if (!Array.isArray(l) || l.length !== 3 || !l.every(isS)) E(id, "réplique " + (i + 1) + " mal formée"); });
   if (!Array.isArray(c.dq) || c.dq.length !== 3 || !c.dq.every((x) => x[0] === "m" && Array.isArray(x[2]) && x[2].length === 4 && new Set(x[2]).size === 4)) E(id, "dq : 3 questions m à 4 réponses");
   const sc = c.scenario; if (!sc || !["title", "role", "goal", "focus", "open"].every((f) => isS(sc[f]))) E(id, "scenario incomplet");
+  if (sc && /\b(o aluno|a aluna|do aluno|ao aluno|pelo aluno|no aluno|o estudante)\b/i.test(sc.role || "")) E(id, "scenario.role : l'élève est « a pessoa » (ou « o/a estudante »), sans genre");
   // Portugais du Brésil : accents écrits, vocabulaire et orthographe brésiliens
   const es = [].concat(c.vocab.map((v) => v[0]), ex.flatMap((x) => x[0] === "o" ? [x[2]] : x[0] === "p" ? x[1].map((p) => p[0]) : x[0] === "f" ? [x[1], x[2]] : []), c.dlg.map((l) => l[1]), [sc && sc.open || ""]);
   es.forEach((t) => {
