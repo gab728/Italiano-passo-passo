@@ -81,3 +81,8 @@ Dans l'objet leçon :
 jusqu'à 0 erreur. Regarde les notes : une réponse `f` modifiée n'est normale que si la réponse attendue était en français ; « du français
 semble rester » signale un oubli. Relis enfin chaque leçon traduite en entier, comme un élève : tout doit être dans sa langue, sauf la
 langue étudiée. Ne touche à aucun autre fichier, ne lance pas git.
+
+### Prononciation de l'allemand pour un élève brésilien
+
+Le son de « sch », de « st » / « sp » en début de mot et de « ch » après e, i (approché) s'écrit **ch** comme dans « chá » : [cht], [chp], [CHTÉ-len], jamais [sh].
+Le « ch » après a, o, u (comme la jota espagnole) se compare au « rr » de « carro » à Rio : [rr]. « z » = [ts], « w » = [v], « v » = [f], « ei » = [ai], « eu » = [ói], « ü » et « ö » restent [ü], [ö] avec une explication.
