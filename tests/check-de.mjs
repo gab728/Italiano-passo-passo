@@ -43,6 +43,7 @@ for (const id of files) {
   });
   if (!Array.isArray(c.vocab) || c.vocab.length < 12 || c.vocab.length > 24) E(id, "vocab : 12 à 24 paires");
   (c.vocab || []).forEach((v) => { if (!Array.isArray(v) || !isS(v[0]) || !isS(v[1])) E(id, "vocab mal formé"); });
+  (c.vocab || []).forEach((v) => { if (isS(v[0]) && /(?<![\p{L}])(datif|accusatif|génitif|nominatif|infinitif|participe|verbe|familier|relatif|pluriel|ou)(?![\p{L}])/iu.test(v[0])) E(id, "vocab « " + v[0] + " » : pas de français dans le mot allemand (Dativ, Akkusativ, Genitiv ; les remarques vont dans la traduction)"); });
   const ex = Array.isArray(c.ex) ? c.ex : []; const n = { m: 0, f: 0, o: 0, p: 0 };
   if (ex.length < 16 || ex.length > 28) E(id, "ex : 16 à 28 exercices (" + ex.length + ")");
   ex.forEach((x, i) => {
