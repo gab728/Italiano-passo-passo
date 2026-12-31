@@ -9,13 +9,15 @@ const [uiArg, courseArg, ...ids] = process.argv.slice(2);
 const UIS = uiArg ? [uiArg] : ["en", "es", "de", "pt"], COURSES = courseArg ? [courseArg] : ["it", "he", "es", "fr", "en", "de", "pt"];
 const isS = (x) => typeof x === "string" && x.trim().length > 0;
 const OKTAG = /^(h2|h3|p|em|b|strong|i|sup|br|div|span|table|tbody|thead|tr|th|td|ul|ol|li)$/i;
-const FRW = courseArg === "fr" ? /\b(lesson|lessons|translation|answer|because|always|with)\b/gi : /\b(des|une|est|avec|dans|pour|sont|cette|leçon|leçons|mots|exemple|comme|aussi|toujours|quand|parce|réponse|traduction|français)\b/gi;
+const FRW_EN = /(?<![\p{L}\d])(lesson|lessons|translation|answer|because|always|with)(?![\p{L}\d])/giu, FRW_FR = /(?<![\p{L}\d])(une|est|avec|dans|pour|sont|cette|leçon|leçons|mots|exemple|comme|aussi|toujours|quand|parce|réponse|traduction|français)(?![\p{L}\d])/giu; 
+let FRW = FRW_FR; // bornes Unicode : « está » et l'allemand « des » ne comptent pas
 let errs = 0, warns = 0, files = 0;
 const E = (f, m) => { errs++; console.log("ERREUR " + f + " : " + m); };
 const W = (f, m) => { warns++; console.log("  note " + f + " : " + m); };
 const ems = (h) => [...String(h).matchAll(/<em>([\s\S]*?)<\/em>/g)].map((m) => m[1].trim()).sort();
 const frenchLeft = (t) => (String(t).replace(/<em>[\s\S]*?<\/em>/g, " ").replace(/<[^>]+>/g, " ").match(FRW) || []).length;
 for (const ui of UIS) for (const course of COURSES) {
+  FRW = course === "fr" ? FRW_EN : FRW_FR; // le cours de français est expliqué en anglais
   if (ui === course) continue;
   const tdir = join(ROOT, "content", course, "i18n", ui); if (!existsSync(tdir)) continue;
   for (const fn of readdirSync(tdir).filter((x) => x.endsWith(".json") && x !== "course.json")) {
