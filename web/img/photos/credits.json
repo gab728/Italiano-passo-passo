@@ -85,6 +85,13 @@
    "author": "Rhododendrites",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Childs%27_Restaurant_building_interior_(84200).jpg"
+  },
+  "pt": {
+   "src": "img/photos/ristorante-pt.jpg",
+   "title": "File:Costela no Fogo.JPG",
+   "author": "Julio Cesar Martins",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Costela_no_Fogo.JPG"
   }
  },
  "mercatino": {
@@ -129,6 +136,13 @@
    "author": "JoachimKohler-HB",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Bremen_Hbf_-_Weihnachtsmarkt_2010.jpg"
+  },
+  "pt": {
+   "src": "img/photos/mercatino-pt.jpg",
+   "title": "File:Feira da liberdade são paulo rua.jpg",
+   "author": "Vitor Leite",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Feira_da_liberdade_s%C3%A3o_paulo_rua.jpg"
   }
  },
  "strada": {
@@ -173,6 +187,13 @@
    "author": "Roman Eisele",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Mosbach_-_Altstadt_-_Marktplatz_-_Palmsches_Haus_-_S%C3%BCdostfassade_-_Mittelteil.jpg"
+  },
+  "pt": {
+   "src": "img/photos/strada-pt.jpg",
+   "title": "File:Largo do Pelourinho Salvador 2019-9754 (cropped).jpg",
+   "author": "Paul R. Burley",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Largo_do_Pelourinho_Salvador_2019-9754_(cropped).jpg"
   }
  },
  "negozio": {
@@ -247,6 +268,13 @@
    "author": "Gerd Fahrenhorst",
    "license": "CC BY 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Frankfurt,_B%C3%BCrogeb%C3%A4ude_am_Westhafen.jpg"
+  },
+  "pt": {
+   "src": "img/photos/ufficio-pt.jpg",
+   "title": "File:Reflection of Parque Cultural Paulista building in Avenida Paulista, Brazil.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Reflection_of_Parque_Cultural_Paulista_building_in_Avenida_Paulista,_Brazil.jpg"
   }
  },
  "ricordi": {
@@ -328,6 +356,13 @@
    "author": "Kenneth C. Zirkel",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Bristol_Fourth_of_July_Parade_2017.jpg"
+  },
+  "pt": {
+   "src": "img/photos/festa-pt.jpg",
+   "title": "File:Carnaval de Olinda 2019 (Terça) (03).jpg",
+   "author": "Prefeitura de Olinda",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Carnaval_de_Olinda_2019_(Ter%C3%A7a)_(03).jpg"
   }
  },
  "casa": {
@@ -453,6 +488,13 @@
    "author": "W.carter",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Apple_cake_with_vanilla_ice_cream_2.jpg"
+  },
+  "pt": {
+   "src": "img/photos/cucina-pt.jpg",
+   "title": "File:Feijoada completa.jpg",
+   "author": "Andre Rebeiro",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Feijoada_completa.jpg"
   }
  },
  "viaggio": {
@@ -490,6 +532,13 @@
    "author": "Frank Schulenburg",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Marshall%E2%80%99s_Beach,_March_2018.jpg"
+  },
+  "pt": {
+   "src": "img/photos/viaggio-pt.jpg",
+   "title": "File:Sweet Bread Mountain.jpg",
+   "author": "Donatas Dabravolskas",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sweet_Bread_Mountain.jpg"
   }
  },
  "cultura": {
@@ -534,6 +583,13 @@
    "author": "Ansgar Koreng",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Philharmonie,_Berlin,_170518,_ako.jpg"
+  },
+  "pt": {
+   "src": "img/photos/cultura-pt.jpg",
+   "title": "File:Teatro Municipal de São Paulo 8.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg"
   }
  },
  "amici": {
@@ -571,6 +627,13 @@
    "author": "LBM1948",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Central_Park,_N.Y.C._1997_03.jpg"
+  },
+  "pt": {
+   "src": "img/photos/amici-pt.jpg",
+   "title": "File:People from Rio de Janeiro singing and dancing samba at Salgueiro court.jpg",
+   "author": "Braziliandrephotography",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:People_from_Rio_de_Janeiro_singing_and_dancing_samba_at_Salgueiro_court.jpg"
   }
  },
  "generico": {
@@ -666,6 +729,13 @@
    "author": "Dietmar Rabich",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen,_Viktualienmarkt,_Ladenzeile_--_2011_--_1.jpg"
+  },
+  "pt": {
+   "src": "img/photos/mercato-pt.jpg",
+   "title": "File:Municipal Market of São Paulo city.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Municipal_Market_of_S%C3%A3o_Paulo_city.jpg"
   }
  }
 }
