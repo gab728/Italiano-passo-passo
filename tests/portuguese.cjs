@@ -80,12 +80,12 @@ const MOCKS = `
   const g = await newCtx("pt-BR");
   await g.goto(O + "/"); await g.waitForSelector(".g-hello");
   const lead = await g.textContent(".g-lead");
-  ok(/italiano/i.test(lead) && /fal/i.test(lead), "accueil en portugais : " + lead.slice(0, 70));
+  ok(/italiano/i.test(lead) && /convers|fal/i.test(lead), "accueil en portugais : " + lead.slice(0, 70));
   await g.click(".g-cta"); await g.waitForSelector(".g-langs");
   ok(await g.isVisible(".g-choice[aria-pressed=true]:has-text('Português')"), "langue de l'élève devinée : Português");
   await g.click(".g-cta"); await g.waitForSelector(".g-langs");
   const dl = await g.evaluate(() => [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent));
-  ok(!dl.some((x) => /^Português$/i.test(x)) && dl.includes("Italiano") && dl.includes("Inglês"), "pas de cours de portugais pour un Brésilien : " + dl.join(", "));
+  ok(!dl.some((x) => /^Português$/i.test(x)) && dl.join() === "Italiano,Espanhol,Hebraico,Francês,Inglês,Alemão", "pas de cours de portugais pour un Brésilien : " + dl.join(", "));
   await g.click(".g-choice:has-text('Italiano')"); await g.click(".g-cta");
   await finish(g, "Lucas", "it");
   const s4 = await g.evaluate(() => ({ ui: S.ui, id: C().id, tab: (document.querySelector(".tabbar") || document.body).innerText.slice(0, 200) }));

@@ -36,7 +36,7 @@ const MOCKS = `
   ok(/l'allemand/.test(await p.textContent(".g-lead")), "accueil : l'allemand est cité");
   await p.click(".g-cta"); await p.waitForSelector(".g-langs"); await p.click(".g-cta"); await p.waitForSelector(".g-langs");
   const langs = await p.evaluate(() => [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent));
-  ok(langs.includes("Allemand") && !langs.includes("Portugais"), "l'allemand est proposé, pas le portugais (en préparation) : " + langs.join(", "));
+  ok(langs.includes("Allemand") && langs.includes("Portugais"), "l'allemand et le portugais sont proposés : " + langs.join(", "));
   await p.click(".g-choice:has-text('Allemand')"); await p.click(".g-cta");
   ok(/Pourquoi l'allemand/.test(await p.textContent(".g-screen h1")), "« Pourquoi l'allemand ? »");
   ok(/Allemagne/.test(await p.textContent(".g-screen")), "motivation : voyager en Allemagne, en Autriche ou en Suisse");

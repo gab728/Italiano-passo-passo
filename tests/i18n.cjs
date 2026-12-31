@@ -55,14 +55,14 @@ async function onboard(p, ui, courseIdx) {
   await crawl(p, "en", "accueil");
   await p.click(".g-cta"); await p.waitForSelector(".g-langs");
   const n1 = await p.evaluate(() => ({ h: document.querySelector(".g-screen h1").textContent, opts: [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent), on: (document.querySelector(".g-choice[aria-pressed=true] b") || {}).textContent }));
-  ok(n1.opts.join() === "Français,English,Español,Deutsch" && n1.on === "English", "étape 1, la langue de l'élève : " + n1.h + " → " + n1.on);
+  ok(n1.opts.join() === "Français,English,Español,Deutsch,Português" && n1.on === "English", "étape 1, la langue de l'élève : " + n1.h + " → " + n1.on);
   // Changer d'avis : l'écran passe aussitôt en espagnol, puis revient en anglais.
   await p.click(".g-choice:has-text('Español')"); await p.waitForFunction(() => /idioma/i.test(document.querySelector(".g-screen h1").textContent), null, { timeout: 4000 }).catch(() => null);
   ok(/idioma/i.test(await p.textContent(".g-screen h1")), "choisir Español traduit l'écran sur-le-champ : " + await p.textContent(".g-screen h1"));
   await p.click(".g-choice:has-text('English')"); await p.waitForFunction(() => /language/i.test(document.querySelector(".g-screen h1").textContent), null, { timeout: 4000 }).catch(() => null);
   await p.click(".g-cta"); await p.waitForSelector(".g-langs");
   const l1 = await p.evaluate(() => ({ h: document.querySelector(".g-screen h1").textContent, opts: [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent) }));
-  ok(/learn/i.test(l1.h) && l1.opts.join() === "Italian,Spanish,Hebrew,French,German", "étape 2, la langue à apprendre, en anglais : " + l1.opts.join(", "));
+  ok(/learn/i.test(l1.h) && l1.opts.join() === "Italian,Spanish,Hebrew,French,German,Portuguese", "étape 2, la langue à apprendre, en anglais : " + l1.opts.join(", "));
   await crawl(p, "en", "inscription");
   await p.click(".g-choice:nth-child(1)"); await p.click(".g-cta");
   await p.click(".g-choice:nth-child(1)"); await p.click(".g-cta");
@@ -127,7 +127,7 @@ async function onboard(p, ui, courseIdx) {
   ok(/App language/.test(await p.textContent(".set-list")) && /English/.test(await p.textContent(".set-list")), "Progress : ligne « App language · English »");
   await p.click(".set-row:has-text('App language')"); await p.waitForSelector(".chips[data-no-i18n] .chip");
   const chips = await p.evaluate(() => [...document.querySelectorAll(".chips[data-no-i18n] .chip")].map((c) => c.textContent));
-  ok(chips.join() === "Français,English,Español,Deutsch", "réglage « App language » : " + chips.join(", "));
+  ok(chips.join() === "Français,English,Español,Deutsch,Português", "réglage « App language » : " + chips.join(", "));
   await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => null), p.click(".chips[data-no-i18n] .chip:has-text('Français')")]);
   await p.waitForSelector(".feed-hd, .tabbar", { timeout: 12000 }).catch(() => null); await p.waitForTimeout(800);
   const f1 = await p.evaluate(() => ({ ui: I18N.ui, s: S.ui, plan: C().plan.levels[0].t, m0: M[0].lessons[0].slice(0, 60) }));
@@ -140,7 +140,7 @@ async function onboard(p, ui, courseIdx) {
   ok(await q.isVisible(".g-choice[aria-pressed=true]:has-text('Español')"), "langue de l'élève devinée : Español");
   await q.click(".g-cta"); await q.waitForSelector(".g-langs");
   const e1 = await q.evaluate(() => [...document.querySelectorAll(".g-choice b")].map((b) => b.textContent));
-  ok(e1.join() === "Italiano,Hebreo,Francés,Inglés,Alemán", "un hispanophone choisit entre l'italien, l'hébreu, le français, l'anglais et l'allemand : " + e1.join(", "));
+  ok(e1.join() === "Italiano,Hebreo,Francés,Inglés,Alemán,Portugués", "un hispanophone choisit entre l'italien, l'hébreu, le français, l'anglais, l'allemand et le portugais : " + e1.join(", "));
   await crawl(q, "es", "inscription");
   await q.click(".g-choice:nth-child(2)"); await q.click(".g-cta");   // hébreu
   for (let i = 0; i < 8 && !(await q.isVisible("#g-name")); i++) {
