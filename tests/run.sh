@@ -11,6 +11,7 @@ node tests/check-es.mjs > /tmp/ipp-check-es.log || { cat /tmp/ipp-check-es.log; 
 node tests/check-fr.mjs > /tmp/ipp-check-fr.log || { cat /tmp/ipp-check-fr.log; exit 1; }
 node tests/check-en.mjs > /tmp/ipp-check-en.log || { cat /tmp/ipp-check-en.log; exit 1; }
 node tests/check-de.mjs > /tmp/ipp-check-de.log || { cat /tmp/ipp-check-de.log; exit 1; }
+node tests/check-pt.mjs > /tmp/ipp-check-pt.log || { cat /tmp/ipp-check-pt.log; exit 1; }
 node --experimental-strip-types --no-warnings tests/push.mjs > /tmp/ipp-push.log || { cat /tmp/ipp-push.log; exit 1; }
 node tests/check-it.mjs > /tmp/ipp-check-it.log || { grep ERREUR /tmp/ipp-check-it.log; exit 1; }
 node tests/check-i18n.mjs > /tmp/ipp-check-i18n.log || { grep ERREUR /tmp/ipp-check-i18n.log; exit 1; }
@@ -32,6 +33,7 @@ NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/native.cjs; R14=$
 node tests/iap.cjs; R15=$?
 NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/trip.cjs; R16=$?
 NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/german.cjs; R17=$?
+NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/portuguese.cjs; R18=$?
 NODE_PATH=${NODE_PATH:-/opt/npm-tools/node_modules} node tests/link.cjs
 kill $PID
-[ $R1 -eq 0 ] && [ $R2 -eq 0 ] && [ $R3 -eq 0 ] && [ $R4 -eq 0 ] && [ $R5 -eq 0 ] && [ $R6 -eq 0 ] && [ $R7 -eq 0 ] && [ $R8 -eq 0 ] && [ $R9 -eq 0 ] && [ $R10 -eq 0 ] && [ $R11 -eq 0 ] && [ $R12 -eq 0 ] && [ $R13 -eq 0 ] && [ $R14 -eq 0 ] && [ $R15 -eq 0 ] && [ $R16 -eq 0 ] && [ $R17 -eq 0 ]
+[ $R1 -eq 0 ] && [ $R2 -eq 0 ] && [ $R3 -eq 0 ] && [ $R4 -eq 0 ] && [ $R5 -eq 0 ] && [ $R6 -eq 0 ] && [ $R7 -eq 0 ] && [ $R8 -eq 0 ] && [ $R9 -eq 0 ] && [ $R10 -eq 0 ] && [ $R11 -eq 0 ] && [ $R12 -eq 0 ] && [ $R13 -eq 0 ] && [ $R14 -eq 0 ] && [ $R15 -eq 0 ] && [ $R16 -eq 0 ] && [ $R17 -eq 0 ] && [ $R18 -eq 0 ]

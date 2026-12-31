@@ -1,4 +1,4 @@
-// Vérifie que le programme est complet jusqu'au C1 pour l'italien, l'espagnol, l'anglais, le français et l'allemand :
+// Vérifie que le programme est complet jusqu'au C1 pour l'italien, l'espagnol, l'anglais, le français, l'allemand et le portugais :
 // chaque leçon du programme (sauf celles qui réutilisent une leçon embarquée, champ `use`) est écrite,
 // publiée, et traduite dans chaque langue d'élève qui suit ce cours.
 // Plus aucune leçon du programme ne doit être « à préparer » ; la préparation à la demande reste
@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
-const COURS = { it: ["en", "es", "de"], es: ["en", "de"], en: ["es", "de"], fr: ["es", "de"], de: ["en", "es"] };
+const COURS = { it: ["en", "es", "de", "pt"], es: ["en", "de", "pt"], en: ["es", "de", "pt"], fr: ["es", "de", "pt"], de: ["en", "es", "pt"], pt: ["en", "es", "de"] };
 const errs = [];
 let total = 0;
 
@@ -33,5 +33,5 @@ for (const [c, langs] of Object.entries(COURS)) {
 }
 
 errs.forEach((e) => console.log("ERREUR " + e));
-console.log(`${total} leçons du programme vérifiées (it, es, en, fr, de), ${errs.length} erreur(s)`);
+console.log(`${total} leçons du programme vérifiées (it, es, en, fr, de, pt), ${errs.length} erreur(s)`);
 process.exit(errs.length ? 1 : 0);
