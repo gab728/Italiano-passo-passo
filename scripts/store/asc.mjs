@@ -29,9 +29,9 @@ const log = (...a) => console.log(...a);
 
 // --- Textes de la fiche ---
 const md = fs.readFileSync("store/fiche-app-store.md", "utf8");
-const SECTIONS = { "Français": "fr-FR", "English (U.S.)": "en-US", "Español (España)": "es-ES", "Deutsch": "de-DE" };
+const SECTIONS = { "Français": "fr-FR", "English (U.S.)": "en-US", "Español (España)": "es-ES", "Deutsch": "de-DE", "Português (Brasil)": "pt-BR" };
 const LABELS = [[/^(Sous-titre|Subtitle|Subtítulo|Untertitel)/, "subtitle"], [/^(Texte promotionnel|Promotional text|Texto promocional|Werbetext)/, "promotionalText"],
-  [/^(Mots-clés|Keywords|Palabras clave|Schlüsselwörter)/, "keywords"], [/^(Description|Descripción|Beschreibung)/, "description"], [/^Name/, "name"]];
+  [/^(Mots-clés|Keywords|Palabras clave|Palavras-chave|Schlüsselwörter)/, "keywords"], [/^(Description|Descripción|Descrição|Beschreibung)/, "description"], [/^Name/, "name"]];
 const fiche = {};
 for (const part of md.split(/^## /m).slice(1)) {
   const title = part.split("\n")[0].trim(), loc = SECTIONS[title];
@@ -44,6 +44,13 @@ for (const part of md.split(/^## /m).slice(1)) {
   }
 }
 const WHATS_NEW_BY_VERSION = {
+  "1.0.3": {
+    "fr-FR": "Nouveau : le cours de portugais du Brésil, du débutant au C1, avec ses personnages et ses conversations à voix haute. L'app est aussi disponible en portugais. Corrections et améliorations.",
+    "en-US": "New: a Brazilian Portuguese course, from beginner to C1, with its own characters and spoken conversations. The app is now also available in Portuguese. Fixes and improvements.",
+    "es-ES": "Novedad: curso de portugués de Brasil, de principiante a C1, con sus propios personajes y conversaciones en voz alta. La app ya está disponible también en portugués. Correcciones y mejoras.",
+    "de-DE": "Neu: ein Kurs für brasilianisches Portugiesisch, von den Grundlagen bis C1, mit eigenen Figuren und Gesprächen zum Sprechen. Die App gibt es jetzt auch auf Portugiesisch. Fehlerbehebungen und Verbesserungen.",
+    "pt-BR": "Novidade: o NOE agora está em português! Aprenda italiano, inglês, espanhol, francês, alemão ou hebraico com personagens que respondem em voz alta. Correções e melhorias.",
+  },
   "1.0.2": {
     "fr-FR": "Ton prof peut maintenant te faire signe chaque jour, à l'heure qui te va : un petit mot sympa, un mot à réviser ou ta prochaine leçon, et rien si tu as déjà pratiqué. Corrections et améliorations.",
     "en-US": "Your teacher can now give you a nudge every day, at the time that suits you: a friendly note, a word to review or your next lesson, and nothing if you've already practiced. Fixes and improvements.",
