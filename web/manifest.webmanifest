@@ -1,7 +1,7 @@
 {
   "name": "NOE",
   "short_name": "NOE",
-  "description": "NOE : apprends les langues en parlant. Leçons courtes, conversations à voix haute avec des personnages, en italien, espagnol, anglais, français et hébreu.",
+  "description": "NOE : apprends les langues en parlant. Leçons courtes, conversations à voix haute avec des personnages, en italien, espagnol, anglais, français, allemand, portugais et hébreu.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

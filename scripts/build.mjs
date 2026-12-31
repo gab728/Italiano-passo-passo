@@ -148,7 +148,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title}</title>
-<meta name="description" content="NOE : apprends les langues en parlant. Leçons courtes, conversations à voix haute avec des personnages, en italien, espagnol, anglais, français et hébreu.">
+<meta name="description" content="NOE : apprends les langues en parlant. Leçons courtes, conversations à voix haute avec des personnages, en italien, espagnol, anglais, français, allemand, portugais et hébreu.">
 <meta name="theme-color" content="#EEF2F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1B3D" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
