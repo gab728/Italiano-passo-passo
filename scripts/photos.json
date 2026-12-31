@@ -97,7 +97,9 @@
       "q": "Weihnachtsmarkt Germany"
     },
     "pt": {
-      "files": [],
+      "files": [
+        "Feira da liberdade são paulo rua.jpg"
+      ],
       "q": "feira livre"
     }
   },
@@ -131,7 +133,9 @@
       "q": "Altstadt street Germany"
     },
     "pt": {
-      "files": [],
+      "files": [
+        "Largo do Pelourinho Salvador 2019-9754 (cropped).jpg"
+      ],
       "q": "Pelourinho Salvador street"
     }
   },
@@ -230,7 +234,7 @@
     },
     "pt": {
       "files": [],
-      "q": "bandeirinhas festa junina"
+      "q": "family photo album old photographs"
     }
   },
   "festa": {
@@ -259,7 +263,10 @@
       "q": "Oktoberfest"
     },
     "pt": {
-      "files": [],
+      "files": [
+        "Carnaval de Olinda 2019 (Terça) (03).jpg",
+        "Paulo Barros Carnavelesco Champion 2010 Rio Carnaval (5198498994).jpg"
+      ],
       "q": "Sambódromo carnaval"
     }
   },
@@ -359,8 +366,10 @@
       "q": "Schwarzwälder Kirschtorte"
     },
     "pt": {
-      "files": [],
-      "q": "Feijoada"
+      "files": [
+        "Feijao Tropeiro and side dishes.jpg"
+      ],
+      "q": "feijoada completa"
     }
   },
   "viaggio": {
@@ -457,7 +466,9 @@
       "q": "Biergarten"
     },
     "pt": {
-      "files": [],
+      "files": [
+        "People from Rio de Janeiro singing and dancing samba at Salgueiro court.jpg"
+      ],
       "q": "boteco Rio de Janeiro"
     }
   },
@@ -523,7 +534,9 @@
       "q": "Viktualienmarkt Munich"
     },
     "pt": {
-      "files": [],
+      "files": [
+        "Municipal Market of São Paulo city.jpg"
+      ],
       "q": "Mercado Municipal de São Paulo"
     }
   }
