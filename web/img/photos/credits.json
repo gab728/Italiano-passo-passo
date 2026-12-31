@@ -136,6 +136,13 @@
    "author": "JoachimKohler-HB",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Bremen_Hbf_-_Weihnachtsmarkt_2010.jpg"
+  },
+  "pt": {
+   "src": "img/photos/mercatino-pt.jpg",
+   "title": "File:Feira da liberdade são paulo rua.jpg",
+   "author": "Vitor Leite",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Feira_da_liberdade_s%C3%A3o_paulo_rua.jpg"
   }
  },
  "strada": {
@@ -180,6 +187,13 @@
    "author": "Roman Eisele",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Mosbach_-_Altstadt_-_Marktplatz_-_Palmsches_Haus_-_S%C3%BCdostfassade_-_Mittelteil.jpg"
+  },
+  "pt": {
+   "src": "img/photos/strada-pt.jpg",
+   "title": "File:Largo do Pelourinho Salvador 2019-9754 (cropped).jpg",
+   "author": "Paul R. Burley",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Largo_do_Pelourinho_Salvador_2019-9754_(cropped).jpg"
   }
  },
  "negozio": {
@@ -342,6 +356,13 @@
    "author": "Kenneth C. Zirkel",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Bristol_Fourth_of_July_Parade_2017.jpg"
+  },
+  "pt": {
+   "src": "img/photos/festa-pt.jpg",
+   "title": "File:Carnaval de Olinda 2019 (Terça) (03).jpg",
+   "author": "Prefeitura de Olinda",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Carnaval_de_Olinda_2019_(Ter%C3%A7a)_(03).jpg"
   }
  },
  "casa": {
@@ -599,6 +620,13 @@
    "author": "LBM1948",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Central_Park,_N.Y.C._1997_03.jpg"
+  },
+  "pt": {
+   "src": "img/photos/amici-pt.jpg",
+   "title": "File:People from Rio de Janeiro singing and dancing samba at Salgueiro court.jpg",
+   "author": "Braziliandrephotography",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:People_from_Rio_de_Janeiro_singing_and_dancing_samba_at_Salgueiro_court.jpg"
   }
  },
  "generico": {
@@ -694,6 +722,13 @@
    "author": "Dietmar Rabich",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen,_Viktualienmarkt,_Ladenzeile_--_2011_--_1.jpg"
+  },
+  "pt": {
+   "src": "img/photos/mercato-pt.jpg",
+   "title": "File:Municipal Market of São Paulo city.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Municipal_Market_of_S%C3%A3o_Paulo_city.jpg"
   }
  }
 }
