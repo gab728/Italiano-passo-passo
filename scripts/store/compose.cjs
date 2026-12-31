@@ -1,4 +1,4 @@
-// Cadre des captures App Store, 1320x2868 (iPhone 6,9") : node scripts/store/compose.cjs <dossier-brut> <fr|en|es|de> store/screenshots
+// Cadre des captures App Store, 1320x2868 (iPhone 6,9") : node scripts/store/compose.cjs <dossier-brut> <fr|en|es|de|pt> store/screenshots
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const [raw, L, out] = process.argv.slice(2);
@@ -17,6 +17,9 @@ const C = {
   de: [["d-conversation", "Sprich laut mit <b>echten Figuren</b>"], ["c-lecon", "Kurze Lektionen, <b>sofort korrigiert</b>"],
        ["b-carte", "Ein echter Kurs, <b>bis C1</b>"], ["e-parler", "Situationen aus dem <b>echten Leben</b>"],
        ["a-accueil", "Italienisch, Englisch, Französisch <b>und mehr</b>"]],
+  pt: [["d-conversation", "Converse em voz alta com <b>personagens</b>"], ["c-lecon", "Lições curtas, <b>corrigidas na hora</b>"],
+       ["b-carte", "Um curso de verdade, <b>do zero ao C1</b>"], ["e-parler", "Situações da <b>vida real</b>"],
+       ["a-accueil", "Italiano, inglês, espanhol <b>e muito mais</b>"]],
 }[L];
 const page = (img, cap) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:N;font-weight:200 1000;src:url(file://${FONT}) format("woff2")}
