@@ -504,6 +504,13 @@
    "author": "Frank Schulenburg",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Marshall%E2%80%99s_Beach,_March_2018.jpg"
+  },
+  "pt": {
+   "src": "img/photos/viaggio-pt.jpg",
+   "title": "File:Sweet Bread Mountain.jpg",
+   "author": "Donatas Dabravolskas",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sweet_Bread_Mountain.jpg"
   }
  },
  "cultura": {
@@ -548,6 +555,13 @@
    "author": "Ansgar Koreng",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Philharmonie,_Berlin,_170518,_ako.jpg"
+  },
+  "pt": {
+   "src": "img/photos/cultura-pt.jpg",
+   "title": "File:Teatro Municipal de São Paulo 8.jpg",
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg"
   }
  },
  "amici": {
