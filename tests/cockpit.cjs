@@ -73,6 +73,8 @@ const b64u = (x) => Buffer.from(x).toString("base64url");
   egal((await (await appel(moi)).json()).revenuecat, null, "sans clé : rien n'est demandé");
   await fetch(O + "/__rcv2?k=mauvaise"); egal((await (await appel(moi)).json()).revenuecat.ok, false, "clé refusée : le reste du cockpit marche");
   await fetch(O + "/__rcv2?k=sk_v2_mock"); egal((await (await appel(moi)).json()).revenuecat.chiffres[0].valeur, 42.5, "revenu lu chez RevenueCat");
+  const K = (await (await appel(moi)).json()).revenuecat.courbes;
+  egal([K.trials.map((x) => x[1]), K.trials[2][0], K.mrr], [[1, 2, 3], new Date().toISOString().slice(0, 10), []], "courbes : un point par jour, première mesure seulement, dans l'ordre");
   await fetch(O + "/__rcv2?k=");
   console.log((fails ? "ÉCHEC " : "COCKPIT OK ") + passes + " ok, " + fails + " en échec"); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

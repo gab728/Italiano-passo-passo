@@ -74,11 +74,23 @@ export async function cockpit(lire: Lire, o: { owners: string[]; prix: unknown; 
   };
 }
 
-// Chiffres d'ensemble de RevenueCat (revenu, essais, abonnés). Il faut une clé secrète de l'API v2, droit « charts_metrics:overview:read ».
+// Chiffres d'ensemble et courbes de RevenueCat. Il faut une clé secrète de l'API v2, en lecture seule : « charts_metrics:overview:read »,
+// « charts_metrics:charts:read » et « project_configuration:projects:read ». Une courbe refusée n'empêche ni les autres ni les chiffres.
+const COURBES = ["revenue", "mrr", "trials", "actives", "customers_new"];
+// Une valeur par jour. RevenueCat rend soit { cohort, measure, value }, soit [instant, mesure 0, mesure 1…] : on garde la première mesure.
+export function lireCourbe(j: any): [string, number][] {
+  const out: [string, number][] = [];
+  for (const v of Array.isArray(j && j.values) ? j.values : []) {
+    const t = Array.isArray(v) ? v[0] : v && v.cohort, n = Array.isArray(v) ? v[1] : v && v.value;
+    if (!Array.isArray(v) && nombre(v && v.measure) !== 0) continue;
+    if (typeof t === "number" && t > 1e9 && typeof n === "number" && Number.isFinite(n)) out.push([new Date(t * 1000).toISOString().slice(0, 10), n]);
+  }
+  return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
 let rcCache: { t: number; v: unknown } | null = null;
-export async function revenuecatV2(cle: string, projet: string): Promise<unknown> {
+export async function revenuecatV2(cle: string, projet: string, monnaie = "eur"): Promise<unknown> {
   if (!cle) return null;
-  if (rcCache && Date.now() - rcCache.t < 5 * 60e3) return rcCache.v;
+  if (rcCache && Date.now() - rcCache.t < 10 * 60e3) return rcCache.v;
   const va = async (p: string) => {
     const r = await fetch("https://api.revenuecat.com/v2/" + p, { headers: { authorization: "Bearer " + cle }, signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error("revenuecat " + r.status);
@@ -86,8 +98,11 @@ export async function revenuecatV2(cle: string, projet: string): Promise<unknown
   };
   try {
     const id = projet || (await va("projects")).items?.[0]?.id;
-    const m = (await va("projects/" + encodeURIComponent(id) + "/metrics/overview")).metrics || [];
-    const v = { ok: true, chiffres: m.map((x: any) => ({ id: texte(x.id, 60), nom: texte(x.name, 80), valeur: nombre(x.value), unite: texte(x.unit, 10), periode: texte(x.period, 10) })) };
+    const base = "projects/" + encodeURIComponent(id), M = "currency=" + monnaie.toUpperCase(), jour = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const [ens, ...courbes] = await Promise.all([va(base + "/metrics/overview?" + M),
+      ...COURBES.map((c) => va(base + "/charts/" + c + "?resolution=0&start_date=" + jour(89) + "&end_date=" + jour(0) + "&" + M).then(lireCourbe).catch((e) => { console.error("revenuecat", c, e); return null; }))]);
+    const m = ens.metrics || [];
+    const v = { ok: true, courbes: Object.fromEntries(COURBES.map((c, i) => [c, courbes[i]])), chiffres: m.map((x: any) => ({ id: texte(x.id, 60), nom: texte(x.name, 80), valeur: nombre(x.value), unite: texte(x.unit, 10), periode: texte(x.period, 10) })) };
     rcCache = { t: Date.now(), v };
     return v;
   } catch (e) { console.error("revenuecat v2", e); return { ok: false, pourquoi: String(e).slice(0, 80) }; }

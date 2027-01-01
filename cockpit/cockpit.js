@@ -43,12 +43,12 @@
   const tuiles = (...t) => h("div", { class: "tuiles" }, t);
   const vide = (t) => h("p", { class: "vide" }, t);
   // Des colonnes par jour, avec le détail au survol ou au toucher, et les mêmes chiffres en tableau.
-  function colonnes(titre, sous, serie, unite) {
+  function colonnes(titre, sous, serie, unite, dire = (n) => s(n, unite[0], unite[1]), court = nb) {
     const max = Math.max(...serie.map((x) => x[1]), 0), total = serie.reduce((n, x) => n + x[1], 0);
     const c = carte(titre, sous); if (!total) { c.append(vide("Rien sur cette période.")); return c; }
-    const g = h("div", { class: "colonnes", "data-max": nb(max), role: "img", "aria-label": titre + ", maximum " + nb(max) + " par jour" },
-      serie.map(([d, n]) => { const i = h("i", { style: "--h:" + (n ? Math.max(2, 100 * n / max) : 0) + "%" }); const f = () => montrer(i, dateIso(d) + "\n" + s(n, unite[0], unite[1])); i.onmouseenter = f; i.onclick = f; i.onmouseleave = cacher; return i; }));
-    const tab = h("div", { class: "defile", hidden: true }, h("table", null, h("tbody", null, serie.slice().reverse().filter((x) => x[1]).map(([d, n]) => h("tr", null, h("td", null, dateIso(d)), h("td", { class: "num" }, nb(n)))))));
+    const g = h("div", { class: "colonnes", "data-max": court(max), role: "img", "aria-label": titre + ", maximum " + court(max) + " par jour" },
+      serie.map(([d, n]) => { const i = h("i", { style: "--h:" + (n ? Math.max(2, 100 * n / max) : 0) + "%" }); const f = () => montrer(i, dateIso(d) + "\n" + dire(n)); i.onmouseenter = f; i.onclick = f; i.onmouseleave = cacher; return i; }));
+    const tab = h("div", { class: "defile", hidden: true }, h("table", null, h("tbody", null, serie.slice().reverse().filter((x) => x[1]).map(([d, n]) => h("tr", null, h("td", null, dateIso(d)), h("td", { class: "num" }, court(n)))))));
     const axe = h("div", { class: "axe" }, h("span", null, dateIso(serie[0][0])), h("span", null, dateIso(serie[Math.floor(serie.length / 2)][0])), h("span", null, dateIso(serie[serie.length - 1][0])));
     const b = h("button", { class: "lien", type: "button", onclick: () => { const t = tab.hidden; tab.hidden = !t; g.hidden = axe.hidden = t; b.textContent = t ? "Graphique" : "Tableau"; } }, "Tableau");
     c.querySelector(".haut").append(b); c.append(g, axe, tab); return c;
@@ -151,9 +151,12 @@
   function revenus() {
     const avec = X.E.filter((e) => e.aboBrut && !["aucun", "offert"].includes(e.abo)).sort((a, b) => TRIS.abo(a) - TRIS.abo(b) || (Date.parse(a.aboBrut.period_end) || 0) - (Date.parse(b.aboBrut.period_end) || 0)), rc = D.revenuecat;
     const val = (m) => (/^[$€£]$|^[A-Z]{3}$/.test(m.unite) ? nb(m.valeur, 2) + " " + m.unite : nb(m.valeur, 1));
-    return [entete("Revenus", "Essais et abonnements, suivis par RevenueCat"),
+    const K = (rc && rc.ok && rc.courbes) || {}, courbe = (id, titre, sous, unite, argent) => K[id] && colonnes(titre, sous, K[id].slice(-V.periode), unite, argent ? euros : undefined, argent ? euros : undefined);
+    return [entete("Revenus", "Essais et abonnements, suivis par RevenueCat", periode()),
       tuiles(tuile("Revenu mensuel estimé", euros(X.mrr), "Prix publics, avant la part d'Apple"), tuile("Abonnés payants", nb(X.payants)), tuile("Essais en cours", nb(X.essais)), tuile("Essais devenus payants", pct([X.essaisGagnes, X.essaisFinis]), nb(X.essaisGagnes) + " sur " + nb(X.essaisFinis))),
       carte("Chiffres de RevenueCat", "Relevés chez RevenueCat", rc && rc.ok ? h("dl", { class: "paires" }, rc.chiffres.map((m) => [h("dt", null, m.nom), h("dd", null, val(m))])) : vide(rc ? "RevenueCat n'a pas répondu (" + rc.pourquoi + ")." : "Pour voir ici le vrai revenu, ajoute dans Supabase (Edge Functions, Secrets) le secret REVENUECAT_V2_KEY : une clé secrète v2 de RevenueCat avec le droit de lecture « charts metrics overview ».")),
+      Object.values(K).some(Boolean) && h("div", { class: "grille" }, courbe("revenue", "Revenu par jour", "Encaissé, selon RevenueCat", null, true), courbe("mrr", "Revenu mensuel récurrent", "Chaque jour, selon RevenueCat", null, true),
+        courbe("trials", "Essais en cours", "Nombre d'essais ouverts chaque jour", ["essai"]), courbe("actives", "Abonnés payants", "Nombre d'abonnements actifs chaque jour", ["abonné"]), courbe("customers_new", "Nouveaux clients par jour", "Première ouverture de l'app vue par RevenueCat", ["client"])),
       avec.length ? tableau("", [["Élève"], ["État"], ["Formule"], ["Échéance"], ["Suite"]], avec.map((e) => h("tr", { class: "clic", onclick: () => ouvrir(e) }, h("td", null, h("button", { class: "qui", type: "button" }, h("b", null, nomDe(e)), h("span", null, e.email))), h("td", null, badge(ABO[e.abo])), h("td", null, formule(e.aboBrut)), h("td", null, e.aboBrut.period_end ? date(e.aboBrut.period_end, longue) : "–"), h("td", null, e.abo === "fini" ? "–" : e.aboBrut.cancel_at_period_end ? "S'arrête" : e.abo === "essai" ? "Devient payant" : "Se renouvelle")))) : h("section", { class: "carte" }, vide("Aucun essai ni abonnement pour l'instant."))];
   }
 

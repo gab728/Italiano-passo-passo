@@ -24,7 +24,7 @@ globalThis.fetch = async (url, init) => {
   const u = String(url);
   if (u === "https://api.anthropic.com/v1/models" || u === "https://api.openai.com/v1/models") return new Response(JSON.stringify({ data: [] }), { headers: { "content-type": "application/json" } });
   if (u === "https://token.actions.githubusercontent.com/.well-known/jwks") return new Response(JSON.stringify({ keys: state.jwks || [] }), { headers: { "content-type": "application/json" } });
-  if (u.startsWith("https://api.revenuecat.com/v2/")) return new Response(JSON.stringify(u.endsWith("/projects") ? { items: [{ id: "proj1" }] } : { metrics: [{ id: "mrr", name: "MRR", value: 42.5, unit: "$", period: "P28D" }] }), { status: (init.headers || {}).authorization === "Bearer sk_v2_mock" ? 200 : 403, headers: { "content-type": "application/json" } });
+  if (u.startsWith("https://api.revenuecat.com/v2/")) return new Response(JSON.stringify(u.endsWith("/projects") ? { items: [{ id: "proj1" }] } : u.includes("/charts/") ? { values: u.includes("/charts/mrr") ? "panne" : [0, 1, 2].flatMap((k) => [{ cohort: Math.floor(Date.now() / 864e5) * 86400 - k * 86400, measure: 0, value: 3 - k }, { cohort: Math.floor(Date.now() / 864e5) * 86400 - k * 86400, measure: 1, value: 99 }]) } : { metrics: [{ id: "mrr", name: "MRR", value: 42.5, unit: "$", period: "P28D" }] }), { status: (init.headers || {}).authorization === "Bearer sk_v2_mock" ? 200 : 403, headers: { "content-type": "application/json" } });
   // RevenueCat simulé : état des abonnements App Store / Google Play d'un élève (posé par /__setRC).
   if (u.startsWith("https://api.revenuecat.com/v1/subscribers/")) {
     const id = decodeURIComponent(u.split("/").pop());

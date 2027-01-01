@@ -15,7 +15,7 @@
 //   OWNER_EMAIL         ton adresse e-mail (le propriétaire, qui gère les invitations) ; plusieurs possibles, séparées par des virgules
 // Facultatifs :
 //   MODEL_QUICK (claude-haiku-5-5), MODEL_DEFAULT (claude-sonnet-5-5)
-//   REVENUECAT_V2_KEY (facultatif) : clé secrète de l'API v2 de RevenueCat, droit « charts_metrics:overview:read », pour le vrai revenu dans le cockpit
+//   REVENUECAT_V2_KEY (facultatif) : clé secrète de l'API v2 de RevenueCat, en lecture seule (chiffres, courbes, projets), pour le vrai revenu dans le cockpit
 //   DAILY_CALLS (150) et OWNER_DAILY_CALLS (1000) : nombre d'appels à Claude par personne et par jour
 //   DAILY_OUTPUT_TOKENS (400000) : plafond de texte produit par personne et par jour
 //   STT_API_KEY, STT_URL (https://api.openai.com/v1/audio/transcriptions), STT_MODEL (gpt-4o-transcribe), STT_DAILY_SECONDS (3600)
@@ -477,7 +477,7 @@ async function admin(req: Request, u: User): Promise<Response> {
   }
   // Le tableau de bord du propriétaire (cockpit/index.html).
   if (act === "cockpit") {
-    const [externe, revenuecat] = await Promise.all([config("cockpit_externe").catch(() => null), revenuecatV2(env("REVENUECAT_V2_KEY"), env("REVENUECAT_PROJECT"))]);
+    const [externe, revenuecat] = await Promise.all([config("cockpit_externe").catch(() => null), revenuecatV2(env("REVENUECAT_V2_KEY"), env("REVENUECAT_PROJECT"), env("CURRENCY", "eur"))]);
     return json(req, await cockpit(restJSON, { owners: owners(), prix: prices(), externe, revenuecat }));
   }
   // Premium offert (ou retiré) à un membre par le propriétaire. Un abonnement payant en cours n'est pas touché.
