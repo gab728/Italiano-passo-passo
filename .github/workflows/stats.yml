@@ -1,36 +1,21 @@
-# Chiffres d'ensemble (aucune donnée personnelle) : élèves, activité, rappels et notifications.
+# Branche de service : ouvre les rapports Analytics d'Apple (une seule fois). N'affiche aucun chiffre.
 name: Statistiques
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  stats:
+  rapports:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Requêtes
-        env:
-          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
-          q() { curl -sS -X POST "https://api.supabase.com/v1/projects/$REF/database/query" -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" \
-                 -d "$(jq -n --arg q "$1" '{query: $q}')"; echo; }
-          q "select (select count(*) from profiles) as eleves,
-                    (select count(*) from profiles where created_at > now() - interval '30 days') as inscrits_30j,
-                    (select count(*) from progress where updated_at > now() - interval '1 day') as actifs_1j,
-                    (select count(*) from progress where updated_at > now() - interval '7 days') as actifs_7j,
-                    (select count(*) from progress where updated_at > now() - interval '30 days') as actifs_30j,
-                    (select count(*) from progress where updated_at <= now() - interval '2 days' and updated_at > now() - interval '30 days') as decroches_2_30j,
-                    (select count(*) from reminders) as rappels_lignes,
-                    (select count(*) from reminders where enabled) as rappels_actifs,
-                    (select count(*) from reminders where paused) as rappels_en_pause,
-                    (select count(distinct user_id) from push_subs) as eleves_avec_notif_web,
-                    (select count(*) from push_subs) as appareils_web,
-                    (select count(*) from subscriptions where status = 'trialing') as essais,
-                    (select count(*) from subscriptions where status = 'active') as abonnes,
-                    (select active from cron.job where jobname = 'ipp-rappels') as cron_actif" | tee s.json
-          q "select ui, enabled, count(*) from reminders group by 1, 2 order by 1, 2" | tee r.json
-          q "select status, succeeded, count(*) from (select status, status = 'succeeded' as succeeded from cron.job_run_details d join cron.job j using (jobid) where j.jobname = 'ipp-rappels' and d.start_time > now() - interval '2 days') x group by 1, 2" | tee c.json
-          echo "::notice title=Chiffres::$(cat s.json | head -c 3000)"
-          echo "::notice title=Rappels par langue::$(cat r.json | head -c 3000)"
-          echo "::notice title=Réveils des 2 derniers jours::$(cat c.json | head -c 3000)"
+          export ASC_KEY_P8="$(echo "$ASC_KEY_P8_BASE64" | base64 -d)"
+          node scripts/store/rapports.mjs
