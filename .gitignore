@@ -19,5 +19,5 @@ ios/App/DerivedData/
 ios/DerivedData/
 *.xcuserstate
 xcuserdata/
-# Tableau de bord du propriétaire : posé dans le site à la mise en ligne (cockpit/build.mjs)
+# Tableau de bord du propriétaire : copie de test (cockpit/build.mjs), la vraie est dans le dépôt noe-site
 web/cockpit/

@@ -53,7 +53,7 @@ type User = { id: string; email?: string; confirmed?: boolean };
 type Json = Record<string, unknown>;
 
 // ---------- Réponses et CORS ----------
-const NATIVE_ORIGINS = ["https://localhost", "capacitor://localhost"];
+const NATIVE_ORIGINS = ["https://localhost", "capacitor://localhost", "https://noelang.app"]; // applications mobiles, et cockpit sur le site de NOE
 function cors(req: Request): Record<string, string> {
   const allowed = env("ALLOWED_ORIGINS").split(",").map((s) => s.trim()).filter(Boolean);
   const origin = req.headers.get("origin") || "";

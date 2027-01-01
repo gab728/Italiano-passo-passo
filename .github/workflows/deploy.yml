@@ -69,8 +69,6 @@ jobs:
           fi
       - name: Construction
         run: node scripts/build.mjs
-      - name: Tableau de bord du propriétaire (site seulement, pas dans les applications)
-        run: node cockpit/build.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

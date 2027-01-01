@@ -244,6 +244,7 @@ createServer(async (req, res) => {
     if (p === "/__setRC") { const b = JSON.parse((await readBody(req)).toString()); state.rc.subs.set(b.uid, b.subscriber); return send(res, 200, {}); }
     // Cockpit : clé publique de GitHub simulée, clé RevenueCat v2, et élèves inventés posés d'un coup.
     if (p === "/__jwks") { state.jwks = JSON.parse((await readBody(req)).toString()); return send(res, 200, {}); }
+    if (p === "/__origines") { ENV.ALLOWED_ORIGINS = url.searchParams.get("v") || ""; return send(res, 200, {}); }
     if (p === "/__rcv2") { ENV.REVENUECAT_V2_KEY = url.searchParams.get("k") || ""; return send(res, 200, {}); }
     if (p === "/__fill") { const b = JSON.parse((await readBody(req)).toString());
       for (const e of b.eleves) { const u = addUser(e.email); Object.assign(state.profiles.get(u.id), { name: e.name, created_at: e.created_at, invited: true });
@@ -420,7 +421,7 @@ createServer(async (req, res) => {
     }
 
     // Fichiers de web/ (config.js pointe vers ce serveur)
-    if (p === "/config.js") { res.writeHead(200, { "content-type": "text/javascript" }); return res.end("window.APP_CONFIG={supabaseUrl:" + JSON.stringify(ORIGIN) + ",supabaseKey:" + JSON.stringify(PUB) + "};"); }
+    if (p === "/config.js" || p === "/cockpit/config.js") { res.writeHead(200, { "content-type": "text/javascript" }); return res.end("window.APP_CONFIG={supabaseUrl:" + JSON.stringify(ORIGIN) + ",supabaseKey:" + JSON.stringify(PUB) + "};"); }
     let f = join(ROOT, "web", decodeURIComponent(p === "/" ? "/index.html" : p));
     if (!f.startsWith(join(ROOT, "web")) || !existsSync(f) || statSync(f).isDirectory()) return send(res, 404, { error: "not found" });
     const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };

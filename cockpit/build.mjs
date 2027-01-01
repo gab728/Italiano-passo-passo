@@ -1,11 +1,12 @@
-// Prépare le tableau de bord du propriétaire dans web/cockpit/ : la page, et le programme (niveaux, unités, leçons) pour nommer ce que font les élèves.
-//   node scripts/build.mjs && node cockpit/build.mjs
-// Lancé seulement à la mise en ligne du site : la page ne part pas dans les applications iPhone et Android.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+// Prépare le tableau de bord du propriétaire, complet dans un seul dossier : la page, ses scripts, ses polices, et le programme
+// (niveaux, unités, leçons) pour nommer ce que font les élèves. Il est en ligne sur https://noelang.app/cockpit/ (dépôt noe-site) :
+//   node cockpit/build.mjs ../noe-site/cockpit      (sans dossier : web/cockpit, pour les tests)
+// La page ne contient aucune donnée : le serveur vérifie le compte du propriétaire à chaque demande.
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), OUT = join(ROOT, "web", "cockpit");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), OUT = process.argv[2] ? resolve(process.argv[2]) : join(ROOT, "web", "cockpit");
 const plans = {};
 const m = readFileSync(join(ROOT, "src/app.html"), "utf8").match(/^const PLAN_IT=(\{.*\});?\s*$/m);
 if (!m) throw new Error("programme d'italien introuvable dans src/app.html");
@@ -26,10 +27,5 @@ writeFileSync(join(OUT, "programme.json"), JSON.stringify({ cours: prog, fuseaux
 const lis = (f) => readFileSync(join(ROOT, "cockpit", f), "utf8"), v = createHash("sha1").update(lis("calcul.js") + lis("cockpit.js")).digest("hex").slice(0, 10);
 for (const f of ["calcul.js", "cockpit.js"]) writeFileSync(join(OUT, f), lis(f));
 writeFileSync(join(OUT, "index.html"), lis("index.html").replace(/src="(calcul|cockpit)\.js"/g, (m, n) => 'src="' + n + ".js?v=" + v + '"'));
-// Le service hors ligne de l'app garde la dernière page ouverte comme page d'accueil : il ne doit pas toucher au cockpit.
-const SW = join(ROOT, "web", "sw.js"), sw = readFileSync(SW, "utf8"), ACCROCHE = 'self.addEventListener("fetch", (e) => {';
-if (!sw.includes("/cockpit/")) {
-  if (sw.split(ACCROCHE).length !== 2) throw new Error("accroche introuvable dans web/sw.js");
-  writeFileSync(SW, sw.replace(ACCROCHE, ACCROCHE + '\n  if (new URL(e.request.url).pathname.includes("/cockpit/")) return;'));
-}
+for (const f of ["config.js", "js/supabase.js", "fonts/nunito-latin-wght-normal.woff2", "fonts/nunito-latin-ext-wght-normal.woff2"]) copyFileSync(join(ROOT, "web", f), join(OUT, f.split("/").pop()));
 console.log("cockpit : " + Object.entries(prog).map(([c, p]) => c + " " + p.unites.length + " unités, " + p.unites.reduce((n, u) => n + u.lecons.length, 0) + " leçons").join(" ; "));

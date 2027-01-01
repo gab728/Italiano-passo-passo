@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const { calculer, parcours, jourDe, isoDe } = window.CALCUL, CFG = window.APP_CONFIG, $ = (id) => document.getElementById(id);
-  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: "ipp-auth", flowType: "implicit", detectSessionInUrl: false } }); // même session que l'app
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: "noe-cockpit", flowType: "implicit", detectSessionInUrl: false } });
   let D = null, P = null, X = null;
   const V = { onglet: "ensemble", periode: 30, moi: false, q: "", statut: "tous", tri: "vu", sens: -1, langue: null, max: 100 };
 

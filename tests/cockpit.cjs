@@ -10,8 +10,7 @@ const compte = async (email) => { await post("/__seed", { email, password: "secr
 const b64u = (x) => Buffer.from(x).toString("base64url");
 
 (async () => {
-  const sw = fs.readFileSync(path.join(ROOT, "web/sw.js"), "utf8");
-  try { execFileSync("node", [path.join(ROOT, "cockpit/build.mjs")]); ok(/"\/cockpit\/"\)\) return;/.test(fs.readFileSync(path.join(ROOT, "web/sw.js"), "utf8")), "le mode hors ligne de l'app ignore le cockpit"); } finally { fs.writeFileSync(path.join(ROOT, "web/sw.js"), sw); }
+  execFileSync("node", [path.join(ROOT, "cockpit/build.mjs")]);
   const P = JSON.parse(fs.readFileSync(path.join(ROOT, "web/cockpit/programme.json"), "utf8"));
   const now = Date.now(), t = C.jourDe(new Date(now)), iso = (k) => C.isoDe(t - k), quand = (k) => new Date(now - k * 864e5).toISOString();
   const u1 = P.cours.es.unites[0].lecons.map((l) => l[0]), prix = { monthly: 999, yearly: 8999, currency: "eur", expert: { monthly: 1999, yearly: 14999 } };
@@ -21,6 +20,11 @@ const b64u = (x) => Buffer.from(x).toString("base64url");
   const appel = (h) => post("/functions/v1/api/admin", { action: "cockpit" }, h);
   egal([(await appel({})).status, (await appel(autre)).status, (await appel(moi)).status], [401, 403, 200], "sans compte 401, autre élève 403, propriétaire 200");
   ok(!/@/.test(JSON.stringify(await (await appel(autre)).json())), "le refus ne laisse passer aucune adresse");
+
+  await fetch(O + "/__origines?v=https://app.example.com");
+  const orig = async (o) => (await appel({ ...moi, origin: o })).headers.get("access-control-allow-origin");
+  egal([await orig("https://noelang.app"), await orig("https://pirate.example.com")], ["https://noelang.app", "https://app.example.com"], "appels acceptés depuis noelang.app, pas depuis un autre site");
+  await fetch(O + "/__origines?v=");
 
   console.log("2. Ce qui sort du serveur");
   const prog = { course: "es", ui: "fr", ob: { why: ["voyage"], goal: 20 }, d: { [t]: 10, [t - 1]: 30, [t - 9]: 5 }, dl: { es: { [t]: 10, [t - 1]: 25 } }, "L.zz": null, 0: { done: true, best: 90 },
