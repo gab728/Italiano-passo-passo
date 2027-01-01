@@ -19,7 +19,7 @@ Le programme complet jusqu'au C1 est là : des leçons courtes, corrigées tout 
 italien,anglais,espagnol,allemand,portugais,hébreu,apprendre,langue,cours,vocabulaire,grammaire,oral
 
 **Description** :
-Apprends l'italien, l'anglais, l'espagnol, l'allemand, le portugais ou l'hébreu en parlant, à ton rythme.
+Apprends l'italien, l'anglais, l'espagnol, l'allemand, le portugais du Brésil ou l'hébreu en parlant, à ton rythme.
 
 NOE te fait progresser des bases jusqu'au niveau C1 avec des leçons courtes, des exercices corrigés tout de suite et des conversations à voix haute avec des personnages qui te répondent.
 
@@ -61,7 +61,7 @@ The full course up to C1 is here: short lessons with instant feedback, and chara
 italian,spanish,french,german,portuguese,hebrew,learn,language,lessons,vocabulary,grammar,speaking
 
 **Description**:
-Learn Italian, Spanish, French, German, Portuguese or Hebrew by speaking, at your own pace.
+Learn Italian, Spanish, French, German, Brazilian Portuguese or Hebrew by speaking, at your own pace.
 
 NOE takes you from the basics to C1 with short lessons, exercises corrected on the spot, and spoken conversations with characters who answer you.
 
@@ -103,7 +103,7 @@ Ya está el curso completo hasta el C1: lecciones cortas corregidas al momento y
 italiano,inglés,francés,alemán,portugués,hebreo,aprender,idioma,clases,vocabulario,gramática,hablar
 
 **Descripción**:
-Aprende italiano, inglés, francés, alemán, portugués o hebreo hablando, a tu ritmo.
+Aprende italiano, inglés, francés, alemán, portugués de Brasil o hebreo hablando, a tu ritmo.
 
 NOE te lleva desde lo básico hasta el nivel C1 con lecciones cortas, ejercicios corregidos al momento y conversaciones en voz alta con personajes que te responden.
 
@@ -147,7 +147,7 @@ Der komplette Kurs bis C1 ist da: kurze Lektionen mit sofortiger Korrektur und F
 italienisch,englisch,spanisch,französisch,portugiesisch,hebräisch,lernen,sprache,vokabeln,sprechen
 
 **Beschreibung** :
-Lerne Italienisch, Englisch, Spanisch, Französisch, Portugiesisch oder Hebräisch – durch Sprechen, in deinem Tempo.
+Lerne Italienisch, Englisch, Spanisch, Französisch, brasilianisches Portugiesisch oder Hebräisch – durch Sprechen, in deinem Tempo.
 
 NOE bringt dich von den Grundlagen bis zum Niveau C1: mit kurzen Lektionen, sofort korrigierten Übungen und Gesprächen mit Figuren, die dir laut antworten.
 
