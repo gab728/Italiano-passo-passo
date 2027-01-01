@@ -19,3 +19,5 @@ ios/App/DerivedData/
 ios/DerivedData/
 *.xcuserstate
 xcuserdata/
+# Tableau de bord du propriétaire : posé dans le site à la mise en ligne (cockpit/build.mjs)
+web/cockpit/

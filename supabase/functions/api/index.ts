@@ -15,6 +15,7 @@
 //   OWNER_EMAIL         ton adresse e-mail (le propriétaire, qui gère les invitations) ; plusieurs possibles, séparées par des virgules
 // Facultatifs :
 //   MODEL_QUICK (claude-haiku-5-5), MODEL_DEFAULT (claude-sonnet-5-5)
+//   REVENUECAT_V2_KEY (facultatif) : clé secrète de l'API v2 de RevenueCat, droit « charts_metrics:overview:read », pour le vrai revenu dans le cockpit
 //   DAILY_CALLS (150) et OWNER_DAILY_CALLS (1000) : nombre d'appels à Claude par personne et par jour
 //   DAILY_OUTPUT_TOKENS (400000) : plafond de texte produit par personne et par jour
 //   STT_API_KEY, STT_URL (https://api.openai.com/v1/audio/transcriptions), STT_MODEL (gpt-4o-transcribe), STT_DAILY_SECONDS (3600)
@@ -26,6 +27,7 @@
 //   ALLOWED_ORIGINS : adresses autorisées à appeler la fonction (par défaut toutes, l'accès restant protégé par la connexion)
 
 import { newVapid, sendPush, pick, message, upcoming, localNow, type Vapid, type Rem } from "./push.ts";
+import { cockpit, revenuecatV2, venuDeNoeAds } from "./cockpit.ts";
 
 // Les noms de secrets sont lus sans tenir compte des majuscules (anthropic_api_key vaut ANTHROPIC_API_KEY).
 const env = (k: string, d = ""): string => (Deno.env.get(k) ?? Deno.env.get(k.toLowerCase()) ?? d).trim();
@@ -472,6 +474,11 @@ async function admin(req: Request, u: User): Promise<Response> {
         month: { calls: sum("calls", mine), input_tokens: sum("input_tokens", mine), output_tokens: sum("output_tokens", mine), stt_seconds: sum("stt_seconds", mine), days: new Set(mine.map((r: any) => r.day)).size } };
     });
     return json(req, { billing: billingOn(), members: out, defaults: { calls: int("DAILY_CALLS", 150), owner_calls: int("OWNER_DAILY_CALLS", 1000) }, models: { quick: env("MODEL_QUICK", "claude-haiku-5-5"), default: env("MODEL_DEFAULT", "claude-sonnet-5-5") } });
+  }
+  // Le tableau de bord du propriétaire (cockpit/index.html).
+  if (act === "cockpit") {
+    const [externe, revenuecat] = await Promise.all([config("cockpit_externe").catch(() => null), revenuecatV2(env("REVENUECAT_V2_KEY"), env("REVENUECAT_PROJECT"))]);
+    return json(req, await cockpit(restJSON, { owners: owners(), prix: prices(), externe, revenuecat }));
   }
   // Premium offert (ou retiré) à un membre par le propriétaire. Un abonnement payant en cours n'est pas touché.
   if (act === "set_comp") {
@@ -1341,6 +1348,17 @@ async function pushRun(req: Request): Promise<Response> {
   return json(req, { ok: true, checked, sent });
 }
 
+// Chiffres TikTok, Instagram et App Store déposés par noe-ads après chaque relevé (identité signée par GitHub, voir cockpit.ts).
+async function cockpitRecu(req: Request): Promise<Response> {
+  if (!await venuDeNoeAds((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""))) return fail(req, 401, "signature", "Expéditeur inconnu.");
+  const t = await req.text();
+  if (t.length > 1500000) return fail(req, 413, "too_long", "Envoi trop lourd.");
+  let b: any; try { b = JSON.parse(t); } catch { return fail(req, 400, "input", "Corps illisible."); }
+  if (!b || typeof b !== "object" || Array.isArray(b)) return fail(req, 400, "input", "Corps inattendu.");
+  await addConfig("cockpit_externe", { ...b, recu: new Date().toISOString() }, true);
+  return json(req, { ok: true });
+}
+
 // ---------- Routage ----------
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
@@ -1352,6 +1370,7 @@ export async function handle(req: Request): Promise<Response> {
     if (route === "stripe") return await stripeHook(req);
     if (route === "revenuecat") return await revenuecatHook(req);
     if (route === "push" && req.headers.get("x-cron")) return await pushRun(req);
+    if (route === "cockpit") return await cockpitRecu(req);
     const u = await getUser(req);
     if (!u) return fail(req, 401, "not_signed_in", "Connecte-toi pour continuer.");
     // Membres : le propriétaire, les invités et, si les inscriptions sont ouvertes, toute personne à l'adresse confirmée.

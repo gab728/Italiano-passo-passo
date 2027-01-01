@@ -15,7 +15,7 @@ export const state = { rc: { subs: new Map(), calls: [] }, activity: [], cheers:
 const PK = { subscriptions: "user_id", push_subs: "endpoint", reminders: "user_id", app_config: "key" };
 
 // ---------- Environnement de la fonction ----------
-const ENV = { SUPABASE_URL: ORIGIN, SUPABASE_SECRET_KEYS: JSON.stringify({ default: SECRET }), anthropic_api_key: "test-key", OWNER_EMAIL: "bramigab@gmail.com", OPEN_SIGNUP: "true", GLOBAL_DAILY_CALLS: "2000", DAILY_CALLS: "50", STT_API_KEY: process.env.NO_STT ? "" : "stt-test", ELEVENLABS_API_KEY: process.env.NO_STT ? "" : "el-test", TTS_PROVIDER: "openai", PUSH_TEST_HOST: "push.example.test" };
+const ENV = { SUPABASE_URL: ORIGIN, SUPABASE_SECRET_KEYS: JSON.stringify({ default: SECRET }), anthropic_api_key: "test-key", OWNER_EMAIL: "bramigab@gmail.com,proprietaire@example.com", OPEN_SIGNUP: "true", GLOBAL_DAILY_CALLS: "2000", DAILY_CALLS: "50", STT_API_KEY: process.env.NO_STT ? "" : "stt-test", ELEVENLABS_API_KEY: process.env.NO_STT ? "" : "el-test", TTS_PROVIDER: "openai", PUSH_TEST_HOST: "push.example.test" };
 globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: () => {} };
 
 // Claude et la transcription simulés : on intercepte fetch vers ces services.
@@ -23,6 +23,8 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => {
   const u = String(url);
   if (u === "https://api.anthropic.com/v1/models" || u === "https://api.openai.com/v1/models") return new Response(JSON.stringify({ data: [] }), { headers: { "content-type": "application/json" } });
+  if (u === "https://token.actions.githubusercontent.com/.well-known/jwks") return new Response(JSON.stringify({ keys: state.jwks || [] }), { headers: { "content-type": "application/json" } });
+  if (u.startsWith("https://api.revenuecat.com/v2/")) return new Response(JSON.stringify(u.endsWith("/projects") ? { items: [{ id: "proj1" }] } : { metrics: [{ id: "mrr", name: "MRR", value: 42.5, unit: "$", period: "P28D" }] }), { status: (init.headers || {}).authorization === "Bearer sk_v2_mock" ? 200 : 403, headers: { "content-type": "application/json" } });
   // RevenueCat simulé : état des abonnements App Store / Google Play d'un élève (posé par /__setRC).
   if (u.startsWith("https://api.revenuecat.com/v1/subscribers/")) {
     const id = decodeURIComponent(u.split("/").pop());
@@ -240,6 +242,17 @@ createServer(async (req, res) => {
     if (p === "/__state") return send(res, 200, { trJudged: state.trJudged || 0, rvAsked: state.rvAsked || "", activity: state.activity, cheers: state.cheers, weekly: [...state.weekly.values()], users: [...state.users.values()].map((u) => ({ id: u.id, email: u.email, pw: !!u.password })), profiles: [...state.profiles.values()], progress: Object.fromEntries(state.progress), lessons: [...state.lessons.keys()], usage: [...state.usage.values()], claude: state.claude.map((c) => ({ model: c.model, sys: c.system.slice(0, 60), n: c.messages.length, max: c.max_tokens, thinking: c.thinking, temperature: c.temperature, ask: c.ask })), thinkRefused: state.thinkRefused || 0, news: [...(state.news || new Map()).keys()], ansa: state.ansa || 0, lemonde: state.lemonde || 0, npr: state.npr || 0, sttModels: state.sttModels || [], stt: state.stt, sttLast: state.sttLast, tts: state.tts, elAdded: state.elAdded || [], storage: [...state.storage.keys()], otps: Object.fromEntries(state.otps) });
     if (p === "/__rc") { const on = url.searchParams.get("on") === "1"; Object.assign(ENV, on ? { REVENUECAT_SECRET_KEY: "sk_rc_mock", REVENUECAT_WEBHOOK_AUTH: "Bearer rc-hook-secret", REVENUECAT_IOS_KEY: "appl_mock", REVENUECAT_ANDROID_KEY: "goog_mock" } : { REVENUECAT_SECRET_KEY: "", REVENUECAT_WEBHOOK_AUTH: "", REVENUECAT_IOS_KEY: "", REVENUECAT_ANDROID_KEY: "" }); return send(res, 200, { on }); }
     if (p === "/__setRC") { const b = JSON.parse((await readBody(req)).toString()); state.rc.subs.set(b.uid, b.subscriber); return send(res, 200, {}); }
+    // Cockpit : clé publique de GitHub simulée, clé RevenueCat v2, et élèves inventés posés d'un coup.
+    if (p === "/__jwks") { state.jwks = JSON.parse((await readBody(req)).toString()); return send(res, 200, {}); }
+    if (p === "/__rcv2") { ENV.REVENUECAT_V2_KEY = url.searchParams.get("k") || ""; return send(res, 200, {}); }
+    if (p === "/__fill") { const b = JSON.parse((await readBody(req)).toString());
+      for (const e of b.eleves) { const u = addUser(e.email); Object.assign(state.profiles.get(u.id), { name: e.name, created_at: e.created_at, invited: true });
+        if (e.prog) state.progress.set(u.id, { user_id: u.id, json: JSON.stringify(e.prog), t: 1, updated_at: new Date().toISOString() });
+        for (const r of e.usage || []) state.usage.set(u.id + "|" + r.day, { user_id: u.id, calls: 0, stt_seconds: 0, tts_chars: 0, talk_chars: 0, ...r });
+        if (e.abo) state.tables.subscriptions.set(u.id, { user_id: u.id, ...e.abo }); if (e.rappel) state.tables.reminders.set(u.id, { user_id: u.id, enabled: true, paused: false, hour: 19, ui: "fr", ...e.rappel });
+        for (const l of e.lecons || []) state.activity.push({ id: state.activity.length + 1, user_id: u.id, kind: "lesson", data: { t: l[1], pct: l[2] }, created_at: l[0] }); }
+      if (b.externe) state.tables.app_config.set("cockpit_externe", { key: "cockpit_externe", value: b.externe });
+      return send(res, 200, {}); }
     if (p === "/__rcCalls") return send(res, 200, state.rc.calls);
     if (p === "/__freeplan") { ENV.FREE_PLAN = url.searchParams.get("on") === "1" ? "on" : ""; return send(res, 200, { on: ENV.FREE_PLAN }); }
     if (p === "/__billing") { const on = url.searchParams.get("on") === "1"; ENV.STRIPE_SECRET_KEY = on ? "sk_test_mock" : ""; ENV.STRIPE_WEBHOOK_SECRET = on ? "whsec_test" : ""; return send(res, 200, { on }); }
