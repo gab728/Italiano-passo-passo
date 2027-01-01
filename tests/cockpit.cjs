@@ -57,6 +57,11 @@ const b64u = (x) => Buffer.from(x).toString("base64url");
   egal([R.eleves, R.unites[0].commencee, R.unites[0].finie, R.unites[1].commencee, R.unites[1].finie, R.unites[1].arretes.length], [1, 1, 1, 1, 0, 0], "parcours : commencée, finie, et pas « arrêté » s'il est encore actif");
   const vide = C.calculer({ prix, eleves: [] }, P, { now }); egal([vide.inscrits, vide.a7, vide.mrr, vide.langues.length], [0, 0, 0, 0], "aucun élève : pas de panne");
 
+  const T = C.telechargements({ ventes: { "2026-12-20": { pays: { FR: 2 }, encore: 0 }, "2026-12-28": { pays: { US: 1 }, encore: 1 }, "2026-12-30": { pays: { FR: 1, US: 3 }, encore: 0 }, "2026-12-31": { pays: {}, encore: 0 } }, essais: { "2026-12-30": { debuts: 2, payants: 0 } }, sources: { a: { lignes: [["US", "App Store search", 3]] }, b: { lignes: [["FR", "App Store search", 1]] } } }, 3);
+  egal([T.total, T.sept, T.avant, T.us, T.essais, T.pays, T.sources], [7, 5, 2, 4, 2, [["US", 4], ["FR", 3]], [["App Store search", 4]]], "téléchargements : total, 7 jours, pays, provenance");
+  egal([T.serie, T.manquants, T.jours[0].essais], [[["2026-12-29", null], ["2026-12-30", 4], ["2026-12-31", 0]], ["2026-12-29"], null], "un jour sans rapport d'Apple n'est jamais compté comme zéro");
+  egal([C.telechargements(null, 30), C.telechargements({ ventes: {} }, 30)], [null, null], "aucun relevé d'Apple : pas de panne");
+
   console.log("4. Dépôt des chiffres de noe-ads");
   const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }), voleur = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey;
   await post("/__jwks", [{ ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256", use: "sig" }]);

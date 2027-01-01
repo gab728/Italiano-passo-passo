@@ -1,7 +1,7 @@
 // Cockpit de NOE : la page du propriétaire. Aucune donnée ici : tout vient du serveur, qui vérifie le compte à chaque demande.
 (() => {
   "use strict";
-  const { calculer, parcours, jourDe, isoDe } = window.CALCUL, CFG = window.APP_CONFIG, $ = (id) => document.getElementById(id);
+  const { calculer, parcours, telechargements, jourDe, isoDe } = window.CALCUL, CFG = window.APP_CONFIG, $ = (id) => document.getElementById(id);
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: "noe-cockpit", flowType: "implicit", detectSessionInUrl: false } });
   let D = null, P = null, X = null;
   const V = { onglet: "ensemble", periode: 30, moi: false, q: "", statut: "tous", tri: "vu", sens: -1, langue: null, max: 100 };
@@ -47,7 +47,7 @@
     const max = Math.max(...serie.map((x) => x[1]), 0), total = serie.reduce((n, x) => n + x[1], 0);
     const c = carte(titre, sous); if (!total) { c.append(vide("Rien sur cette période.")); return c; }
     const g = h("div", { class: "colonnes", "data-max": court(max), role: "img", "aria-label": titre + ", maximum " + court(max) + " par jour" },
-      serie.map(([d, n]) => { const i = h("i", { style: "--h:" + (n ? Math.max(2, 100 * n / max) : 0) + "%" }); const f = () => montrer(i, dateIso(d) + "\n" + dire(n)); i.onmouseenter = f; i.onclick = f; i.onmouseleave = cacher; return i; }));
+      serie.map(([d, n]) => { const i = h("i", { class: n == null ? "sans" : null, style: "--h:" + (n ? Math.max(2, 100 * n / max) : 0) + "%" }); const f = () => montrer(i, dateIso(d) + "\n" + (n == null ? "Pas encore de chiffre" : dire(n))); i.onmouseenter = f; i.onclick = f; i.onmouseleave = cacher; return i; }));
     const tab = h("div", { class: "defile", hidden: true }, h("table", null, h("tbody", null, serie.slice().reverse().filter((x) => x[1]).map(([d, n]) => h("tr", null, h("td", null, dateIso(d)), h("td", { class: "num" }, court(n)))))));
     const axe = h("div", { class: "axe" }, h("span", null, dateIso(serie[0][0])), h("span", null, dateIso(serie[Math.floor(serie.length / 2)][0])), h("span", null, dateIso(serie[serie.length - 1][0])));
     const b = h("button", { class: "lien", type: "button", onclick: () => { const t = tab.hidden; tab.hidden = !t; g.hidden = axe.hidden = t; b.textContent = t ? "Graphique" : "Tableau"; } }, "Tableau");
@@ -63,14 +63,14 @@
 
   /* ---------- Vue d'ensemble ---------- */
   function ensemble() {
-    const ext = D.externe || {}, dl = apple(ext.apple);
+    const dl = telechargements((D.externe || {}).apple, V.periode);
     return [entete("Vue d'ensemble", "L'usage de NOE, à jour à " + new Date(D.le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), periode()),
       D.manque.length ? h("p", { class: "note" }, "Certaines données n'ont pas pu être lues : " + D.manque.join(", ") + ".") : null,
-      tuiles(tuile("Inscrits", nb(X.inscrits), "+" + nb(X.nouveaux) + " en " + V.periode + " jours"), tuile("Actifs sur 7 jours", nb(X.a7), nb(X.a7avant) + " la semaine d'avant"), tuile("Actifs aujourd'hui", nb(X.auj), nb(X.aPeriode) + " en " + V.periode + " jours"),
-        tuile("Téléchargements", dl ? nb(dl.total) : "–", dl ? nb(dl.us) + " aux États-Unis" : "Apple pas encore branché"),
+      tuiles(tuile("Téléchargements", dl ? nb(dl.total) : "–", dl ? "+" + nb(dl.sept) + " en 7 jours" : "Aucun relevé d'Apple"), tuile("Inscrits", nb(X.inscrits), "+" + nb(X.nouveaux) + " en " + V.periode + " jours"), tuile("Actifs sur 7 jours", nb(X.a7), nb(X.a7avant) + " la semaine d'avant"), tuile("Actifs aujourd'hui", nb(X.auj), nb(X.aPeriode) + " en " + V.periode + " jours"),
         tuile("Essais en cours", nb(X.essais), X.quittent ? s(X.quittent, "résiliation prévue", "résiliations prévues") : "Aucune résiliation prévue"), tuile("Abonnés payants", nb(X.payants), X.offerts ? s(X.offerts, "accès offert", "accès offerts") : null),
         tuile("Revenu mensuel estimé", euros(X.mrr), "Prix publics, avant la part d'Apple"), tuile("Essais devenus payants", pct([X.essaisGagnes, X.essaisFinis]), nb(X.essaisGagnes) + " sur " + s(X.essaisFinis, "essai terminé", "essais terminés"))),
       h("div", { class: "grille" },
+        parJourDl(dl, true),
         colonnes("Élèves actifs par jour", "Ont répondu à une question ou parlé à un personnage", X.parJour.actifs, ["élève"]),
         colonnes("Nouveaux inscrits par jour", null, X.parJour.inscrits, ["inscrit"]),
         carte("De l'inscription au paiement", "Depuis le début", barres(X.etapes.map(([n, v]) => [n, v, nb(v) + (X.inscrits ? " · " + Math.round(100 * v / X.inscrits) + " %" : "")]), X.inscrits || 1)),
@@ -80,7 +80,7 @@
         carte("Langues apprises", "Un élève peut en suivre plusieurs", X.langues.length ? barres(X.langues.map(([c, n]) => [cours(c), n])) : vide("Personne n'a encore commencé.")),
         carte("Pays", "Estimé d'après le fuseau horaire des rappels", X.pays.length ? barres(X.pays.slice(0, 8).map(([c, n]) => [pays(c), n])) : null, h("p", { class: "petit", style: "margin-top:16px" }, "Pays inconnu pour " + s(X.paysInconnus, "élève") + " : l'app ne l'enregistre pas.")),
         carte("Pourquoi ils apprennent", "Réponses données à l'inscription", X.raisons.length ? barres(X.raisons.map(([r, n]) => [RAISONS[r] || r, n])) : vide("Aucune réponse.")),
-        carte("Dernières leçons terminées", null, X.fil.length ? h("ul", { class: "fil" }, X.fil.slice(0, 5).map((f) => h("li", null, h("button", { class: "qui", type: "button", onclick: () => ouvrir(f.e) }, h("b", null, nomDe(f.e)), h("span", null, f.titre + (f.pct != null ? " · " + f.pct + " %" : ""))), h("span", { class: "petit" }, date(f.d))))) : vide("Aucune leçon terminée depuis 90 jours.")))];
+        entier(carte("Dernières leçons terminées", null, X.fil.length ? h("ul", { class: "fil" }, X.fil.slice(0, 5).map((f) => h("li", null, h("button", { class: "qui", type: "button", onclick: () => ouvrir(f.e) }, h("b", null, nomDe(f.e)), h("span", null, f.titre + (f.pct != null ? " · " + f.pct + " %" : ""))), h("span", { class: "petit" }, date(f.d))))) : vide("Aucune leçon terminée depuis 90 jours."))))];
   }
 
   /* ---------- Élèves ---------- */
@@ -160,16 +160,28 @@
       avec.length ? tableau("", [["Élève"], ["État"], ["Formule"], ["Échéance"], ["Suite"]], avec.map((e) => h("tr", { class: "clic", onclick: () => ouvrir(e) }, h("td", null, h("button", { class: "qui", type: "button" }, h("b", null, nomDe(e)), h("span", null, e.email))), h("td", null, badge(ABO[e.abo])), h("td", null, formule(e.aboBrut)), h("td", null, e.aboBrut.period_end ? date(e.aboBrut.period_end, longue) : "–"), h("td", null, e.abo === "fini" ? "–" : e.aboBrut.cancel_at_period_end ? "S'arrête" : e.abo === "essai" ? "Devient payant" : "Se renouvelle")))) : h("section", { class: "carte" }, vide("Aucun essai ni abonnement pour l'instant."))];
   }
 
-  /* ---------- Réseaux et App Store ---------- */
-  function apple(a) {
-    if (!a || !a.ventes || !Object.keys(a.ventes).length) return null;
-    const j = Object.keys(a.ventes).sort(), n = (v) => Object.values(v.pays).reduce((x, y) => x + y, 0), tot = {}, src = {};
-    j.forEach((k) => Object.entries(a.ventes[k].pays).forEach(([p, x]) => { tot[p] = (tot[p] || 0) + x; }));
-    Object.values(a.sources || {}).forEach((x) => x.lignes.forEach(([, so, q]) => { src[so] = (src[so] || 0) + q; }));
-    const tri = (o) => Object.entries(o).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
-    return { total: j.reduce((x, k) => x + n(a.ventes[k]), 0), us: tot.US || 0, pays: tri(tot), sources: tri(src), serie: j.slice(-V.periode).map((k) => [k, n(a.ventes[k])]), dernier: j[j.length - 1], essais: Object.values(a.essais || {}).reduce((x, e) => x + e.debuts, 0) };
+  /* ---------- Téléchargements ---------- */
+  const SANS_APPLE = "Aucun relevé d'Apple reçu pour l'instant. Il arrive matin et soir.";
+  function parJourDl(dl, lien) {
+    const c = dl ? colonnes("Téléchargements par jour", "App Store, jusqu'au " + dateIso(dl.dernier), dl.serie, ["téléchargement"]) : carte("Téléchargements par jour", null, vide(SANS_APPLE));
+    if (dl && dl.manquants.length) c.append(h("p", { class: "petit", style: "margin-top:12px" }, "Apple n'a pas encore donné de chiffre pour " + (dl.manquants.length > 4 ? s(dl.manquants.length, "jour") : "le " + dl.manquants.map((d) => date(d + "T12:00:00", { day: "numeric", month: "long" })).join(" et le ")) + "."));
+    if (lien) c.append(h("p", { style: "margin-top:8px" }, h("button", { class: "lien", style: "padding:0", type: "button", onclick: () => { location.hash = "telechargements"; } }, "Voir le détail")));
+    return c;
   }
   const SOURCES = { "App Store search": "Recherche App Store", "App Store browse": "Navigation App Store", "App referrer": "Lien dans une autre app", "Web referrer": "Lien sur un site web", "App Clip": "App Clip", Unavailable: "Inconnue", "Institutional purchase": "Établissement" };
+  function telechargementsVue() {
+    const a = telechargements((D.externe || {}).apple, V.periode), tete = entete("Téléchargements", a ? "App Store, chiffres d'Apple jusqu'au " + dateIso(a.dernier) : "App Store", periode());
+    if (!a) return [tete, h("section", { class: "carte" }, vide(SANS_APPLE))];
+    return [tete,
+      tuiles(tuile("Depuis la sortie", nb(a.total), "premiers téléchargements"), tuile("7 derniers jours", nb(a.sept), nb(a.avant) + " les 7 jours d'avant"), tuile("États-Unis", nb(a.us), pct([a.us, a.total]) + " du total"), tuile("Essais commencés", nb(a.essais), a.total ? nb(100 * a.essais / a.total) + " pour 100 téléchargements" : null)),
+      parJourDl(a),
+      h("div", { class: "grille" }, carte("Par pays", "Pays du compte App Store, depuis la sortie", a.pays.length ? barres(a.pays.slice(0, 12).map(([p, n]) => [pays(p), n])) : vide("Aucun téléchargement.")),
+        carte("D'où ils viennent", "Complet deux jours après", a.sources.length ? barres(a.sources.map(([k, n]) => [SOURCES[k] || k, n])) : vide("Apple n'a pas encore produit ce rapport. Le premier arrive un ou deux jours après la demande, faite le 1er janvier."))),
+      tableau("dl", [["Jour"], ["Téléch.", 1], ["Pays"], ["Essais", 1], ["Réinstallés", 1]], a.jours.slice().reverse().filter((x) => x.n == null || x.n || x.essais || x.encore).map((x) => h("tr", null, h("td", null, dateIso(x.jour)), h("td", { class: "num" }, nb(x.n)), h("td", null, x.pays.map(([p, n]) => pays(p) + "\u00a0" + nb(n)).join(", ") || "–"), h("td", { class: "num" }, nb(x.essais)), h("td", { class: "num" }, nb(x.encore))))),
+      h("p", { class: "petit" }, "Les jours d'Apple suivent l'heure de Californie. Les mises à jour ne sont pas comptées, et tes propres installations le sont. Un tiret veut dire : pas encore de chiffre.")];
+  }
+
+  /* ---------- Réseaux ---------- */
   function reseau(nom, r, sinon) {
     if (!r || !r.videos || !r.videos.length) return carte(nom, null, vide(sinon));
     const t = (k) => r.videos.reduce((n, v) => n + (v[k] || 0), 0);
@@ -177,17 +189,15 @@
       tableau("", [["Vidéo"], ["Publiée le"], ["Vues", 1], ["J'aime", 1], ["Comment.", 1], ["Partages", 1]], r.videos.map((v) => h("tr", null, h("td", { class: "titre" }, v.titre), h("td", null, date(v.publiee)), h("td", { class: "num" }, nb(v.vues)), h("td", { class: "num" }, nb(v.jaime)), h("td", { class: "num" }, nb(v.commentaires)), h("td", { class: "num" }, nb(v.partages))))));
   }
   function reseaux() {
-    const x = D.externe || {}, a = apple(x.apple);
-    return [entete("Réseaux et App Store", x.le ? "Dernier relevé le " + date(x.le, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Aucun relevé reçu pour l'instant", periode()),
+    const x = D.externe || {};
+    return [entete("Réseaux", x.le ? "Dernier relevé le " + date(x.le, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Aucun relevé reçu pour l'instant"),
       reseau("TikTok", x.tiktok, "Les chiffres arrivent avec le prochain relevé, matin et soir."),
-      reseau("Instagram", x.instagram, "Instagram n'est pas encore branché. Il faut ajouter le secret INSTAGRAM_TOKEN dans le projet noe-ads."),
-      a ? h("div", { class: "grille" }, colonnes("Téléchargements par jour", nb(a.total) + " depuis la sortie, jusqu'au " + dateIso(a.dernier), a.serie, ["téléchargement"]), carte("Téléchargements par pays", "Pays du compte App Store", barres(a.pays.slice(0, 10).map(([p, n]) => [pays(p), n]))), carte("D'où ils viennent", "Complet deux jours après", a.sources.length ? barres(a.sources.map(([k, n]) => [SOURCES[k] || k, n])) : vide("Apple n'a pas encore produit ce rapport.")))
-        : carte("App Store", null, vide("Apple n'est pas encore branché. Il faut ajouter la clé App Store Connect dans le projet noe-ads."))];
+      reseau("Instagram", x.instagram, "Instagram n'est pas encore branché. Il faut ajouter le secret INSTAGRAM_TOKEN dans le projet noe-ads.")];
   }
 
   /* ---------- Page ---------- */
-  const IC = { ensemble: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", eleves: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", parcours: "M6 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6", revenus: "M2 5h20v14H2zM2 10h20", reseaux: "M22 7l-8.5 8.5-5-5L2 17M16 7h6v6" };
-  const ONGLETS = [["ensemble", "Vue d'ensemble", ensemble], ["eleves", "Élèves", eleves], ["parcours", "Parcours", parcoursVue], ["revenus", "Revenus", revenus], ["reseaux", "Réseaux", reseaux]];
+  const IC = { ensemble: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", eleves: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", telechargements: "M12 3v12M7 10l5 5 5-5M4 21h16", parcours: "M6 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6", revenus: "M2 5h20v14H2zM2 10h20", reseaux: "M22 7l-8.5 8.5-5-5L2 17M16 7h6v6" };
+  const ONGLETS = [["ensemble", "Vue d'ensemble", ensemble], ["telechargements", "Téléchargements", telechargementsVue], ["eleves", "Élèves", eleves], ["parcours", "Parcours", parcoursVue], ["revenus", "Revenus", revenus], ["reseaux", "Réseaux", reseaux]];
   const icone = (d) => { const x = document.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) x.setAttribute(k, v); const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); x.append(p); return x; };
   function rendre() {
     cacher(); X = calculer(D, P, { periode: V.periode, moi: V.moi });

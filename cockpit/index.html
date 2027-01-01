@@ -75,6 +75,8 @@ main { padding: 32px; max-width: 1240px; width: 100%; min-width: 0; }
 .colonnes::after { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--line2); }
 .colonnes > i { flex: 1 1 0; max-width: 24px; height: 100%; display: flex; align-items: flex-end; position: relative; z-index: 1; margin: 0 auto; }
 .colonnes > i::before { content: ""; width: 100%; height: var(--h); background: var(--p500); border-radius: 4px 4px 0 0; }
+.dl td:first-child { white-space: nowrap; }
+.colonnes > i.sans::before { height: 4px; background: var(--line); border-radius: 2px; }
 .colonnes > i:hover { background: var(--muted); }
 .axe { display: flex; justify-content: space-between; color: var(--ink3); font-size: 12px; margin-top: 6px; }
 /* Barres (classement) */
@@ -153,6 +155,8 @@ dialog::backdrop { background: rgba(26,26,46,.35); }
   .nav button[aria-current] { background: none; color: var(--ink); border-bottom-color: var(--p500); }
   .pied { display: none; }
   main { padding: 20px 16px 48px; }
+  .dl th, .dl td { padding-left: 10px; padding-right: 10px; }
+  .dl th:last-child, .dl td:last-child { display: none; }
   .grille { grid-template-columns: minmax(0, 1fr); }
   .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tuile { padding: 14px 16px; } .tuile b { font-size: 24px; }

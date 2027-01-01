@@ -92,6 +92,18 @@
   // Prépare une fois les leçons datées de chaque élève (90 derniers jours).
   const brut = calculer;
   const avec = (D, P, o) => brut({ ...D, eleves: D.eleves.map((e) => { const l = {}; e.lecons.forEach(([d]) => { const k = jourDe(new Date(d)); l[k] = (l[k] || 0) + 1; }); return { ...e, lecons90: l, leconsRecentes: e.lecons.slice().sort((a, b) => (a[0] < b[0] ? 1 : -1)) }; }) }, P, o);
-  const API = { calculer: avec, parcours, jourDe, isoDe, etatAbo };
+  // Téléchargements relevés chez Apple, jour par jour. Un jour sans rapport vaut null, jamais zéro.
+  function telechargements(a, periode) {
+    const jours = Object.keys((a && a.ventes) || {}).sort(); if (!jours.length) return null;
+    const somme = (v) => Object.values(v.pays || {}).reduce((n, x) => n + x, 0), tri = (o) => Object.entries(o).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
+    const rang = (d) => Date.parse(d + "T00:00:00Z") / J, fin = rang(jours[jours.length - 1]), deb = rang(jours[0]), tot = {}, src = {}, tous = [];
+    for (let k = deb; k <= fin; k++) { const d = isoDe(k), v = a.ventes[d], e = (a.essais || {})[d]; tous.push({ jour: d, n: v ? somme(v) : null, pays: v ? tri(v.pays || {}) : [], encore: v ? v.encore || 0 : null, essais: e ? e.debuts : null }); }
+    jours.forEach((d) => Object.entries(a.ventes[d].pays || {}).forEach(([p, n]) => { tot[p] = (tot[p] || 0) + n; }));
+    Object.values(a.sources || {}).forEach((x) => x.lignes.forEach(([, s, n]) => { src[s] = (src[s] || 0) + n; }));
+    const t = (l, c = "n") => l.reduce((n, x) => n + (x[c] || 0), 0), vus = tous.slice(-periode);
+    return { total: t(tous), sept: t(tous.slice(-7)), avant: t(tous.slice(-14, -7)), essais: t(tous, "essais"), us: tot.US || 0, pays: tri(tot), sources: tri(src), serie: vus.map((x) => [x.jour, x.n]), jours: vus, manquants: vus.filter((x) => x.n == null).map((x) => x.jour), dernier: jours[jours.length - 1] };
+  }
+
+  const API = { calculer: avec, parcours, telechargements, jourDe, isoDe, etatAbo };
   if (typeof module !== "undefined") module.exports = API; else racine.CALCUL = API;
 })(typeof window === "undefined" ? globalThis : window);
